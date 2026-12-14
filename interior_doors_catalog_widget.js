@@ -269,8 +269,11 @@
     var finishHtml = (p.finishOptions || []).map(function(o){
       return '<p style="font-size:13px;margin:0 0 8px"><b>' + esc(o.type) + ':</b> ' + esc((o.values || []).join(', ')) + '</p>';
     }).join('');
-    var description = String(p.description || '').trim() ||
-      'Подробное описание этой модели уточняется. Основные параметры и комплектацию можно проверить в расчёте перед заказом.';
+    var description = String(p.description || '').trim();
+    if (!description) {
+      description = [p.series,p.name,p.covering].filter(Boolean).join(' · ') +
+        '. Выберите размер полотна и вариант комплектации в калькуляторе. Наличие и точную комплектацию подтвердим перед заказом.';
+    }
 
     detail.innerHTML =
       '<div class="mdp-detail">' +
