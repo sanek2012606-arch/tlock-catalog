@@ -12,8 +12,8 @@ window.MDP_INTERIOR_DOORS_HERO = {
   mobile: 'https://static.tildacdn.com/tila3164-3534-4663-b132-653062653837/____.png'
 };
 </script>
-<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@3aac8f98d7b1ea1a62c7913038f03f4728e78af4/interior_doors_products.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@3aac8f98d7b1ea1a62c7913038f03f4728e78af4/interior_doors_catalog_widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@381b70998023a0b591e07af9abf8eb61660bf981/interior_doors_products.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@381b70998023a0b591e07af9abf8eb61660bf981/interior_doors_catalog_widget.js"></script>
 ```
 
 Важно: сначала удалите старый HTML-код каталога и старые подключения скриптов (в том числе ссылки на `tlock-catalogmain`). На странице должен остаться один блок с этим ID и только эти две ссылки. Не добавляйте новый код рядом со старым: старый скрипт может первым пометить каталог как загруженный, и новый интерфейс не запустится. Ссылки ниже закреплены на конкретной версии файлов, чтобы CDN не отдавал старую сборку. Порядок важен: сначала массив товаров, затем интерфейс. Общую шапку и подвал сайта оставьте штатными.
