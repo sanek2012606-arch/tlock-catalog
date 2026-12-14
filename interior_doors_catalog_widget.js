@@ -292,8 +292,9 @@
   var PHONE = '+79168371959';
   var MAX_URL = 'https://max.ru/u/f9LHodD0cOJnULMDpP8cQ94MxKoKKh0OWurhBWiEcGwXCg6Bmn4XB3pjXRQ';
   var TG_URL = 'https://t.me/Dveri_i_Pol';
-  var DESKTOP_HERO = 'https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@main/images/interior-doors-hero-desktop.webp';
-  var MOBILE_HERO = 'https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@main/images/interior-doors-hero-mobile.webp';
+  var HERO_SETTINGS = window.MDP_INTERIOR_DOORS_HERO || {};
+  var DESKTOP_HERO = String(HERO_SETTINGS.desktop || '');
+  var MOBILE_HERO = String(HERO_SETTINGS.mobile || '');
   var FAV_KEY = 'mdpInteriorDoorsFavorites_v1';
   var favourites = new Set();
   var favouritesOnly = false;
@@ -478,11 +479,25 @@
   var hero = document.createElement('section');
   hero.className = 'mdp-door-hero';
   hero.setAttribute('aria-label','Межкомнатные двери в современном интерьере');
-  hero.innerHTML =
-    '<picture>' +
-      '<source media="(max-width:760px)" srcset="'+MOBILE_HERO+'">' +
-      '<img src="'+DESKTOP_HERO+'" alt="Современная межкомнатная дверь в тёплом премиальном интерьере" loading="eager" decoding="async" fetchpriority="high">' +
-    '</picture>' +
+  if (DESKTOP_HERO || MOBILE_HERO) {
+    var heroPicture = document.createElement('picture');
+    if (MOBILE_HERO) {
+      var mobileSource = document.createElement('source');
+      mobileSource.media = '(max-width:760px)';
+      mobileSource.srcset = MOBILE_HERO;
+      heroPicture.appendChild(mobileSource);
+    }
+    var heroImage = document.createElement('img');
+    heroImage.src = DESKTOP_HERO || MOBILE_HERO;
+    heroImage.alt = 'Современная межкомнатная дверь в тёплом премиальном интерьере';
+    heroImage.loading = 'eager';
+    heroImage.decoding = 'async';
+    heroImage.setAttribute('fetchpriority','high');
+    heroPicture.appendChild(heroImage);
+    hero.appendChild(heroPicture);
+    hero.classList.add('mdp-has-image');
+  }
+  hero.innerHTML +=
     '<div class="mdp-hero-copy">' +
       '<div class="mdp-hero-kicker">Подбор · Комплектация · Установка</div>' +
       '<h1 class="mdp-hero-title">Межкомнатные двери</h1>' +
