@@ -271,8 +271,8 @@
     }).join('');
     var description = String(p.description || '').trim();
     if (!description) {
-      description = [p.series,p.name,p.covering].filter(Boolean).join(' · ') +
-        '. Выберите размер полотна и вариант комплектации в калькуляторе. Наличие и точную комплектацию подтвердим перед заказом.';
+      description = (p.covering ? 'Покрытие: ' + p.covering + '. ' : '') +
+        'Выберите размер полотна и вариант комплектации в калькуляторе. Наличие и точную комплектацию подтвердим перед заказом.';
     }
 
     detail.innerHTML =
