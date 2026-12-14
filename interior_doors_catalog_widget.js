@@ -781,10 +781,7 @@
   toast.setAttribute('aria-live','polite');
   document.body.appendChild(toast);
 
-  /* Триггер кнопок в шапке и баннере */
-  root.querySelectorAll('[data-mdp-open-calc]').forEach(function(button){
-    button.addEventListener('click',function(){openCalculator();});
-  });
+  /* Кнопка калькулятора в баннере обрабатывается общим делегированным обработчиком. */
   document.addEventListener('keydown',function(e){
     if (e.key === 'Escape' && calcModal.classList.contains('is-open')) closeCalculator();
   });
