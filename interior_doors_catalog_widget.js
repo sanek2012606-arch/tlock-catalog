@@ -371,6 +371,14 @@
     '.mdp-calc-field.full{grid-column:1/-1}',
     '.mdp-calc-field label{font-size:11px;font-weight:700;color:#685741}',
     '.mdp-calc-field select,.mdp-calc-field input{width:100%;height:44px;border:1px solid #d8c8b2;border-radius:4px;padding:0 11px;background:#fff;color:#211c16;font:14px Arial,sans-serif;min-width:0}',
+    '.mdp-calc-accessories{display:grid;grid-template-columns:1fr;gap:7px;max-height:210px;overflow:auto;padding:10px;border:1px solid #e3d6c5;border-radius:5px;background:#fff}',
+    '.mdp-calc-extra{display:grid;grid-template-columns:minmax(0,1fr) 82px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f0e9df}',
+    '.mdp-calc-extra:last-child{border-bottom:0}',
+    '.mdp-calc-extra label{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.4;color:#44372a;font-weight:500;cursor:pointer}',
+    '.mdp-calc-extra input[type=checkbox]{width:15px;height:15px;flex:0 0 15px;margin:1px 0 0;accent-color:#886333}',
+    '.mdp-calc-extra-qty{height:34px!important;padding:0 6px!important;font-size:12px!important}',
+    '.mdp-calc-extra.is-included{opacity:.55}',
+    '.mdp-calc-extra-note{font-size:10px;color:#8a785f;display:block;margin-top:3px}',
     '.mdp-calc-result{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;background:#211c16;color:#f4e4c9;border-radius:6px}',
     '.mdp-calc-result small{display:block;color:#d4bd96;font-size:10px;text-transform:uppercase;letter-spacing:1px}',
     '.mdp-calc-total{font-size:25px;font-weight:800;color:#f2d49d;text-align:right}',
@@ -441,8 +449,14 @@
     var knownPrice = mode === 'kit' ? priceNumber(p.kitPrice) : leaf.price;
     var size = config.size || leaf.size || '';
     var quantity = Math.max(1,Math.min(99,Number(config.quantity)||1));
+    var openingPrice = priceNumber(config.openingPrice);
+    var extraPrice = priceNumber(config.extraPrice);
+    var finalUnitPrice = knownPrice ? knownPrice + openingPrice + extraPrice : 0;
+    var openingLabel = config.openingTypeLabel || '';
+    var extraDescription = config.extraDescription || '';
     var baseName = p.fullName || p.name || 'Модель';
-    var id = 'interior-' + safeSlug(p.id || baseName) + '-' + mode + '-' + safeSlug(size || 'default');
+    var id = 'interior-' + safeSlug(p.id || baseName) + '-' + mode + '-' + safeSlug(size || 'default') +
+      (openingLabel ? '-' + safeSlug(openingLabel) : '') + (extraDescription ? '-' + safeSlug(extraDescription) : '');
     var features = Array.isArray(p.features) ? p.features.join('; ') : '';
     var specs = Object.entries(p.specifications || {}).map(function(row){return row[0]+': '+row[1];}).join('; ');
     var item = {
@@ -450,7 +464,7 @@
       sku:'MDP-INT-'+safeSlug(p.id || baseName).toUpperCase(),
       title:(mode === 'kit' ? 'Комплект межкомнатной двери — ' : 'Межкомнатная дверь — ') + baseName,
       category:'Межкомнатные двери',
-      price:knownPrice || 0,
+      price:finalUnitPrice || 0,
       pricePending:!knownPrice,
       quantity:quantity,
       unit:mode === 'kit' ? 'компл.' : 'шт.',
@@ -461,9 +475,11 @@
         'Покрытие':p.covering || 'Не указано',
         'Размер полотна':size || 'Уточнить',
         'Комплектация':mode === 'kit' ? (p.kitDescription || 'Полный комплект') : 'Полотно',
+        'Тип открывания':openingLabel || 'Не выбран',
+        'Дополнительные комплектующие':extraDescription || 'Не выбраны',
         'Характеристики':features || specs || 'Уточнить у менеджера'
       },
-      description:p.description || specs || ''
+      description:[p.description || '',extraDescription].filter(Boolean).join(' | ') || specs || ''
     };
     try {
       window.MDPCart.add(item);
@@ -600,7 +616,9 @@
           '<div class="mdp-calc-field full"><label for="mdp-calc-product">Модель двери</label><select id="mdp-calc-product" data-mdp-calc-product></select></div>' +
           '<div class="mdp-calc-field"><label for="mdp-calc-mode">Комплектация</label><select id="mdp-calc-mode" data-mdp-calc-mode><option value="leaf">Только полотно</option><option value="kit">Полный комплект</option></select></div>' +
           '<div class="mdp-calc-field"><label for="mdp-calc-size">Размер полотна</label><select id="mdp-calc-size" data-mdp-calc-size></select></div>' +
-          '<div class="mdp-calc-field"><label for="mdp-calc-quantity">Количество, шт.</label><input id="mdp-calc-quantity" data-mdp-calc-quantity type="number" min="1" max="99" step="1" value="1"></div>' +
+          '<div class="mdp-calc-field"><label for="mdp-calc-door-type">Тип открывания / система</label><select id="mdp-calc-door-type" data-mdp-calc-door-type><option value="">Не добавлять</option></select></div>' +
+          '<div class="mdp-calc-field"><label for="mdp-calc-quantity">Количество комплектов</label><input id="mdp-calc-quantity" data-mdp-calc-quantity type="number" min="1" max="99" step="1" value="1"></div>' +
+          '<div class="mdp-calc-field full"><label>Дополнительные комплектующие</label><div data-mdp-calc-accessories class="mdp-calc-accessories"></div></div>' +
         '</div>' +
         '<div class="mdp-calc-result"><div><small>Цена за единицу</small><span data-mdp-calc-unit>—</span></div><div><small>Предварительная сумма</small><div class="mdp-calc-total" data-mdp-calc-total>—</div></div></div>' +
         '<p class="mdp-calc-note" data-mdp-calc-note>Расчёт предварительный. Замер, доставка, монтаж, доборы и дополнительная фурнитура в сумму не включены и рассчитываются отдельно.</p>' +
@@ -614,6 +632,8 @@
   var calcProductSelect = calcModal.querySelector('[data-mdp-calc-product]');
   var calcMode = calcModal.querySelector('[data-mdp-calc-mode]');
   var calcSize = calcModal.querySelector('[data-mdp-calc-size]');
+  var calcDoorType = calcModal.querySelector('[data-mdp-calc-door-type]');
+  var calcAccessories = calcModal.querySelector('[data-mdp-calc-accessories]');
   var calcQty = calcModal.querySelector('[data-mdp-calc-quantity]');
   var calcUnit = calcModal.querySelector('[data-mdp-calc-unit]');
   var calcTotal = calcModal.querySelector('[data-mdp-calc-total]');
@@ -640,8 +660,68 @@
       op.textContent = size;
       calcSize.appendChild(op);
     });
+    calcDoorType.innerHTML = '<option value="">Не добавлять</option>';
+    (p.doorTypes || []).forEach(function(type,typeIndex){
+      (type.options || []).forEach(function(option,optionIndex){
+        var op = document.createElement('option');
+        op.value = typeIndex + ':' + optionIndex;
+        op.textContent = type.name + ' · ' + option.doorQuantity + ' шт. — ' + money(option.setPrice);
+        calcDoorType.appendChild(op);
+      });
+    });
+    calcAccessories.innerHTML = '';
+    (p.accessories || []).forEach(function(accessory,index){
+      var row = make('div','mdp-calc-extra');
+      var label = document.createElement('label');
+      var check = document.createElement('input');
+      check.type = 'checkbox';
+      check.setAttribute('data-mdp-calc-extra',String(index));
+      var copy = make('span','',accessory.name + ' · ' + money(accessory.price));
+      label.append(check,copy);
+      var qty = document.createElement('input');
+      qty.type = 'number';
+      qty.min = '1';
+      qty.max = '99';
+      qty.step = '1';
+      qty.value = '1';
+      qty.disabled = true;
+      qty.className = 'mdp-calc-extra-qty';
+      qty.setAttribute('data-mdp-calc-extra-qty',String(index));
+      row.append(label,qty);
+      calcAccessories.appendChild(row);
+    });
+    if (!(p.accessories || []).length) calcAccessories.textContent = 'Для этой модели дополнительные комплектующие в каталоге не указаны.';
     calcMode.querySelector('option[value="kit"]').disabled = !priceNumber(p.kitPrice);
     if (calcMode.value === 'kit' && !priceNumber(p.kitPrice)) calcMode.value = 'leaf';
+  }
+  function accessoryIncludedInKit(p,accessory) {
+    var kitText = String(p.kitDescription || '').toLocaleLowerCase('ru');
+    var itemName = String(accessory && accessory.name || '').toLocaleLowerCase('ru');
+    return (itemName.indexOf('короб')>=0 && kitText.indexOf('короб')>=0) ||
+           (itemName.indexOf('наличник')>=0 && kitText.indexOf('наличник')>=0) ||
+           (itemName.indexOf('добор')>=0 && kitText.indexOf('добор')>=0);
+  }
+  function selectedCalcOpening(p) {
+    if (!calcDoorType.value) return {price:0,label:''};
+    var parts = calcDoorType.value.split(':');
+    var type = (p.doorTypes || [])[Number(parts[0])];
+    var option = type && (type.options || [])[Number(parts[1])];
+    return option ? {price:priceNumber(option.setPrice),label:type.name+' · '+option.doorQuantity+' шт.'} : {price:0,label:''};
+  }
+  function selectedCalcAccessories(p) {
+    var total = 0, lines = [];
+    calcAccessories.querySelectorAll('[data-mdp-calc-extra]:checked').forEach(function(check){
+      var index = Number(check.getAttribute('data-mdp-calc-extra'));
+      var accessory = (p.accessories || [])[index];
+      if (!accessory || (calcMode.value==='kit' && accessoryIncludedInKit(p,accessory))) return;
+      var qtyInput = calcAccessories.querySelector('[data-mdp-calc-extra-qty="'+index+'"]');
+      var qty = Math.max(1,Math.min(99,Number(qtyInput && qtyInput.value)||1));
+      if (qtyInput) qtyInput.value = String(qty);
+      var lineTotal = priceNumber(accessory.price)*qty;
+      total += lineTotal;
+      lines.push(accessory.name+' × '+qty+' = '+money(lineTotal));
+    });
+    return {price:total,description:lines.join('; ')};
   }
   function updateCalc() {
     var p = calcCurrentProduct();
@@ -649,17 +729,35 @@
     if (!p) return;
     var mode = calcMode.value;
     var row = selectedLeafPrice(p,calcSize.value);
-    var unitPrice = mode === 'kit' ? priceNumber(p.kitPrice) : row.price;
+    var basePrice = mode === 'kit' ? priceNumber(p.kitPrice) : row.price;
+    var opening = selectedCalcOpening(p);
+    var extras = selectedCalcAccessories(p);
+    var unitPrice = basePrice ? basePrice + opening.price + extras.price : 0;
     var quantity = Math.max(1,Math.min(99,Number(calcQty.value)||1));
     calcQty.value = String(quantity);
+    calcAccessories.querySelectorAll('[data-mdp-calc-extra]').forEach(function(check){
+      var index = Number(check.getAttribute('data-mdp-calc-extra'));
+      var accessory = (p.accessories || [])[index];
+      var included = mode === 'kit' && accessory && accessoryIncludedInKit(p,accessory);
+      var qtyInput = calcAccessories.querySelector('[data-mdp-calc-extra-qty="'+index+'"]');
+      check.disabled = !!included;
+      if (included) check.checked = false;
+      if (qtyInput) qtyInput.disabled = !check.checked || !!included;
+      var rowNode = check.closest('.mdp-calc-extra');
+      if (rowNode) rowNode.classList.toggle('is-included',!!included);
+    });
     calcUnit.textContent = unitPrice ? money(unitPrice) : 'Стоимость уточняется';
     calcTotal.textContent = unitPrice ? money(unitPrice*quantity) : 'После уточнения';
+    var breakdown = [];
+    if (basePrice) breakdown.push((mode==='kit'?'Комплект':'Полотно')+': '+money(basePrice));
+    if (opening.price) breakdown.push(opening.label+': '+money(opening.price));
+    if (extras.price) breakdown.push('Доп. позиции: '+money(extras.price));
     if (mode === 'kit' && p.kitDescription) {
-      calcNote.textContent = p.kitDescription + '. Замер, доставка и установка в расчёт не включены; их стоимость уточняется отдельно.';
+      calcNote.textContent = p.kitDescription + '. Позиции, уже включённые в состав комплекта, не добавляются повторно. ' + (breakdown.length ? breakdown.join(' + ') + '. ' : '') + 'Замер, доставка и установка рассчитываются отдельно.';
     } else {
-      calcNote.textContent = 'Предварительный расчёт за дверное полотно. Замер, доставка, монтаж, коробка, наличники, доборы и дополнительная фурнитура не включены, если они не входят в выбранный полный комплект.';
+      calcNote.textContent = (breakdown.length ? breakdown.join(' + ') + '. ' : '') + 'Замер, доставка и установка рассчитываются отдельно. Дополнительные комплектующие добавляются только по вашему выбору.';
     }
-    calcFeedback.textContent = unitPrice ? '' : 'Для этой модели цена пока не указана. Можно отправить запрос менеджеру.';
+    calcFeedback.textContent = basePrice ? '' : 'Для этой модели базовая цена не указана. Можно отправить запрос менеджеру.';
   }
   function openCalculator(productId) {
     var p = products.find(function(x){return String(x.id)===String(productId);});
@@ -680,6 +778,9 @@
   calcProductSelect.addEventListener('change',function(){updateCalcSizes(calcCurrentProduct());updateCalc();});
   calcMode.addEventListener('change',updateCalc);
   calcSize.addEventListener('change',updateCalc);
+  calcDoorType.addEventListener('change',updateCalc);
+  calcAccessories.addEventListener('change',updateCalc);
+  calcAccessories.addEventListener('input',updateCalc);
   calcQty.addEventListener('input',updateCalc);
   calcModal.addEventListener('click',function(e){
     if (e.target === calcModal || e.target.closest('[data-mdp-calc-close]')) closeCalculator();
@@ -688,11 +789,17 @@
     }
     if (e.target.closest('[data-mdp-calc-add]')) {
       var p = calcCurrentProduct();
+      var opening = selectedCalcOpening(p);
+      var extras = selectedCalcAccessories(p);
       var ok = addToSharedCart(p,{
         mode:calcMode.value,
         sizeIndex:calcSize.value,
         size:(Array.isArray(p.priceBySize) && p.priceBySize[Number(calcSize.value)]) ? p.priceBySize[Number(calcSize.value)].size : calcSize.options[calcSize.selectedIndex].textContent,
-        quantity:calcQty.value
+        quantity:calcQty.value,
+        openingPrice:opening.price,
+        openingTypeLabel:opening.label,
+        extraPrice:extras.price,
+        extraDescription:extras.description
       });
       if (ok) {
         calcFeedback.textContent = 'Позиция добавлена в общую корзину.';
