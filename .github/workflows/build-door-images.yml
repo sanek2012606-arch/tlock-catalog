@@ -1,6 +1,10 @@
 name: Build door catalog images
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_door_images.py"
   workflow_dispatch:
 
 permissions:
@@ -37,4 +41,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add images interior_doors_products.js IMAGE_BUILD_REPORT.txt
           git commit -m "Add optimized catalog images [skip ci]" || echo "No changes to commit"
+          git pull --rebase origin main
           git push
