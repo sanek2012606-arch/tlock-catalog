@@ -240,7 +240,8 @@
     }).join('') + '</div>' : '';
 
     var defaultSizeIndex = defaultPriceSizeIndex(p);
-    var selectedPrice = displayBasePrice(p);
+    var selectedSizeRow = p.priceBySize && p.priceBySize[defaultSizeIndex];
+    var selectedPrice = selectedSizeRow && Number(selectedSizeRow.price)>0 ? Number(selectedSizeRow.price) : displayBasePrice(p);
     var sizeControl = '';
     if (p.priceBySize && p.priceBySize.length) {
       sizeControl = '<label class="mdp-size-label">Размер полотна<br><select class="mdp-size" data-mdp-size>' +
@@ -555,7 +556,7 @@
     '#interior-doors-catalog .mdp-detail-addons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}',
     '#interior-doors-catalog .mdp-detail-addons button{min-height:42px;padding:9px 13px;border:1px solid #b58a4b;border-radius:6px;background:#211c16;color:#f2d99d;font-size:11px;font-weight:800;cursor:pointer}',
     '#interior-doors-catalog .mdp-detail-addons button.secondary{background:#f5ede1;color:#59432a}',
-    '@media(max-width:980px){#interior-doors-catalog .mdp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+    '@media(min-width:761px) and (max-width:980px){#interior-doors-catalog .mdp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
     '@media(max-width:900px){#interior-doors-catalog .mdp-detail{grid-template-columns:1fr}#interior-doors-catalog .mdp-detail-photo{border-right:0;border-bottom:1px solid rgba(139,103,43,.16);padding:17px}#interior-doors-catalog .mdp-detail-gallery-main{min-height:300px;max-height:42vh}#interior-doors-catalog .mdp-detail-gallery-main img{max-height:42vh}#interior-doors-catalog .mdp-detail-info{padding:25px 22px}}',
     '@media(max-width:760px){#interior-doors-catalog .mdp-photo{height:155px;padding:9px}#interior-doors-catalog .mdp-detail-gallery-main{min-height:245px;max-height:34vh}#interior-doors-catalog .mdp-detail-gallery-main img{max-height:34vh}#interior-doors-catalog .mdp-description-card{padding:13px 14px}#interior-doors-catalog .mdp-desc{font-size:12px}#interior-doors-catalog .mdp-inline-calc{padding:15px}#interior-doors-catalog .mdp-inline-fields{grid-template-columns:1fr}#interior-doors-catalog .mdp-inline-fields label:first-child{grid-column:auto}#interior-doors-catalog .mdp-inline-total{align-items:flex-start;flex-direction:column}#interior-doors-catalog .mdp-inline-total strong{text-align:left}#interior-doors-catalog .mdp-inline-actions{grid-template-columns:1fr}#interior-doors-catalog .mdp-detail-info{padding:21px 16px}}',
     '@media(max-width:520px){#interior-doors-catalog .mdp-photo{height:155px;padding:8px}#interior-doors-catalog .mdp-dialog{max-height:96vh;border-radius:11px}#interior-doors-catalog .mdp-modal{padding:8px}#interior-doors-catalog .mdp-detail-photo{padding:12px}#interior-doors-catalog .mdp-detail-gallery-main{min-height:225px}#interior-doors-catalog .mdp-inline-extra{grid-template-columns:minmax(0,1fr) 58px}#interior-doors-catalog .mdp-inline-extra>input{width:58px}}',
@@ -1021,6 +1022,7 @@
         quantity:calcQty.value,
         openingPrice:opening.price,
         openingTypeLabel:opening.label,
+        leafMultiplier:opening.leaves,
         extraPrice:extras.price,
         extraDescription:extras.description
       });
