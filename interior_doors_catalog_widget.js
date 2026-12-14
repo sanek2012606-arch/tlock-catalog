@@ -591,6 +591,13 @@
     collectionNav.innerHTML = '<h3 class="mdp-collections-title">Выберите коллекцию</h3><div class="mdp-collections-list">'+collectionButtons+'</div>';
     var filterPanel = catalog.querySelector('.mdp-filters');
     if (filterPanel) catalog.insertBefore(collectionNav,filterPanel);
+    function syncCollectionButtons(){
+      var seriesSelect = root.querySelector('[data-mdp-series]');
+      var currentSeries = seriesSelect ? seriesSelect.value : '';
+      collectionNav.querySelectorAll('[data-mdp-series-filter]').forEach(function(item){
+        item.classList.toggle('is-active',(item.getAttribute('data-mdp-series-filter')||'')===currentSeries);
+      });
+    }
     collectionNav.addEventListener('click',function(event){
       var button = event.target.closest('[data-mdp-series-filter]');
       if (!button) return;
@@ -598,8 +605,10 @@
       if (!seriesSelect) return;
       seriesSelect.value = button.getAttribute('data-mdp-series-filter') || '';
       seriesSelect.dispatchEvent(new window.Event('change',{bubbles:true}));
-      collectionNav.querySelectorAll('[data-mdp-series-filter]').forEach(function(item){item.classList.toggle('is-active',item===button);});
+      syncCollectionButtons();
     });
+    var seriesSelectForSync = root.querySelector('[data-mdp-series]');
+    if (seriesSelectForSync) seriesSelectForSync.addEventListener('change',syncCollectionButtons);
     catalog.id = 'mdp-interior-products';
     var title = catalog.querySelector('.mdp-title');
     if (title) title.textContent = 'Каталог межкомнатных дверей';
