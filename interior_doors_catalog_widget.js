@@ -418,11 +418,11 @@
   });
   modal.addEventListener('change',function(event){
     if (!currentProduct || !event.target.matches('[data-mdp-size]')) return;
-    var item=currentProduct.priceBySize[Number(event.target.value)];
-    if (item) {
-      var priceNode=detail.querySelector('[data-mdp-detail-price]');
-      if (priceNode) priceNode.innerHTML=esc(price(item.price))+' <span>за полотно</span>';
-    }
+    var sizeRows = Array.isArray(currentProduct.priceBySize) ? currentProduct.priceBySize : [];
+    var item = sizeRows[Number(event.target.value)];
+    var selectedValue = item ? (Number(item.price)>0 ? Number(item.price) : null) : displayBasePrice(currentProduct);
+    var priceNode = detail.querySelector('[data-mdp-detail-price]');
+    if (priceNode) priceNode.innerHTML = esc(price(selectedValue)) + ' <span>за полотно</span>';
   });
   document.addEventListener('keydown',function(event){
     if(event.key==='Escape' && modal.classList.contains('mdp-open')) closeModal();
