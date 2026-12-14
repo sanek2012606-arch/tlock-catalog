@@ -586,7 +586,7 @@
   function selectedLeafPrice(p, sizeIndex) {
     if (p && Array.isArray(p.priceBySize) && p.priceBySize.length) {
       var row = p.priceBySize[Math.max(0,Math.min(p.priceBySize.length - 1,Number(sizeIndex)||0))];
-      if (row && priceNumber(row.price)) return {price:priceNumber(row.price),size:row.size || ''};
+      return {price:row && priceNumber(row.price) ? priceNumber(row.price) : 0,size:(row && row.size) || ''};
     }
     return {price:priceNumber(p && p.price),size:(p && p.sizes && p.sizes[0]) || ''};
   }
@@ -959,10 +959,11 @@
       var index = Number(check.getAttribute('data-mdp-calc-extra'));
       var accessory = (p.accessories || [])[index];
       var included = mode === 'kit' && accessory && accessoryIncludedInKit(p,accessory);
+      var missingPrice = !accessory || !priceNumber(accessory.price);
       var qtyInput = calcAccessories.querySelector('[data-mdp-calc-extra-qty="'+index+'"]');
-      check.disabled = !!included;
-      if (included) check.checked = false;
-      if (qtyInput) qtyInput.disabled = !check.checked || !!included;
+      check.disabled = !!included || missingPrice;
+      if (included || missingPrice) check.checked = false;
+      if (qtyInput) qtyInput.disabled = !check.checked || !!included || missingPrice;
       var rowNode = check.closest('.mdp-calc-extra');
       if (rowNode) {
         rowNode.classList.toggle('is-included',!!included);
