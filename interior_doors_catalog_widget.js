@@ -174,7 +174,7 @@
       '</div><div class="mdp-card-body"><div class="mdp-series">' + esc(p.series || 'Межкомнатные двери') + '</div>' +
       '<h3 class="mdp-name">' + esc(p.name || p.fullName || 'Модель') + '</h3>' +
       '<div class="mdp-cover">' + esc(p.covering || '') + '</div>' +
-      '<div class="mdp-card-bottom"><div class="mdp-price">' + (p.price ? esc(price(p.price)) : '<small>Стоимость уточняйте</small>') + '</div>' +
+      '<div class="mdp-card-bottom"><div class="mdp-price">' + esc(price(p.price)) + '</div>' +
       '<button type="button" class="mdp-more" data-mdp-open="' + esc(p.id) + '">Подробнее</button></div></div></article>';
   }
 
@@ -207,6 +207,9 @@
     if (!p) return;
     currentProduct = p;
     var image = p.image || (p.images && p.images[0]) || '';
+    var galleryImages = Array.from(new Set((p.images || []).filter(Boolean)));
+    if (!galleryImages.length && image) galleryImages = [image];
+    var galleryThumbs = galleryImages.length > 1 ? '<div class="mdp-detail-thumbs">' + galleryImages.map(function(src,index){return '<button type="button" class="mdp-detail-thumb'+(index===0?' is-active':'')+'" data-mdp-gallery-src="'+esc(src)+'" aria-label="Фото '+(index+1)+'"><img src="'+esc(src)+'" alt="'+esc(p.name)+' — фото '+(index+1)+'" loading="lazy"></button>';}).join('') + '</div>' : '';
     var selectedPrice = p.price || null;
     var sizeControl = '';
     if (p.priceBySize && p.priceBySize.length) {
@@ -228,10 +231,10 @@
       return '<p style="font-size:13px;margin:0 0 8px"><b>' + esc(o.type) + ':</b> ' + esc((o.values || []).join(', ')) + '</p>';
     }).join('');
     detail.innerHTML = '<div class="mdp-detail"><div class="mdp-detail-photo">' +
-      (image ? '<img src="' + esc(image) + '" alt="' + esc(p.name) + '">' : '<span class="mdp-no-photo">Фото скоро появится</span>') +
+      (image ? '<div class="mdp-detail-gallery"><div class="mdp-detail-gallery-main"><img data-mdp-main-photo src="' + esc(image) + '" alt="' + esc(p.name) + '"></div>' + galleryThumbs + '</div>' : '<span class="mdp-no-photo">Фото скоро появится</span>') +
       '</div><div class="mdp-detail-info"><div class="mdp-kicker">' + esc([p.series,p.covering].filter(Boolean).join(' · ')) + '</div>' +
       '<h2 class="mdp-detail-title">' + esc(p.fullName || p.name) + '</h2>' +
-      (p.description ? '<p class="mdp-desc">' + esc(p.description) + '</p>' : '') +
+      '<p class="mdp-desc">' + esc(p.description || 'Описание этой модели уточняется перед заказом.') + '</p>' +
       '<div class="mdp-detail-price" data-mdp-detail-price>' + esc(price(selectedPrice)) + ' <span>за полотно</span></div>' +
       sizeControl +
       section('Варианты отделки',finishHtml) +
@@ -265,7 +268,15 @@
     if (open) openProduct(open.getAttribute('data-mdp-open'));
   });
   root.querySelector('[data-mdp-close]').addEventListener('click',closeModal);
-  modal.addEventListener('click',function(event){if(event.target===modal)closeModal();});
+  modal.addEventListener('click',function(event){
+    if(event.target===modal){closeModal();return;}
+    var thumb = event.target.closest('[data-mdp-gallery-src]');
+    if(thumb){
+      var mainPhoto = detail.querySelector('[data-mdp-main-photo]');
+      if(mainPhoto) mainPhoto.src = thumb.getAttribute('data-mdp-gallery-src');
+      detail.querySelectorAll('[data-mdp-gallery-src]').forEach(function(item){item.classList.toggle('is-active',item===thumb);});
+    }
+  });
   modal.addEventListener('change',function(event){
     if (!currentProduct || !event.target.matches('[data-mdp-size]')) return;
     var item=currentProduct.priceBySize[Number(event.target.value)];
@@ -350,6 +361,29 @@
     '#interior-doors-catalog .mdp-fav-filter{border:1px solid #b58a4b;border-radius:4px;background:#fffdf9;color:#6b4d2c;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}',
     '#interior-doors-catalog .mdp-fav-filter.is-active{background:#211c16;color:#f2d99d}',
     '#interior-doors-catalog .mdp-detail-info{background:#fffdf9}',
+    '#interior-doors-catalog .mdp-detail-price{color:#8b642f;font-size:28px;font-weight:800}',
+    '#interior-doors-catalog .mdp-detail-addons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:22px}',
+    '#interior-doors-catalog .mdp-detail-addons button{min-height:46px;padding:11px 14px;border:1px solid #b58a4b;border-radius:4px;background:#211c16;color:#f2d99d;font-size:12px;font-weight:800;cursor:pointer}',
+    '#interior-doors-catalog .mdp-detail-addons button.secondary{background:#f5ede1;color:#59432a}',
+    '#interior-doors-catalog .mdp-detail-gallery{width:100%;display:flex;flex-direction:column;gap:12px}',
+    '#interior-doors-catalog .mdp-detail-gallery-main{width:100%;height:100%;max-height:620px;display:grid;place-items:center}',
+    '#interior-doors-catalog .mdp-detail-gallery-main img{width:100%;max-height:620px;object-fit:contain}',
+    '#interior-doors-catalog .mdp-detail-thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
+    '#interior-doors-catalog .mdp-detail-thumb{width:58px;height:72px;padding:4px;border:1px solid #d8c8b2;border-radius:4px;background:#fff;cursor:pointer}',
+    '#interior-doors-catalog .mdp-detail-thumb.is-active{border:2px solid #b58a4b}',
+    '#interior-doors-catalog .mdp-detail-thumb img{width:100%;height:100%;object-fit:contain}',
+    '#interior-doors-catalog .mdp-brand-navigation{position:relative;z-index:4;background:#11100e;border-top:1px solid rgba(198,154,91,.35);border-bottom:1px solid rgba(198,154,91,.45);padding:0 20px}',
+    '#interior-doors-catalog .mdp-brand-navigation-inner{max-width:1320px;margin:0 auto;display:flex;justify-content:center;align-items:center;gap:10px}',
+    '#interior-doors-catalog .mdp-brand-tab{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 25px;color:#e8d1a9!important;text-decoration:none!important;font-size:11px;font-weight:800;letter-spacing:1.2px;border-bottom:2px solid transparent;transition:.18s}',
+    '#interior-doors-catalog .mdp-brand-tab:hover,#interior-doors-catalog .mdp-brand-tab.is-current{color:#fff!important;border-bottom-color:#c69a5b;background:rgba(198,154,91,.08)}',
+    '#interior-doors-catalog .mdp-collections{margin:0 0 18px;padding:17px 18px;background:#17130f;border:1px solid rgba(181,138,75,.38);border-radius:8px}',
+    '#interior-doors-catalog .mdp-collections-title{margin:0 0 12px;color:#e4c995;font:600 16px Georgia,serif}',
+    '#interior-doors-catalog .mdp-collections-list{display:flex;flex-wrap:wrap;gap:8px}',
+    '#interior-doors-catalog .mdp-collection-btn{min-height:38px;padding:8px 13px;border:1px solid rgba(198,154,91,.48);border-radius:4px;background:#211c16;color:#ead8ba;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}',
+    '#interior-doors-catalog .mdp-collection-btn:hover,#interior-doors-catalog .mdp-collection-btn.is-active{background:#b58a4b;color:#17120e;border-color:#b58a4b}',
+    '#interior-doors-catalog .mdp-collection-btn span{opacity:.72;margin-left:5px;font-weight:500}',
+    '@media(max-width:760px){#interior-doors-catalog .mdp-brand-navigation{padding:0 8px}#interior-doors-catalog .mdp-brand-navigation-inner{justify-content:flex-start;overflow-x:auto;gap:2px;scrollbar-width:none}#interior-doors-catalog .mdp-brand-navigation-inner::-webkit-scrollbar{display:none}#interior-doors-catalog .mdp-brand-tab{flex:1 0 auto;min-height:44px;padding:0 17px;font-size:10px}#interior-doors-catalog .mdp-collections{padding:13px 11px}#interior-doors-catalog .mdp-collections-list{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}#interior-doors-catalog .mdp-collection-btn{flex:0 0 auto}#interior-doors-catalog .mdp-detail-addons{grid-template-columns:1fr}#interior-doors-catalog .mdp-detail-thumbs{justify-content:flex-start}}',
+    '@media(max-width:520px){#interior-doors-catalog .mdp-detail-gallery-main{min-height:240px}#interior-doors-catalog .mdp-detail-thumb{width:50px;height:62px}}',
     '#interior-doors-catalog .mdp-detail-addons{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}',
     '#interior-doors-catalog .mdp-detail-addons button{min-height:44px;padding:10px 15px;border:1px solid #b58a4b;border-radius:4px;background:#211c16;color:#f2d99d;font-size:12px;font-weight:800;cursor:pointer}',
     '#interior-doors-catalog .mdp-detail-addons button.secondary{background:#f5ede1;color:#59432a}',
@@ -533,8 +567,39 @@
     '<div class="mdp-benefit"><b>✧</b><span>Профессиональная<br>установка</span></div>';
   root.insertBefore(benefits,hero.nextSibling);
 
+  /* Локальная навигация между каталогами производителя */
+  var brandNavigation = make('nav','mdp-brand-navigation');
+  brandNavigation.setAttribute('aria-label','Разделы межкомнатных дверей');
+  brandNavigation.innerHTML =
+    '<div class="mdp-brand-navigation-inner">' +
+      '<a class="mdp-brand-tab" href="/albero">ALBERO</a>' +
+      '<a class="mdp-brand-tab is-current" href="#interior-doors-catalog" aria-current="page">VFD</a>' +
+      '<a class="mdp-brand-tab" href="/utdoors">UTDOORS</a>' +
+    '</div>';
+  root.insertBefore(brandNavigation,benefits.nextSibling);
+
   var catalog = root.querySelector('.mdp-catalog');
   if (catalog) {
+    var seriesCounts = {};
+    products.forEach(function(p){ if (p.series) seriesCounts[p.series] = (seriesCounts[p.series] || 0) + 1; });
+    var collectionNav = make('section','mdp-collections');
+    collectionNav.setAttribute('aria-label','Коллекции межкомнатных дверей');
+    var collectionButtons = '<button type="button" class="mdp-collection-btn is-active" data-mdp-series-filter="">Все коллекции <span>'+products.length+'</span></button>';
+    Object.keys(seriesCounts).sort(function(a,b){return a.localeCompare(b,'ru');}).forEach(function(name){
+      collectionButtons += '<button type="button" class="mdp-collection-btn" data-mdp-series-filter="'+name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' <span>'+seriesCounts[name]+'</span></button>';
+    });
+    collectionNav.innerHTML = '<h3 class="mdp-collections-title">Выберите коллекцию</h3><div class="mdp-collections-list">'+collectionButtons+'</div>';
+    var filterPanel = catalog.querySelector('.mdp-filters');
+    if (filterPanel) catalog.insertBefore(collectionNav,filterPanel);
+    collectionNav.addEventListener('click',function(event){
+      var button = event.target.closest('[data-mdp-series-filter]');
+      if (!button) return;
+      var seriesSelect = root.querySelector('[data-mdp-series]');
+      if (!seriesSelect) return;
+      seriesSelect.value = button.getAttribute('data-mdp-series-filter') || '';
+      seriesSelect.dispatchEvent(new window.Event('change',{bubbles:true}));
+      collectionNav.querySelectorAll('[data-mdp-series-filter]').forEach(function(item){item.classList.toggle('is-active',item===button);});
+    });
     catalog.id = 'mdp-interior-products';
     var title = catalog.querySelector('.mdp-title');
     if (title) title.textContent = 'Каталог межкомнатных дверей';
@@ -831,7 +896,7 @@
     var add = make('button','', '＋ Добавить в корзину');
     add.type = 'button';
     add.setAttribute('data-mdp-add-current','1');
-    var calc = make('button','secondary','Рассчитать комплект');
+    var calc = make('button','secondary','▦ Рассчитать комплект');
     calc.type = 'button';
     calc.setAttribute('data-mdp-calc-current','1');
     var write = make('button','secondary','Написать менеджеру');
