@@ -1,16 +1,14 @@
 name: Build door catalog images
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/build-door-images.yml"
-      - "scripts/build_door_images.py"
-      - "interior_doors_products.js"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: door-catalog-image-build
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -38,5 +36,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add images interior_doors_products.js IMAGE_BUILD_REPORT.txt
-          git commit -m "Add optimized catalog images" || echo "No changes to commit"
+          git commit -m "Add optimized catalog images [skip ci]" || echo "No changes to commit"
           git push
