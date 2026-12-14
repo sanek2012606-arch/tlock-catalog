@@ -74,8 +74,13 @@ def safe_name(value):
 def target_for(product):
     existing = product.get("image") or ""
     if existing:
+        parsed = urlparse(existing)
+        if parsed.scheme and parsed.netloc:
+            existing = unquote(parsed.path).lstrip("/")
         path = Path(existing)
-        return path.with_suffix(".webp").as_posix()
+        # Keep all assets inside the repository's images directory.
+        if path.parts and path.parts[0] == "images":
+            return path.with_suffix(".webp").as_posix()
     return "images/" + safe_name(product.get("id") or product.get("name") or "door")
 
 def download_and_convert(item):
