@@ -1,0 +1,44 @@
+name: Validate interior door catalogue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check interior_doors_products.js
+          node --check interior_doors_catalog_widget.js
+      - name: Validate data and images
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const w = {};
+          vm.runInNewContext(fs.readFileSync('interior_doors_products.js', 'utf8'), {window:w});
+          const products = w.INTERIOR_DOORS_PRODUCTS;
+          if (!Array.isArray(products) || products.length !== 326) throw new Error('Expected 326 products');
+          const noImage = products.filter(p => !p.image || !p.image.endsWith('.webp'));
+          if (noImage.length) throw new Error('Products without WebP image: ' + noImage.length);
+          const badPath = products.filter(p => !p.image.startsWith('https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@main/images/'));
+          if (badPath.length) throw new Error('Wrong image URL: ' + badPath.length);
+          const files = fs.readdirSync('images').filter(f => f.endsWith('.webp'));
+          if (files.length !== 326) throw new Error('Expected 326 WebP files, found ' + files.length);
+          const forbidden = /vfd\\.ru|\\bvfd\\b|владимирск(?:ая|ой)\\s+фабрик/i;
+          const mentions = products.filter(p => forbidden.test([p.description || '', ...(p.features || []), ...Object.values(p.specifications || {})].join(' ')));
+          if (mentions.length) throw new Error('Supplier name found in product copy');
+          console.log('OK: 326 products, 326 WebP images, all paths valid, no supplier names in descriptions.');
+          NODE
