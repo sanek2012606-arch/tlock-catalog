@@ -287,18 +287,10 @@
           '<div class="mdp-description-card"><div class="mdp-description-title">Описание модели</div><p class="mdp-desc">' + esc(description) + '</p></div>' +
         '</div>' +
         '<div class="mdp-detail-info">' +
-          '<div class="mdp-kicker">' + esc([p.series,p.covering].filter(Boolean).join(' · ')) + '</div>' +
           '<h2 class="mdp-detail-title">' + esc(p.fullName || p.name) + '</h2>' +
           '<div class="mdp-detail-price" data-mdp-detail-price>' + esc(price(selectedPrice)) + ' <span>за полотно</span></div>' +
           sizeControl +
           '<section class="mdp-inline-calc" data-mdp-inline-calc aria-label="Расчёт комплектации"></section>' +
-          section('Варианты отделки',finishHtml) +
-          section('Особенности',chips(p.features || [])) +
-          section('Характеристики',rowsTable(specRows)) +
-          section('Типы открывания и комплектация',rowsTable(doorRows)) +
-          section('Комплект двери',kitText) +
-          section('Дополнительные комплектующие',rowsTable(accessoryRows)) +
-          (p.detailsLoaded === false ? '<p class="mdp-note">Часть параметров этой модели требует дополнительного уточнения.</p>' : '') +
         '</div>' +
       '</div>';
 
@@ -566,6 +558,53 @@
     '@media(max-width:390px){#interior-doors-catalog .mdp-photo{height:135px}}'
   ].join('\n');
   document.head.appendChild(extraStyle);
+
+  /* Карточка товара: фото и описание слева, только калькулятор справа. */
+  var modalLayoutStyle = document.createElement('style');
+  modalLayoutStyle.id = 'mdp-interior-modal-layout-v2';
+  modalLayoutStyle.textContent =
+    '#interior-doors-catalog .mdp-modal{padding:16px!important;background:rgba(18,15,12,.78)!important}' +
+    '#interior-doors-catalog .mdp-dialog{width:min(1180px,96vw)!important;max-width:1180px!important;max-height:min(92vh,940px)!important;overflow:auto!important;background:#f7f3ec!important;border:1px solid rgba(169,131,78,.42)!important;border-radius:14px!important;box-shadow:0 28px 90px rgba(0,0,0,.4)!important}' +
+    '#interior-doors-catalog .mdp-detail{display:grid!important;grid-template-columns:minmax(280px,.82fr) minmax(460px,1.18fr)!important;align-items:stretch!important;min-width:0!important}' +
+    '#interior-doors-catalog .mdp-detail-photo{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:16px!important;min-width:0!important;min-height:0!important;height:auto!important;padding:22px!important;background:linear-gradient(180deg,#f1ece4 0%,#eae3d8 100%)!important;border-right:1px solid rgba(139,103,43,.16)!important;border-bottom:0!important}' +
+    '#interior-doors-catalog .mdp-detail-gallery{display:flex!important;flex-direction:column!important;gap:12px!important;width:100%!important;min-width:0!important}' +
+    '#interior-doors-catalog .mdp-detail-gallery-main{display:grid!important;place-items:center!important;width:100%!important;min-height:360px!important;max-height:min(52vh,540px)!important;overflow:hidden!important}' +
+    '#interior-doors-catalog .mdp-detail-gallery-main img{display:block!important;width:100%!important;max-width:100%!important;max-height:min(52vh,540px)!important;object-fit:contain!important}' +
+    '#interior-doors-catalog .mdp-detail-thumbs{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:8px!important}' +
+    '#interior-doors-catalog .mdp-description-card{display:block!important;flex:0 0 auto!important;width:100%!important;margin:0!important;padding:16px 18px!important;background:#fffefa!important;border:1px solid #e4d8c8!important;border-radius:10px!important;box-shadow:0 5px 16px rgba(54,39,22,.045)!important}' +
+    '#interior-doors-catalog .mdp-description-title{margin:0 0 8px!important;color:#8d6a3d!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.6px!important;text-transform:uppercase!important}' +
+    '#interior-doors-catalog .mdp-desc{margin:0!important;color:#40382f!important;font-size:14px!important;line-height:1.65!important;white-space:pre-line!important}' +
+    '#interior-doors-catalog .mdp-detail-info{display:block!important;min-width:0!important;padding:44px 28px 30px!important;background:#fbf8f2!important}' +
+    '#interior-doors-catalog .mdp-kicker{display:none!important}' +
+    '#interior-doors-catalog .mdp-detail-title{margin:2px 0 10px!important;color:#29231d!important;font:600 clamp(25px,2.1vw,32px)/1.22 Georgia,serif!important}' +
+    '#interior-doors-catalog .mdp-detail-price{margin:0 0 8px!important;color:#765a35!important;font-size:21px!important;line-height:1.35!important;font-weight:800!important}' +
+    '#interior-doors-catalog .mdp-detail-price span{display:inline-block!important;margin-left:5px!important;color:#81776b!important;font-size:11px!important;font-weight:400!important}' +
+    '#interior-doors-catalog .mdp-size-label{display:block!important;width:100%!important;margin:10px 0 16px!important;color:#594a39!important;font-size:12px!important;line-height:1.6!important;font-weight:700!important}' +
+    '#interior-doors-catalog .mdp-size{display:block!important;width:100%!important;max-width:none!important;height:46px!important;margin-top:6px!important;padding:0 12px!important;border:1px solid #d7c7b2!important;border-radius:7px!important;background:#fff!important;color:#2c241c!important;font:15px Arial,sans-serif!important}' +
+    '#interior-doors-catalog .mdp-inline-calc{width:100%!important;max-width:none!important;margin:18px 0 4px!important;padding:21px!important;border:1px solid #d8c6a9!important;border-radius:14px!important;background:linear-gradient(155deg,#fffefa 0%,#f8f1e7 100%)!important;color:#292017!important;box-shadow:0 10px 30px rgba(47,32,17,.075)!important}' +
+    '#interior-doors-catalog .mdp-inline-head{padding:0 0 16px!important;margin:0 0 16px!important;border-bottom:1px solid #e6dac9!important}' +
+    '#interior-doors-catalog .mdp-inline-kicker{font-size:10px!important;letter-spacing:1.8px!important;line-height:1.5!important;color:#967348!important}' +
+    '#interior-doors-catalog .mdp-inline-head h3{margin:6px 0 8px!important;color:#2b2118!important;font:700 24px/1.22 Georgia,serif!important}' +
+    '#interior-doors-catalog .mdp-inline-head p{margin:0!important;color:#5f554a!important;font-size:13px!important;line-height:1.6!important}' +
+    '#interior-doors-catalog .mdp-inline-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 14px!important;margin:16px 0!important}' +
+    '#interior-doors-catalog .mdp-inline-fields label{font-size:12px!important;line-height:1.4!important;color:#594a39!important}' +
+    '#interior-doors-catalog .mdp-inline-fields select,#interior-doors-catalog .mdp-inline-fields input{height:46px!important;min-height:46px!important;padding:0 12px!important;border:1px solid #d7c7b2!important;border-radius:7px!important;background:#fff!important;color:#2c241c!important;font:14px Arial,sans-serif!important}' +
+    '#interior-doors-catalog .mdp-inline-accessories-title{margin:17px 0 9px!important;color:#59432a!important;font-size:12px!important;font-weight:800!important}' +
+    '#interior-doors-catalog .mdp-inline-accessories{max-height:230px!important;padding:10px 12px!important;border:1px solid #e3d6c5!important;border-radius:8px!important;background:#fffefa!important}' +
+    '#interior-doors-catalog .mdp-inline-extra{padding:9px 0!important}' +
+    '#interior-doors-catalog .mdp-inline-extra label{font-size:12px!important;line-height:1.45!important}' +
+    '#interior-doors-catalog .mdp-inline-total{margin-top:15px!important;padding:16px 17px!important;border-radius:9px!important;background:#211c16!important}' +
+    '#interior-doors-catalog .mdp-inline-total strong{font-size:25px!important;color:#f2d49d!important}' +
+    '#interior-doors-catalog .mdp-inline-note{font-size:11px!important;line-height:1.55!important}' +
+    '#interior-doors-catalog .mdp-inline-actions{gap:9px!important;margin-top:15px!important}' +
+    '#interior-doors-catalog .mdp-inline-actions button,#interior-doors-catalog .mdp-inline-actions a{min-height:46px!important;padding:10px 12px!important;border-radius:7px!important;font-size:12px!important}' +
+    '#interior-doors-catalog .mdp-close{position:sticky!important;top:10px!important;float:right!important;margin:10px 10px -48px 0!important;width:38px!important;height:38px!important;border:0!important;border-radius:50%!important;background:#211c16!important;color:#f2d99d!important;font-size:27px!important;line-height:1!important;z-index:20!important}' +
+    '.mdp-door-quick{display:none!important}' +
+    '@media(max-width:820px){#interior-doors-catalog .mdp-modal{padding:10px!important}#interior-doors-catalog .mdp-dialog{width:min(760px,96vw)!important;max-height:94vh!important}#interior-doors-catalog .mdp-detail{grid-template-columns:minmax(0,1fr)!important}#interior-doors-catalog .mdp-detail-photo{padding:16px!important;gap:12px!important;border-right:0!important;border-bottom:1px solid rgba(139,103,43,.16)!important}#interior-doors-catalog .mdp-detail-gallery-main{min-height:300px!important;max-height:40vh!important}#interior-doors-catalog .mdp-detail-gallery-main img{max-height:40vh!important}#interior-doors-catalog .mdp-detail-info{padding:25px 20px 24px!important}}' +
+    '@media(max-width:520px){#interior-doors-catalog .mdp-modal{padding:7px!important}#interior-doors-catalog .mdp-dialog{width:100%!important;max-height:96vh!important;border-radius:10px!important}#interior-doors-catalog .mdp-detail-photo{padding:13px!important;gap:10px!important}#interior-doors-catalog .mdp-detail-gallery-main{min-height:225px!important;max-height:34vh!important}#interior-doors-catalog .mdp-detail-gallery-main img{max-height:34vh!important}#interior-doors-catalog .mdp-description-card{padding:13px 14px!important}#interior-doors-catalog .mdp-desc{font-size:12px!important}#interior-doors-catalog .mdp-detail-info{padding:20px 13px 18px!important}#interior-doors-catalog .mdp-inline-calc{padding:15px!important}#interior-doors-catalog .mdp-inline-fields{grid-template-columns:1fr!important}#interior-doors-catalog .mdp-inline-fields label:first-child{grid-column:auto!important}#interior-doors-catalog .mdp-inline-total{align-items:flex-start!important;flex-direction:column!important}#interior-doors-catalog .mdp-inline-total strong{text-align:left!important}#interior-doors-catalog .mdp-inline-actions{grid-template-columns:1fr!important}}';
+  document.head.appendChild(modalLayoutStyle);
+
+
 
   function make(tag, cls, text) {
     var el = document.createElement(tag);
@@ -988,15 +1027,16 @@
     calcFeedback.textContent = basePrice ? '' : 'Для этой модели базовая цена не указана. Можно отправить запрос менеджеру.';
   }
   function openCalculator(productId) {
-    var p = products.find(function(x){return String(x.id)===String(productId);});
-    if (p) calcProductSelect.value = String(p.id);
-    updateCalcSizes(calcCurrentProduct());
-    calcModal.classList.add('is-open');
-    calcModal.setAttribute('aria-hidden','false');
-    updateCalc();
-    var closeButton = calcModal.querySelector('[data-mdp-calc-close]');
-    if (closeButton) closeButton.focus();
-    document.body.style.overflow = 'hidden';
+    var p = products.find(function(x){return String(x.id)===String(productId);}) || activeProduct || products[0];
+    if (!p) return;
+    var openers = root.querySelectorAll('[data-mdp-open]');
+    for (var i = 0; i < openers.length; i++) {
+      if (String(openers[i].getAttribute('data-mdp-open')) === String(p.id)) {
+        openers[i].click();
+        return;
+      }
+    }
+    if (openers.length) openers[0].click();
   }
   function closeCalculator() {
     calcModal.classList.remove('is-open');
@@ -1255,18 +1295,9 @@
     }
   });
 
-  /* Быстрые действия: позвонить, написать, калькулятор, открыть общую корзину */
-  var quick = make('div','mdp-door-quick');
-  quick.setAttribute('aria-label','Быстрые действия');
-  quick.innerHTML =
-    '<a href="tel:'+PHONE+'" aria-label="Позвонить" title="Позвонить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.75a16 16 0 0 0 6 6l1.29-1.29a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg><span>Звонок</span></a>' +
-    '<a href="'+MAX_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Написать в MAX" title="Написать"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg><span>Написать</span></a>' +
-    '<button type="button" data-mdp-quick-calc aria-label="Калькулятор" title="Калькулятор"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h2m4 0h2"/></svg><span>Расчёт</span></button>' +
-    '<button type="button" data-mdp-quick-cart aria-label="Открыть корзину" title="Корзина"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span>Корзина</span></button>';
-  document.body.appendChild(quick);
-  quick.addEventListener('click',function(e){
-    if (e.target.closest('[data-mdp-quick-calc]')) openCalculator();
-    if (e.target.closest('[data-mdp-quick-cart]')) openSharedCart();
+  /* Плавающая панель справа удалена: действия доступны внутри окна выбранного товара. */
+  Array.prototype.forEach.call(document.querySelectorAll('.mdp-door-quick'),function(node){
+    if (node && node.parentNode) node.parentNode.removeChild(node);
   });
 
   var toast = make('div','mdp-door-toast','');
