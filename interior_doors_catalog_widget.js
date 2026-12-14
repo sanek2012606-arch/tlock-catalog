@@ -677,6 +677,8 @@
       check.type = 'checkbox';
       check.setAttribute('data-mdp-calc-extra',String(index));
       var copy = make('span','',accessory.name + ' · ' + money(accessory.price));
+      var includeNote = make('span','mdp-calc-extra-note','');
+      copy.appendChild(includeNote);
       label.append(check,copy);
       var qty = document.createElement('input');
       qty.type = 'number';
@@ -706,7 +708,7 @@
     var parts = calcDoorType.value.split(':');
     var type = (p.doorTypes || [])[Number(parts[0])];
     var option = type && (type.options || [])[Number(parts[1])];
-    return option ? {price:priceNumber(option.setPrice),label:type.name+' · '+option.doorQuantity+' шт.'} : {price:0,label:''};
+    return option ? {price:priceNumber(option.setPrice),label:type.name+' · '+option.doorQuantity+' шт.',leaves:Math.max(1,Number(option.doorQuantity)||1)} : {price:0,label:'',leaves:1};
   }
   function selectedCalcAccessories(p) {
     var total = 0, lines = [];
@@ -732,7 +734,9 @@
     var basePrice = mode === 'kit' ? priceNumber(p.kitPrice) : row.price;
     var opening = selectedCalcOpening(p);
     var extras = selectedCalcAccessories(p);
-    var unitPrice = basePrice ? basePrice + opening.price + extras.price : 0;
+    var leafMultiplier = opening.leaves || 1;
+    var baseAmount = basePrice * leafMultiplier;
+    var unitPrice = basePrice ? baseAmount + opening.price + extras.price : 0;
     var quantity = Math.max(1,Math.min(99,Number(calcQty.value)||1));
     calcQty.value = String(quantity);
     calcAccessories.querySelectorAll('[data-mdp-calc-extra]').forEach(function(check){
@@ -744,12 +748,16 @@
       if (included) check.checked = false;
       if (qtyInput) qtyInput.disabled = !check.checked || !!included;
       var rowNode = check.closest('.mdp-calc-extra');
-      if (rowNode) rowNode.classList.toggle('is-included',!!included);
+      if (rowNode) {
+        rowNode.classList.toggle('is-included',!!included);
+        var noteNode = rowNode.querySelector('.mdp-calc-extra-note');
+        if (noteNode) noteNode.textContent = included ? 'Уже включено в комплект' : '';
+      }
     });
     calcUnit.textContent = unitPrice ? money(unitPrice) : 'Стоимость уточняется';
     calcTotal.textContent = unitPrice ? money(unitPrice*quantity) : 'После уточнения';
     var breakdown = [];
-    if (basePrice) breakdown.push((mode==='kit'?'Комплект':'Полотно')+': '+money(basePrice));
+    if (basePrice) breakdown.push((mode==='kit'?'Комплект':'Полотно')+(leafMultiplier>1?' × '+leafMultiplier:'')+': '+money(baseAmount));
     if (opening.price) breakdown.push(opening.label+': '+money(opening.price));
     if (extras.price) breakdown.push('Доп. позиции: '+money(extras.price));
     if (mode === 'kit' && p.kitDescription) {
