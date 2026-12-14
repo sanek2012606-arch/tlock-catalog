@@ -12,11 +12,11 @@ window.MDP_INTERIOR_DOORS_HERO = {
   mobile: 'https://static.tildacdn.com/tila3164-3534-4663-b132-653062653837/____.png'
 };
 </script>
-<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@main/interior_doors_products.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@main/interior_doors_catalog_widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@9f75749fd462034f168673ee9ecb4b42bbf728cf/interior_doors_products.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@9f75749fd462034f168673ee9ecb4b42bbf728cf/interior_doors_catalog_widget.js"></script>
 ```
 
-Порядок важен: сначала загружается массив товаров, затем скрипт интерфейса. Не меняйте местами два последних скрипта. Общую шапку и подвал сайта оставьте штатными.
+Важно: сначала удалите старый HTML-код каталога и старые подключения скриптов (в том числе ссылки на `tlock-catalogmain`). На странице должен остаться один блок с этим ID и только эти две ссылки. Не добавляйте новый код рядом со старым: старый скрипт может первым пометить каталог как загруженный, и новый интерфейс не запустится. Ссылки ниже закреплены на конкретной версии файлов, чтобы CDN не отдавал старую сборку. Порядок важен: сначала массив товаров, затем интерфейс. Общую шапку и подвал сайта оставьте штатными.
 
 Переключение каталогов ведёт на внутренние страницы сайта: ALBERO — `/albero`, межкомнатные двери — текущая страница, UTDOORS — `/utdoors`.
 
