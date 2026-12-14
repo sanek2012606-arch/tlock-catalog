@@ -341,7 +341,9 @@
     if (!card || event.target !== card) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      openProduct(card.getAttribute('data-mdp-open'));
+      var openButton = card.querySelector('.mdp-more[data-mdp-open]');
+      if (openButton) openButton.click();
+      else openProduct(card.getAttribute('data-mdp-open'));
     }
   });
   root.querySelector('[data-mdp-close]').addEventListener('click',closeModal);
