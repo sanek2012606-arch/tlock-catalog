@@ -1565,7 +1565,7 @@
       '<div class="alc-selects">' +
         '<div class="alc-field"><label for="mdp-alc-mode">Комплектация</label><select id="mdp-alc-mode" data-mdp-calc-mode>' +
           (hasKit ? '<option value="kit" selected>Полный комплект</option><option value="leaf">Только полотно</option>' : '<option value="leaf" selected>Только полотно</option>') +
-        '</select><div class="alc-help">Полный комплект включает позиции, указанные в составе комплектации модели.</div></div>' +
+        '</select><div class="alc-help">' + (hasKit ? 'Полный комплект включает полотно, коробку и наличники по исходному составу комплектации. Для размера выбранного проёма базовая цена корректируется по цене полотна.' : 'Цена полного комплекта в исходных данных не подтверждена. Коробка, наличники и доборы будут посчитаны отдельно по выбранным позициям.') + '</div></div>' +
         '<div class="alc-field"><label for="mdp-alc-box">Дверная коробка</label><select id="mdp-alc-box" data-mdp-box-select>' +
           (boxItems.length ? boxItems.map(function(item,index){return '<option value="'+index+'">'+esc(item.name)+' · '+moneySafe(item.price)+'</option>';}).join('') : '<option value="">Нет данных по коробке</option>') +
         '</select><div class="alc-help" data-mdp-box-help></div></div>' +
