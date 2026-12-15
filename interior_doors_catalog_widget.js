@@ -730,6 +730,8 @@
     '#interior-doors-catalog .alc-accessories{max-height:230px!important;overflow:auto!important;padding:8px 12px!important;border:1px solid #e3d6c5!important;border-radius:8px!important;background:#fffefa!important;overscroll-behavior:contain!important}',
     '#interior-doors-catalog .alc-extra{display:grid!important;grid-template-columns:minmax(0,1fr) 64px!important;align-items:center!important;gap:10px!important;padding:9px 0!important;border-bottom:1px solid #f0e8de!important}',
     '#interior-doors-catalog .alc-extra:last-child{border-bottom:0!important}',
+    '#interior-doors-catalog .alc-extra.is-included{opacity:.55!important}',
+    '#interior-doors-catalog .alc-extra.is-included small{color:#688054!important;font-weight:700!important}',
     '#interior-doors-catalog .alc-extra label{display:flex!important;align-items:flex-start!important;gap:9px!important;min-width:0!important;color:#44372a!important;font-size:12px!important;line-height:1.45!important;cursor:pointer!important}',
     '#interior-doors-catalog .alc-extra label input{flex:0 0 16px!important;width:16px!important;height:16px!important;margin:1px 0 0!important;accent-color:#927044!important}',
     '#interior-doors-catalog .alc-extra label span{min-width:0!important}',
@@ -1524,21 +1526,50 @@
       var priceValue = priceNumber(option.setPrice);
       var leaves=Math.max(1,Math.min(2,Number(option.doorQuantity)||1));
       var isSwing=/распаш/i.test(String(type.name||''));
+      var isSliding=/раздв/i.test(String(type.name||''));
       return {
         price:priceValue,
         label:type.name+' · '+(option.doorQuantity || '1')+' шт.',
         leaves:leaves,
         isSwing:isSwing,
+        isSliding:isSliding,
         complete:isSwing ? (calcState.mode==='leaf' || (hasKit && leaves===1) || priceValue>0) : priceValue>0
       };
+    }
+    function slidingSystemSelected() {
+      return calcState.doors.some(function(door){return selectedOpening(door).isSliding;});
+    }
+    function includedInSlidingSystem(item) {
+      var name=String(item && item.name || '').toLocaleLowerCase('ru');
+      return name.indexOf('track')>=0 || name.indexOf('направляющ')>=0 ||
+        /set ?4|ролик/.test(name) ||
+        (name.indexOf('ручк')>=0 && name.indexOf('раздвиж')>=0);
+    }
+    function refreshAccessoriesState() {
+      if (!accessoriesHost) return;
+      var sliding=slidingSystemSelected();
+      accessoriesHost.querySelectorAll('[data-mdp-calc-extra]').forEach(function(check){
+        var index=Number(check.getAttribute('data-mdp-calc-extra'));
+        var item=accessories[index];
+        var included=!!(sliding && includedInSlidingSystem(item));
+        if (included) check.checked=false;
+        check.disabled=!item || !priceNumber(item.price) || included;
+        var qty=accessoriesHost.querySelector('[data-mdp-calc-extra-qty="'+index+'"]');
+        if (qty) qty.disabled=!check.checked || included;
+        var row=check.closest('.alc-extra');
+        if (row) row.classList.toggle('is-included',included);
+        var note=row && row.querySelector('small');
+        if (note) note.textContent=included ? 'Входит в выбранную раздвижную систему' : moneySafe(item && item.price);
+      });
     }
     function currentExtras() {
       var total = 0, rows = [];
       if (!accessoriesHost) return {price:0,description:'',rows:[]};
+      var sliding=slidingSystemSelected();
       accessoriesHost.querySelectorAll('[data-mdp-calc-extra]:checked').forEach(function(check){
         var index = Number(check.getAttribute('data-mdp-calc-extra'));
         var item = accessories[index];
-        if (!item || !priceNumber(item.price)) return;
+        if (!item || !priceNumber(item.price) || (sliding && includedInSlidingSystem(item))) return;
         var qtyInput = accessoriesHost.querySelector('[data-mdp-calc-extra-qty="'+index+'"]');
         var qty = Math.max(1,Math.min(99,Number(qtyInput && qtyInput.value)||1));
         if (qtyInput) qtyInput.value = String(qty);
@@ -1913,6 +1944,7 @@
     }
     function refresh() {
       renderSelectors();
+      refreshAccessoriesState();
       renderSummary();
     }
 
@@ -1920,7 +1952,7 @@
     if (boxSelect && calcState.boxIndex>=0) boxSelect.value=String(calcState.boxIndex);
     if (casingSelect && calcState.casingIndex>=0) casingSelect.value=String(calcState.casingIndex);
     renderDoors();
-    renderSummary();
+    refresh();
 
     panel.addEventListener('change',function(event){
       var target=event.target;
@@ -1982,13 +2014,13 @@
       var addDoor=event.target.closest('[data-mdp-add-door]');
       if (addDoor) {
         calcState.doors.push(defaultDoor());
-        renderDoors();renderSummary();calcFeedback.textContent='';return;
+        renderDoors();refresh();calcFeedback.textContent='';return;
       }
       var remove=event.target.closest('[data-mdp-remove-door]');
       if (remove) {
         var idx=Number(remove.getAttribute('data-mdp-remove-door'));
         if (calcState.doors.length>1) calcState.doors.splice(idx,1);
-        renderDoors();renderSummary();return;
+        renderDoors();refresh();return;
       }
       var action=event.target.closest('[data-mdp-calc-action]');
       if (!action) return;
