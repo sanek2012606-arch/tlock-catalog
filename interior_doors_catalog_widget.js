@@ -1430,18 +1430,43 @@
     var extraItems = accessories.map(function(item,index){return {item:item,index:index};}).filter(function(row){return accessoryKind(row.item)==='other';});
 
     var kitText = String(p.kitDescription || '').toLocaleLowerCase('ru');
-    var kitIncludesBox = /короб/.test(kitText);
-    var kitIncludesCasing = /наличник/.test(kitText);
-    var hasKit = priceNumber(p.kitPrice) > 0;
+    var kitPrice = priceNumber(p.kitPrice);
     var sizeRows = Array.isArray(p.priceBySize) && p.priceBySize.length ? p.priceBySize :
       (Array.isArray(p.sizes) ? p.sizes.map(function(size){return {size:size,price:p.price};}) : [{size:'Стандартный размер',price:p.price}]);
+    var kitReferenceLeaf = priceNumber(p.price);
+    if (!kitReferenceLeaf) {
+      for (var refIndex=0;refIndex<sizeRows.length;refIndex++) {
+        if (priceNumber(sizeRows[refIndex].price)) {kitReferenceLeaf=priceNumber(sizeRows[refIndex].price);break;}
+      }
+    }
+    var kitIncludesBox = /короб/.test(kitText);
+    var kitIncludesCasing = /наличник/.test(kitText);
+    /* kitPrice is trustworthy only when it is above the referenced leaf price and the source describes both box and casing. */
+    var hasKit = !!(kitPrice && kitReferenceLeaf && kitPrice>kitReferenceLeaf && kitIncludesBox && kitIncludesCasing);
+    var standardSwingPrice = 0;
+    (p.doorTypes || []).forEach(function(type) {
+      if (!/распаш/i.test(String(type.name||''))) return;
+      var standard = (type.options || []).find(function(option){return Number(option.doorQuantity)===1;});
+      if (standard) standardSwingPrice=priceNumber(standard.setPrice);
+    });
 
     function firstPricedIndex(items) {
       for (var i=0;i<items.length;i++) if (priceNumber(items[i].price)>0) return i;
       return items.length ? 0 : -1;
     }
+    function defaultOpeningValue() {
+      var types=p.doorTypes || [];
+      for (var ti=0;ti<types.length;ti++) {
+        if (!/распаш/i.test(String(types[ti].name||''))) continue;
+        var options=types[ti].options || [];
+        for (var oi=0;oi<options.length;oi++) {
+          if (Number(options[oi].doorQuantity)===1) return ti+':'+oi;
+        }
+      }
+      return '';
+    }
     function defaultDoor() {
-      return {sizeIndex:defaultPriceSizeIndex(p),wall:100,sides:2,noDobor:false,opening:''};
+      return {sizeIndex:defaultPriceSizeIndex(p),wall:100,sides:2,noDobor:false,opening:defaultOpeningValue()};
     }
     var calcState = {
       mode:hasKit ? 'kit' : 'leaf',
@@ -1497,11 +1522,14 @@
       var option = type && (type.options || [])[Number(parts[1])];
       if (!option) return {price:0,label:'',leaves:1,complete:false};
       var priceValue = priceNumber(option.setPrice);
+      var leaves=Math.max(1,Math.min(2,Number(option.doorQuantity)||1));
+      var isSwing=/распаш/i.test(String(type.name||''));
       return {
         price:priceValue,
         label:type.name+' · '+(option.doorQuantity || '1')+' шт.',
-        leaves:Math.max(1,Math.min(2,Number(option.doorQuantity)||1)),
-        complete:priceValue>0
+        leaves:leaves,
+        isSwing:isSwing,
+        complete:isSwing ? (calcState.mode==='leaf' || (hasKit && leaves===1) || priceValue>0) : priceValue>0
       };
     }
     function currentExtras() {
@@ -1615,8 +1643,20 @@
       var openingOptions = '<option value="">Без дополнительной системы</option>';
       (p.doorTypes || []).forEach(function(type,typeIndex){
         (type.options || []).forEach(function(option,optionIndex){
-          var known = priceNumber(option.setPrice)>0;
-          openingOptions += '<option value="'+typeIndex+':'+optionIndex+'" '+(!known?'disabled':'')+'>'+esc(type.name+' · '+(option.doorQuantity||'1')+' шт. — '+moneySafe(option.setPrice))+'</option>';
+          var known=priceNumber(option.setPrice)>0;
+          var isSwing=/распаш/i.test(String(type.name||''));
+          var leaves=Math.max(1,Number(option.doorQuantity)||1);
+          var disabled=!known && !(isSwing && calcState.mode==='leaf');
+          var description;
+          if (isSwing && calcState.mode==='kit' && hasKit) {
+            var delta=known ? Math.max(0,priceNumber(option.setPrice)-standardSwingPrice) : 0;
+            description=(leaves===1 || delta<=2) ? 'входит в комплект' : 'доплата '+moneySafe(delta);
+          } else if (isSwing) {
+            description='коробка и наличники рассчитываются ниже';
+          } else {
+            description=moneySafe(option.setPrice);
+          }
+          openingOptions += '<option value="'+typeIndex+':'+optionIndex+'" '+(!disabled?'':'disabled')+'>'+esc(type.name+' · '+(option.doorQuantity||'1')+' шт. — '+description)+'</option>';
         });
       });
       doorsHost.innerHTML = calcState.doors.map(function(door,index){
@@ -1648,7 +1688,17 @@
       calcState.doors.forEach(function(door,index){
         var leaf = selectedLeafPrice(p,door.sizeIndex);
         var opening = selectedOpening(door);
-        var basePrice = calcState.mode==='kit' ? priceNumber(p.kitPrice) : leaf.price;
+        var basePrice = calcState.mode==='kit' ? Math.max(0,kitPrice+(leaf.price-kitReferenceLeaf)) : leaf.price;
+        var openingCharge = opening.price;
+        if (opening.isSwing) {
+          if (calcState.mode==='kit' && hasKit) {
+            openingCharge=standardSwingPrice>0 ? Math.max(0,opening.price-standardSwingPrice) : 0;
+            if (Math.abs(opening.price-standardSwingPrice)<=2) openingCharge=0;
+          } else {
+            /* In leaf-only mode swing frame and casing are priced item by item below. */
+            openingCharge=0;
+          }
+        }
         if (!basePrice) {
           addIssue(result.issues,'Для проёма '+(index+1)+' нет подтверждённой цены '+(calcState.mode==='kit'?'полного комплекта':'полотна')+'.');
           result.complete=false;
@@ -1663,12 +1713,12 @@
         }
         var canPrice = !!basePrice && (opening.leaves<=1 || leaf.price>0);
         var baseAmount = canPrice ? basePrice + leaf.price*(opening.leaves-1) : 0;
-        var lineTotal = baseAmount + opening.price;
+        var lineTotal = baseAmount + openingCharge;
         result.doorSum += baseAmount;
-        result.openingSum += opening.price;
+        result.openingSum += openingCharge;
         result.leafCount += opening.leaves;
         var size = selectedSize(door.sizeIndex);
-        result.doorLines.push({index:index+1,size:size.size,label:sizeLabel(size.size),wall:Number(door.wall)||100,sides:Number(door.sides)||0,noDobor:!!door.noDobor,opening:opening,base:baseAmount,total:lineTotal});
+        result.doorLines.push({index:index+1,size:size.size,label:sizeLabel(size.size),wall:Number(door.wall)||100,sides:Number(door.sides)||0,noDobor:!!door.noDobor,opening:opening,openingCharge:openingCharge,base:baseAmount,total:lineTotal});
       });
 
       var boxIncluded = calcState.mode==='kit' && kitIncludesBox;
@@ -1791,7 +1841,7 @@
         out.push('Проём '+row.index+': '+row.size+'; стена '+row.wall+' мм; '+(row.noDobor?'без добора по выбору клиента':row.wall>boxDepth()?'добор с подрезкой по стене':'добор не требуется')+'; наличник: '+(row.sides===2?'с двух сторон':row.sides===1?'с одной стороны':'без наличника')+'; '+(row.opening.label||'без дополнительной системы')+'; сумма '+moneySafe(row.total)+'.');
       });
       out.push('');
-      if (calcState.mode==='kit') out.push('Полные комплекты: '+result.doorCount+' × '+moneySafe(p.kitPrice)+'; дополнительные полотна и системы учитываются отдельно.');
+      if (calcState.mode==='kit') out.push('Полные комплекты и дополнительные полотна: '+moneySafe(result.doorSum)+'.');
       else out.push('Полотна и дополнительные створки: '+moneySafe(result.doorSum));
       if (calcState.mode==='kit' && kitIncludesBox) out.push('Коробка: входит в полный комплект.');
       else if (result.boxQty) out.push('Коробка: '+result.boxQty+' палок × '+moneySafe(result.boxUnit)+' = '+moneySafe(result.boxSum));
