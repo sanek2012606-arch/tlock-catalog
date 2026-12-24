@@ -218,7 +218,9 @@
     setPhoto(0);
     const specs=lam?{'Артикул':p.id,'Коллекция':collections(p).join(' / '),'Класс':p.class,'Толщина':p.thickness+' мм','Размер доски':p.size,'Досок в пачке':p.pieces,'Площадь пачки':sq(p.pack),'Фаска':p.bevel,'Влагостойкость':p.water}:p.specs;
     $('.fp-desc').textContent=lam?(p.decorPreview?'':'Фото показывает рисунок декора. Серию и толщину смотрите в таблице.') : p.description.split('Основные параметры')[0].trim();
-    $('.fp-specs dl').innerHTML=Object.entries(specs).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
+    $('.fp-specs dl').innerHTML=Object.entries(specs)
+      .filter(([k,v])=>k!=='Толщина'||!v||v!==specs['Общая толщина'])
+      .map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
     $('.fp-specs').open=matchMedia('(min-width:821px)').matches;
     $('.fp-comment').open=false;$('.fp-comment textarea').value='';
     for(const f of fields)if(f.tagName==='INPUT')f.value=f.defaultValue;

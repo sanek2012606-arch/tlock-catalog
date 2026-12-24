@@ -61,7 +61,7 @@ window.MDPEntryFactory = function (data) {
     const size = pick('size', 'Размер двери', 'select', sizes);
     const opening = pick('opening', 'Тип открывания', 'select', openings);
     const trimChoice = trim ? pick('molding', 'Молдинг', 'select', molding) : null;
-    const handle = pick('hardware', 'Фурнитура', 'gallery', handles);
+    const handle = pick('hardware', 'Выберите ручку', 'gallery', handles);
     const selected = extras.filter(x => Array.isArray(values.extras) && values.extras.includes(x.id));
     if (extras.length) fields.push({ key: 'extras', label: 'Дополнительные опции и услуги', type: 'checks',
       choices: extras, value: selected.map(x => x.id) });

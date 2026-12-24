@@ -135,7 +135,7 @@
 #mdp-front #hp-backtop{position:fixed;z-index:100;top:50%;left:0;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:70px;color:var(--gold);background:#130e08cc;border:1px solid #f3cb874d;border-left:0;border-radius:0 18px 18px 0;backdrop-filter:blur(8px)}
 html:has(#mdp-front dialog[open]){overflow:hidden!important}
 body:has(dialog[open],[data-mdp-cart-modal].open,.t-popup_show,#mdp-gh-mobile-panel[aria-hidden=false],#mdp-global-header-root [data-mdp-modal][aria-hidden=false]) #mdp-front :is(#hp-backtop,#mdp-side-navigation){visibility:hidden}
-#mdp-front dialog{position:fixed;inset:0;margin:auto;padding:0 30px 28px;width:min(540px,94%);max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:26px;overscroll-behavior:contain;background:var(--paper);color:var(--ink);scrollbar-width:thin;scroll-padding-top:85px}
+#mdp-front dialog{position:fixed;inset:0;margin:auto;padding:0 30px 28px;width:min(540px,94%);max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:28px;overscroll-behavior:contain;background:var(--paper);color:var(--ink);scrollbar-width:thin;scroll-padding-top:85px}
 #mdp-front dialog::backdrop{background:#0b0804bf;backdrop-filter:blur(6px)}
 #mdp-front .hp-cap{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--paper);padding:18px 0}
 #mdp-front .hp-cap h3{font-size:clamp(25px,2.4vw,36px);line-height:1.16}
@@ -150,6 +150,11 @@ body:has(dialog[open],[data-mdp-cart-modal].open,.t-popup_show,#mdp-gh-mobile-pa
 #mdp-front .hp-choices b{font-size:16px;line-height:1.3}
 #mdp-front .hp-choices svg{color:var(--bronze)}
 #mdp-front .hp-choices small{display:block;color:var(--muted);font-size:14px;margin-top:3px;line-height:1.36}
+#mdp-front [data-saved-count]{font:600 16px/1 Arial,sans-serif;color:var(--bronze);letter-spacing:normal;font-variant-numeric:tabular-nums}
+#mdp-front .hp-saved-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:14px;border-bottom:1px solid var(--edge)}
+#mdp-front .hp-saved-row a{border:0;gap:8px}
+#mdp-front .hp-remove{min-width:44px;width:44px;height:44px;color:var(--bronze);background:#fff;border-color:var(--edge);backdrop-filter:none;-webkit-backdrop-filter:none}
+#mdp-front .hp-remove svg{color:inherit;width:18px;height:18px}
 #mdp-front dialog .hp-btn{width:100%}
 #mdp-front textarea{display:block;border-radius:15px;border:1px solid var(--edge);background:white;width:100%;margin-top:15px;padding:14px;resize:vertical;font:16px/1.45 Arial,sans-serif;color:var(--ink)}
 #mdp-front #hp-photo{padding:0;background:#100e0b;color:white;width:min(1140px,94%);overflow:auto;border-radius:22px}
@@ -332,3 +337,8 @@ body:has(dialog[open],[data-mdp-cart-modal].open,.t-popup_show,#mdp-gh-mobile-pa
  #mdp-front .hp-category{padding-inline:13px}
 }
 
+
+#mdp-front dialog .hp-x{width:44px;height:44px;min-height:44px;display:grid;place-items:center}
+#mdp-front .hp-btn{font-size:15px}
+@media(max-width:820px){#mdp-front dialog{border-radius:22px}}
+@media(max-width:720px){#mdp-front .hp-btn{min-height:48px;font-size:14px}}

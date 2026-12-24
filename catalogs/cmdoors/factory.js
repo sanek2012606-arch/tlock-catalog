@@ -5,10 +5,12 @@ window.MDPEntryFactory = function (data) {
     {id:'apartment',name:'Двери в квартиру'},
     {id:'smart',name:'Двери со смарт-замками'}
   ];
-  const models = new Map(data.models.map(m => [m.id, m]));
+  const models = new Map(data.models.map(m => [m.id, {...m,
+    desc:m.desc.replace('подтвердить у производителя', 'уточните у менеджера')
+  }]));
   const defaultPanel = list => list.find(p => p.finish === 'Белая лиственница')
     || list.find(p => p.price === 0 && p.image) || list.find(p => p.image) || list[0];
-  const products = data.models.map(m => ({
+  const products = Array.from(models.values()).map(m => ({
     id:m.id, categories:m.tags, name:m.name, series:m.series, description:m.desc,
     image:m.image, image2:defaultPanel(data.panels[m.profile]).image || '',
     price:m.price, from:true, tags:[m.id,m.series,m.desc].join(' ')
@@ -59,7 +61,7 @@ window.MDPEntryFactory = function (data) {
         [{id:'kit',name:lockName,images:kit.lockImages}], 'Замки входят в заводской комплект.');
     } else {
       add('lock','Замковая группа','gallery',lock.id,
-        locks.map(l => ({id:l.id,name:l.name,images:l.images,description:l.desc,price:l.price})));
+        locks.map(l => ({id:l.id,name:l.name,images:l.images,description:l.desc?.replace('Доплата для этой модели на сайте не указана — уточняется','Доплату для этой модели уточните у менеджера'),price:l.price})));
     }
     if (hardware) {
       add('hardware','Фурнитура','gallery',hardware.id,handles);
@@ -90,7 +92,7 @@ window.MDPEntryFactory = function (data) {
     }
     const specs = [['Серия',m.series],['',m.desc],['Размеры',m.sizes.join(', ')]];
     return {fields, options, specs, image:m.image, image2:panel.image || '',
-      outside:m.name, inside, price, pending, note, url:m.url};
+      outside:m.name, inside, price, pending, note};
   }
   return {categories, products, build};
 };

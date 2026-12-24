@@ -29,6 +29,30 @@
    $('#fp-count').textContent='Загружаем товары…';
    $('.fp-wrap').setAttribute('inert','');
  });
+ // Conflicting fields in this source revision. Keep both raw values in the data files.
+ const reviewFields=[
+   ['Гарантия',new Set('35449 60787 65775 60791 60789 60771 65771 60779 60777 60493 60497 60495 60501 60499 61109 61113 61111 61117 61115 60515 60521 60519 60525 60523 61119 61123 61121 61127 61125'.split(' '))],
+   ['Размер',new Set('44515 45463 31035 31041 18821 18809 18815 32639'.split(' '))],
+   ['Вес двери',new Set('18167 31041 18097 40389 40387 58159'.split(' '))],
+ ];
+ function review(p){
+   p.description=p.description.replace('1защёлка в вверху','Одна защёлка сверху')
+     .replace(/Премиальное качество, адекватная цена, актуальный дизайн\.\s*/ig,'');
+   const fields=reviewFields.filter(([,ids])=>ids.has(p.id)).map(([key])=>key);
+   if(!fields.length)return;
+   const pending='Уточните у менеджера';
+   if(fields.includes('Гарантия'))p.description=p.description.replace(/Гарантия(?: на продукцию)?\s*[-:]?\s*5 лет\.?\s*/gi,'');
+   if(fields.includes('Размер'))p.description=p.description.replace(/Размер петли:\s*[^.]+\.\s*/gi,'');
+   if(fields.includes('Вес двери'))p.description=p.description.replace(/Максимальная нагрузка на 2 петли[^.]+\.\s*/gi,'');
+   const shown=new Set();
+   p.specs=p.specs.flatMap(([k,v])=>{
+     if(!fields.includes(k))return [[k,v]];
+     if(shown.has(k))return [];
+     shown.add(k);
+     return [[k,pending]];
+   });
+   p.review=fields.map(k=>({'Размер':'размер петли','Вес двери':'допустимую нагрузку','Гарантия':'срок гарантии'})[k]).join(' и ');
+ }
  const parts=names=>Promise.all(names.map(k=>request(k+'.json')));
  const core=parts(['products-0','products-1']);
  const attributes=parts(['specs','links-0','links-1']);
@@ -42,6 +66,7 @@
      p.description=description[part][index];
      p.variants=meta.groups[p.group]||[];
      p.specs=spec.rows[p.id].map(i=>spec.dictionary[i]);
+     review(p);
      p.related=related.flatMap(([n,ids])=>ids.map(id=>({label:a.labels[n],id})));
      p.gallery=p.photos.map(num=>'https://tlock.ru/photo_bank/'+p.id+'_'+num+'.jpg');
      // Суммы в копейках, ориентир не является подтверждённой ценой магазина.
@@ -345,6 +370,9 @@
     thumbs.innerHTML=p.gallery.map((u,i)=>'<button type="button" class="fp-thumb" aria-label="Фото '+(i+1)+'"></button>').join('');
     all('.fp-thumb').forEach((el,i)=>{picture(el,p,i,false,false);el.onclick=()=>setPhoto(i);});
     setPhoto(0);
+    const check=$('.fp-check-note');
+    check.hidden=!p.review;
+    check.textContent=p.review?'Перед заказом уточните у менеджера '+p.review+'.':'';
     $('.fp-desc').textContent=p.description.replace(/^Описание\s+/i,'').replace(/\s*Подробнее\s*\.{2,}\s*$/i,'');
     $('.fp-description').hidden=!$('.fp-desc').textContent;
     $('.fp-specs dl').innerHTML=p.specs.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
@@ -407,6 +435,7 @@
     if(add){
       const q=calculate(),p=current;if(!q)return;
       const options={'Артикул':p.id,'Производитель':p.brand,'Раздел':category(p)};
+      if(p.review)options['Уточнить перед заказом']=p.review;
       if(p.color)options['Цвет']=p.color;
       for(const [name,value] of p.specs){
         if(/^(?:Размер|Сторона|Серия|Модель|Межосевое расстояние|Материал|Тип установки|Тип механизма|Комплектация)$/.test(name)&&value)options[name]=value;

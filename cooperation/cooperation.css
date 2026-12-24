@@ -37,7 +37,7 @@
 #mdp-cooperation details[open] svg{transform:rotate(45deg)}
 html:has(#mdp-cooperation dialog[open]){overflow:hidden!important}
 body:has(dialog[open],[data-mdp-cart-modal].open,.t-popup_show,#mdp-gh-mobile-panel[aria-hidden=false],#mdp-global-header-root [data-mdp-modal][aria-hidden=false]) #mdp-cooperation #mc-top{visibility:hidden}
-#mdp-cooperation dialog{position:fixed;inset:0;margin:auto;padding:0 30px 28px;width:min(540px,94%);max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:26px;overscroll-behavior:contain;background:var(--paper);color:var(--ink);scrollbar-width:thin;scroll-padding-top:85px}
+#mdp-cooperation dialog{position:fixed;inset:0;margin:auto;padding:0 30px 28px;width:min(540px,94%);max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:28px;overscroll-behavior:contain;background:var(--paper);color:var(--ink);scrollbar-width:thin;scroll-padding-top:85px}
 #mdp-cooperation dialog::backdrop{background:#0b0804bf;backdrop-filter:blur(6px)}
 #mdp-cooperation .mc-cap{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--paper);padding:18px 0}
 #mdp-cooperation .mc-cap h3{font-size:clamp(25px,2.4vw,36px);line-height:1.16}
@@ -230,3 +230,8 @@ body:has(dialog[open],[data-mdp-cart-modal].open,.t-popup_show,#mdp-gh-mobile-pa
  #mdp-cooperation #mc-top{width:18px}
 }
 
+
+#mdp-cooperation dialog .mc-x{width:44px;height:44px;min-height:44px;display:grid;place-items:center}
+#mdp-cooperation .mc-btn{font-size:15px}
+@media(max-width:820px){#mdp-cooperation dialog{border-radius:22px}}
+@media(max-width:720px){#mdp-cooperation .mc-btn{min-height:48px;font-size:14px}}

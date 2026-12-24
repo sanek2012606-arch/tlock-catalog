@@ -252,32 +252,55 @@
    document.addEventListener('mdp:cart:updated',basketCount);
    basketCount();
 
-   // Только читаем избранное. Названия запрашиваются после открытия окна, по нужным разделам.
+   // У каждого каталога свой ключ. Названия загружаются только при открытии списка.
    const stores={albero:['mdp-albero-fav-1','aldoor'],utdoors:['mdpUTDoorsFavorites_v1','utdoor'],vfd:['mdpInteriorDoorsFavorites_v1','vfdoor']};
+   const sources=rows.map(([slug,name])=>{
+     const [key,query]=stores[slug]||['mdp-favorites-'+slug+'-v1',['laminat','linoleum'].includes(slug)?'floor':'item'];
+     return {slug,name,key,query};
+   });
    const dictionaries=new Map();
+   const box=$('#hp-favorites .hp-choices'),info=$('#hp-favorites p');
+   const empty='Здесь появятся товары, которые вы отметите сердечком в каталогах на этом устройстве.';
    let requestId=0;
    function favorites(){
      const found=[];
-     for(const [slug,name] of rows){
-       const [key,query]=stores[slug]||['mdp-favorites-'+slug+'-v1',['laminat','linoleum'].includes(slug)?'floor':'item'];
+     for(const source of sources){
        try{
-         const ids=JSON.parse(localStorage.getItem(key)||'[]');
+         const ids=JSON.parse(localStorage.getItem(source.key)||'[]');
          if(Array.isArray(ids))for(const id of new Set(ids)){
-           if(typeof id==='string'&&id.trim())found.push({slug,id,name,query});
+           if(typeof id==='string'&&id.trim())found.push({...source,id});
          }
        }catch{}
      }
      return found;
    }
-   function favoritesCount(){
-     const count=favorites().length;
+   function favoritesCount(count=favorites().length){
      $('#hp-saved b').textContent=count;
+     $('[data-saved-count]').textContent=count;
      $('#hp-saved').setAttribute('aria-label','Избранное, сохранено '+count);
      $('#hp-saved').classList.toggle('has-items',count>0);
    }
+   function removeSaved(key,id,row){
+     // Фильтруем актуальный список, чтобы не потерять добавления из другой вкладки.
+     try{
+       const ids=JSON.parse(localStorage.getItem(key)??'[]');
+       if(!Array.isArray(ids))throw Error();
+       if(ids.includes(id))localStorage.setItem(key,JSON.stringify(ids.filter(value=>value!==id)));
+     }catch{
+       info.textContent='Не удалось удалить товар. Разрешите сохранение данных сайта и попробуйте снова.';
+       info.scrollIntoView({block:'nearest'});
+       return;
+     }
+     const next=row.nextElementSibling||row.previousElementSibling;
+     row.remove();
+     favoritesCount();
+     info.textContent=next?'Товар удалён из избранного.':empty;
+     (next?.querySelector('.hp-remove')||$('[data-catalog]')).focus();
+   }
    async function showSaved(){
-     const ticket=++requestId,items=favorites(),box=$('#hp-favorites .hp-choices'),info=$('#hp-favorites p');
-     info.textContent=items.length?'Загружаем избранное…':'Здесь появятся товары, которые вы отметите сердечком в каталогах на этом устройстве.';
+     const ticket=++requestId,items=favorites();
+     favoritesCount(items.length);
+     info.textContent=items.length?'Загружаем избранное…':empty;
      box.replaceChildren();show(saved);
      if(!items.length)return;
      await Promise.all([...new Set(items.map(x=>x.slug))].map(async slug=>{
@@ -286,25 +309,28 @@
        }
      }));
      if(ticket!==requestId||!saved.open)return;
-     const missing=new Set();
-     const links=[];
-     for(const {slug,id,name,query} of items){
+     const entries=[];
+     for(const {slug,id,name,query,key} of items){
        const names=dictionaries.get(slug);
        const label=names&&Object.prototype.hasOwnProperty.call(names,id)?names[id]:null;
        const section=slug==='vh-utdoors'?'Входные двери UTDOORS':slug==='utdoors'?'Межкомнатные двери UTDOORS':name;
-       if(!label){
-         if(!missing.has(slug))links.push(itemLink(site+slug,section,'Проверить сохранённые товары в каталоге'));
-         missing.add(slug);continue;
-       }
        const u=new URL(site+slug);u.searchParams.set(query,id);
-       links.push(itemLink(u.href,label,section));
+       const row=document.createElement('div'),remove=$('#hp-remove-template').content.firstElementChild.cloneNode(true);
+       row.className='hp-saved-row';
+       remove.setAttribute('aria-label','Удалить из избранного — '+section+', '+(label||id));
+       remove.onclick=()=>removeSaved(key,id,row);
+       row.append(itemLink(u.href,label||section,label?section:'Код товара · '+id),remove);
+       entries.push(row);
      }
-     box.replaceChildren(...links);
-     info.textContent='Сохранено в этом браузере. Нажмите на товар, чтобы открыть его карточку.';
+     box.replaceChildren(...entries);
+     info.textContent='Нажмите на название, чтобы открыть карточку товара.';
    }
    $('#hp-saved').onclick=showSaved;
    $('[data-catalog]').onclick=()=>{saved.close();jump('mdp-categories');};
-   window.addEventListener('storage',()=>{favoritesCount();if(saved.open)showSaved();});
+   window.addEventListener('storage',e=>{
+     if(e.key!==null&&!sources.some(source=>source.key===e.key))return;
+     if(saved.open)showSaved();else favoritesCount();
+   });
    window.addEventListener('pageshow',()=>{favoritesCount();basketCount();syncHeader();});
    favoritesCount();
 

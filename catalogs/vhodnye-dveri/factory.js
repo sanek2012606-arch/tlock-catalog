@@ -9,11 +9,11 @@ window.MDPEntryFactory=function(data){
   }));
   function build(id){
     const p=products.find(x=>x.id===id);
-    const description=p.description||'';
+    const description=(p.description||'').replace(/внутрянняя/ig,'внутренняя').replace(/рамер/ig,'размер');
     const specs=description.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{
       const i=s.indexOf(':');
       if(i<0)return ['',s];
-      const k=s.slice(0,i).trim().replace(/внутрянняя/ig,'внутренняя').replace(/рамер/ig,'размер');
+      const k=s.slice(0,i).trim();
       return [k[0].toUpperCase()+k.slice(1),s.slice(i+1).trim()];
     });
     const dimensions=description.match(/\b\d{3,4}\s*(?:\/|,)\s*\d{3,4}\s*[*xх×]\s*\d{4}(?:\s*мм)?(?=\s|[;,.]|$)|\b\d{3,4}\s*[*xх×]\s*\d{4}(?:\s*мм)?(?=\s|[;,.]|$)/gi)||[];

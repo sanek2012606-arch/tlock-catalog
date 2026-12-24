@@ -37,8 +37,8 @@
     "https://static.tildacdn.com/tila3033-3030-4139-a438-623132343532/____UTDoors.png"
   ],
   "cmdoors": [
-    "https://static.tildacdn.com/tila3037-6630-4136-b564-336166643536/______.png",
-    "https://static.tildacdn.com/tila3463-3331-4537-b262-353037363665/_____.png"
+    path('../../home/media/entrance-small.webp'),
+    path('../../home/media/entrance.webp')
   ],
   "vandraft": [
     "https://static.tildacdn.com/tila3561-3563-4839-a437-343966646431/___.png",
@@ -54,9 +54,20 @@
    const factory=window.MDPEntryFactory(data);
    if(!factory.products.length||new Set(factory.products.map(p=>p.id)).size!==factory.products.length)throw Error('Проверьте состав каталога');
    target.innerHTML=markup;
+   const cover=$('.fp-hero img'), hero=$('.fp-hero'), title=$('h1');
+   title.textContent='Входные двери'+(slug==='vhodnye-dveri'?'':' '+pages[slug]);
+   // Three existing banners have their own lettering. Keep the HTML title until the photo loads.
+   function syncCover(){
+     const ok=cover.complete && cover.naturalWidth>0;
+     cover.style.visibility=ok?'visible':'hidden';
+     hero.classList.toggle('has-photo',ok);
+     title.className=ok && slug!=='cmdoors'?'fp-hidden':'fp-hero-title';
+   }
+   if(slug==='cmdoors')title.innerHTML='<span>Входные двери</span> <strong>COMMAND DOORS</strong>';
+   cover.onload=cover.onerror=syncCover;
    $('.fp-hero source').srcset=banners[slug][0];
-   $('.fp-hero img').src=banners[slug][1];
-   $('h1').textContent='Входные двери'+(slug==='vhodnye-dveri'?'':' '+pages[slug]);
+   cover.src=banners[slug][1];
+   syncCover();
    $('#fp-title').textContent=pages[slug];
    $('.fp-top nav').innerHTML=Object.entries(pages).map(([k,name])=>'<a href="https://magazin-dveri-i-pola.ru/'+k+'" data-door-path="/'+k+'"'+(slug===k?' aria-current="page"':'')+'>'+name+'</a>').join('');
    start(factory);
@@ -422,12 +433,6 @@
     $('#fp-like').setAttribute('aria-pressed',String(fav.has(current.id)));
     $('.fp-specs dl').innerHTML=config.specs.map(([k,v])=>'<div'+(!k||String(v).length>210?' class="fp-long"':'')+'>'+(k?'<dt>'+esc(k)+'</dt>':'')+'<dd>'+esc(v)+'</dd></div>').join('');
     $('.fp-specs').hidden=!config.specs.length;
-    $('.fp-specs a')?.remove();
-    if(config.url&&config.url.startsWith('https://cmdoors.ru/')){
-      const a=document.createElement('a');
-      a.href=config.url;a.target='_blank';a.rel='noopener noreferrer';a.className='fp-quiet';
-      a.textContent='Модель на сайте COMMAND DOORS ↗';$('.fp-specs').append(a);
-    }
     showDoor();
     calculate();pin();
   }
