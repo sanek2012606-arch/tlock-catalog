@@ -6,6 +6,7 @@ from pathlib import Path
 from html import escape as h
 from urllib.parse import urlencode
 from decimal import Decimal
+from covers import early
 
 ROOT=Path(__file__).resolve().parents[1]
 SHA=sys.argv[1]
@@ -91,7 +92,9 @@ def code(k):
    if len(groups[k])==1:continue
    n+=link(path(k)+'?'+urlencode({'collection':val}),label)
   if linked:n+=link('/collections/'+k+'/', 'Все коллекции и товары')
-  n+='</nav><nav data-results aria-label="Товары на текущей странице">'
+  n+='</nav>'
+  if k=='albero' and not linked:n+='<p>'+link('/albero/grafika-1-pg-belyy','Графика 1 ПГ белый — фото, цена и характеристики')+'</p>'
+  n+='<nav data-results aria-label="Товары на текущей странице">'
   sample=products[k][:4]
   if k=='furnitura':sample=[p for p in products[k] if p['id'] in {'60713','38987','46703','39603'}]
   for p in sample:n+=link(target(p) if linked else quick(p),p['name'])
@@ -99,7 +102,7 @@ def code(k):
   result+=[navstyle,n,tag('seo/nav.js')]
  if k=='home':result+=[ld([org])]
  else:result+=[ld([crumbs([home,(title,path(k))])])]
- return '\n'.join(result)
+ return early(k,CDN,'\n'.join(result))
 for k in pages:
  html=code(k)
  assert html.count('<h1')==1 and len(html)<12000,(k,len(html))

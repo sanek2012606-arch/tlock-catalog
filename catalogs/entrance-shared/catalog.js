@@ -53,7 +53,11 @@
  Promise.all([request('catalog.html'),request(factoryPath+'products.json'),css,engine]).then(([markup,data])=>{
    const factory=window.MDPEntryFactory(data);
    if(!factory.products.length||new Set(factory.products.map(p=>p.id)).size!==factory.products.length)throw Error('Проверьте состав каталога');
-   target.innerHTML=markup;
+   const tpl=document.createElement('template');
+   tpl.innerHTML=markup;
+   const firstPicture=target.querySelector('.mdp-first picture[data-mdp-first]');
+   if(firstPicture)tpl.content.querySelector('picture').replaceWith(firstPicture);
+   target.replaceChildren(tpl.content);
    const cover=$('.fp-hero img'), hero=$('.fp-hero'), title=$('h1');
    title.textContent='Входные двери'+(slug==='vhodnye-dveri'?'':' '+pages[slug]);
    // Three existing banners have their own lettering. Keep the HTML title until the photo loads.
@@ -65,8 +69,10 @@
    }
    if(slug==='cmdoors')title.innerHTML='<span>Входные двери</span> <strong>COMMAND DOORS</strong>';
    cover.onload=cover.onerror=syncCover;
-   $('.fp-hero source').srcset=banners[slug][0];
-   cover.src=banners[slug][1];
+   if(!firstPicture){
+     $('.fp-hero source').srcset=banners[slug][0];
+     cover.src=banners[slug][1];
+   }
    syncCover();
    $('#fp-title').textContent=pages[slug];
    $('.fp-top nav').innerHTML=Object.entries(pages).map(([k,name])=>'<a href="https://magazin-dveri-i-pola.ru/'+k+'" data-door-path="/'+k+'"'+(slug===k?' aria-current="page"':'')+'>'+name+'</a>').join('');

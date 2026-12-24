@@ -44,6 +44,8 @@
    tpl.innerHTML = html;
    const root = tpl.content.querySelector('#albero');
    if (!root) throw new Error('ALBERO · шаблон');
+   const firstPicture=target.querySelector('.mdp-first picture[data-mdp-first]');
+   if(firstPicture)tpl.content.querySelector('picture').replaceWith(firstPicture);
    target.replaceChildren(tpl.content);
    render(root);
    target.dataset.state = 'ready';

@@ -30,7 +30,11 @@
  function start(html,{products,underlays},calc) {
   if(!calc || products?.length!==71 || (lam && underlays?.length!==10)) throw Error('Неполные данные каталога');
   const existingUp=document.getElementById('utdoors-left-up');
-  target.innerHTML=html;
+  const tpl=document.createElement('template');
+   tpl.innerHTML=html;
+   const firstPicture=target.querySelector('.mdp-first picture[data-mdp-first]');
+   if(firstPicture)tpl.content.querySelector('picture').replaceWith(firstPicture);
+   target.replaceChildren(tpl.content);
   const $=s=>target.querySelector(s), all=s=>Array.from(target.querySelectorAll(s));
   const attr={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>attr[c]);

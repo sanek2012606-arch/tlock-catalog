@@ -25,7 +25,11 @@
  });
  const $=s=>target.querySelector(s),all=s=>Array.from(target.querySelectorAll(s));
  const html=Promise.all([request('catalog.html'),css]).then(([markup])=>{
-   target.innerHTML=markup;
+   const tpl=document.createElement('template');
+   tpl.innerHTML=markup;
+   const firstPicture=target.querySelector('.mdp-first picture[data-mdp-first]');
+   if(firstPicture)tpl.content.querySelector('picture').replaceWith(firstPicture);
+   target.replaceChildren(tpl.content);
    $('#fp-count').textContent='Загружаем товары…';
    $('.fp-wrap').setAttribute('inert','');
  });
