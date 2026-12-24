@@ -6,6 +6,10 @@ import re,json,collections,sys,csv
 base=P(sys.argv[1])
 titles=[];desc=[];heads=[];refs=set();urls=set()
 n=offers=products=0
+floor_images={}
+for slug in ('laminat','linoleum'):
+ for p in json.loads((P(__file__).resolve().parents[1]/'catalogs'/slug/'products.json').read_text())['products']:
+  floor_images['/model/'+slug+'/'+p['key'].lower()]=p.get('preview') or p['gallery'][0]
 live={'/' if f[0]=='home' else '/'+f[0] for f in csv.reader(open(P(__file__).resolve().parents[1]/'seo/pages.tsv'),delimiter='\t')}
 site='https://magazin-dveri-i-pola.ru'
 for p in (base/'www').rglob('*.html'):
@@ -27,10 +31,14 @@ for p in (base/'www').rglob('*.html'):
  if len(graph)==2:
   item=graph[1];products+=1
   assert item['@type']=='Product' and item['url']==url
+  if url[len(site):] in floor_images:
+   preview=floor_images.pop(url[len(site):])
+   assert doc.xpath('//main//img/@src')[0]==item['image'][0]==preview
   if item.get('offers'):
    price=item['offers'];assert float(price['price'])>0 and price['priceCurrency']=='RUB'
    assert not any(x in raw for x in ['Предварительно ','Цена по запросу'])
    offers+=1
+assert not floor_images
 assert not refs-live-{u[len(site):] for u in urls},refs-live-{u[len(site):] for u in urls}
 assert {u[len(site):] for u in urls}-refs=={'/collections/'}
 assert set(ET.parse(str(base/'www/sitemap-models1.xml')).xpath('//*[local-name()="loc"]/text()'))==urls

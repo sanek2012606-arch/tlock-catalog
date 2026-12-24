@@ -45,7 +45,7 @@ for(const k of ['laminat','linoleum']){
    const specs=lam?'Класс '+p.class+', толщина '+p.thickness+' мм. В пачке '+String(p.pack).replace('.',',')+' м². Количество рассчитывается целыми пачками.':
     p.type+'. Ширина рулонов в метрах — '+p.widths.map(n=>String(n).replace('.',',')).join(' / ')+'. Итог зависит от направления укладки и ширины отреза.';
    const names=lam?(p.collections||[p.collection]):[p.specs['Коллекция']];
-   add(k,p.key,(lam?p.id+' · ':'')+p.name,lam?'EGGER':p.brand,names[0],p.gallery[0],p.price,'за м²',specs,{sku:lam?p.id:null,groups:names.map(n=>[n,n])});
+   add(k,p.key,(lam?p.id+' · ':'')+p.name,lam?'EGGER':p.brand,names[0],p.preview||p.gallery[0],p.price,'за м²',specs,{sku:lam?p.id:null,groups:names.map(n=>[n,n])});
  }
 }
 const k='furnitura',meta=read(k,'products-0'),spec=read(k,'specs');
