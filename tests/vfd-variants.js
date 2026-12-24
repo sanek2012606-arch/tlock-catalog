@@ -2,7 +2,7 @@
 () => {
  const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
  const check=(v,why)=>{if(!v)throw Error(why)};
- const groups=new Map(), visited=new Set(), url=location.href;
+ const groups=new Map(), ids=new Set(), visited=new Set(), url=location.href;
  const split=p=>p.fullName.split(/\s*\|\s*/);
  const active=()=>$('#vf-options [data-pick=design][aria-pressed=true]').dataset.variant;
  const choose=(key,value)=>{
@@ -10,13 +10,18 @@
   check(el,'Missing '+key+' '+value);
   if(el.getAttribute('aria-pressed')!=='true')el.click();
  };
+ check(Array.isArray(INTERIOR_DOORS_PRODUCTS)&&INTERIOR_DOORS_PRODUCTS.length,'Empty catalog');
  for(const p of INTERIOR_DOORS_PRODUCTS){
+  check(typeof p.id==='string'&&p.id.trim()&&!ids.has(p.id),'Invalid or duplicate ID '+p.id);
+  ids.add(p.id);
   const key=[p.covering,p.series,split(p)[0]].join('|');
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(p)
  }
  for(const rows of groups.values()){
-  $('#vf-search').value=rows[0].priceBySize[0].code;
+  const search=rows[0].priceBySize[0].code||rows[0].modelCode;
+  check(search?.trim(),rows[0].id+' SKU');
+  $('#vf-search').value=search;
   $('#vf-search').dispatchEvent(new Event('input'));
   check(all('.vf6-tile').length===1&&$('.vf6-tile').dataset.id===rows[0].id,'SKU search');
   $('.vf6-tile').click();
@@ -26,9 +31,9 @@
    const buttons=all('#vf-options [data-pick=color]');
    check(buttons.length===colors.size&&buttons.every(x=>colors.has(x.textContent)),id+' colors');
    choose('color',color);
-   const ids=rows.filter(q=>split(q)[1]===color).map(x=>x.id);
+   const matches=rows.filter(q=>split(q)[1]===color).map(x=>x.id);
    const designs=all('#vf-options [data-pick=design]');
-   check(designs.length===ids.length&&designs.every(d=>ids.includes(d.dataset.variant)),id+' designs');
+   check(designs.length===matches.length&&designs.every(d=>matches.includes(d.dataset.variant)),id+' designs');
    choose('design',id);
    check(active()===id&&$('#vf-modal').open&&url===location.href,id+' switch');
    check($('#vf-like').dataset.id===id&&$('#vf-modal-name').textContent===model,id+' favorite');
@@ -38,7 +43,8 @@
    const field=$('[data-field=sizeIndex]');
    check(field.options.length===p.priceBySize.length,id+' size count');
    const s=p.priceBySize[field.value];
-   check($('#vf-code').textContent.includes(s.code),id+' article');
+   const article=s.code||p.modelCode;
+   check(article?.trim()&&$('#vf-code').textContent.includes(article),id+' article');
    const numeric=str=>Number(str.replace(/\D/g,''))||null;
    check(numeric($('.vf6-cost b').textContent)===(s.price||s.estimate||null),id+' price');
    check($('#vf-options').scrollWidth<=$('#vf-options').clientWidth+1&&$('#vf-modal').scrollWidth<=$('#vf-modal').clientWidth+1,id+' overflow');
@@ -47,6 +53,6 @@
   $('#vf-modal [data-exit]').click()
  }
  $('.vf6-reset').click();
- check(visited.size===326&&groups.size===48,'All families');
- return visited.size;
+ check(visited.size===ids.size&&[...ids].every(id=>visited.has(id)),'Incomplete variant coverage');
+ return {ids:[...visited],families:groups.size};
 }

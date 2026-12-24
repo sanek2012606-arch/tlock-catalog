@@ -17,6 +17,39 @@ const rows = cols.id[0].map((id, i) => Object.fromEntries(
 ));
 const products = new Map(rows.map(p => [p.id, p]));
 
+test('Целостность каталога · столбцы, уникальные ID, исполнения и размеры', () => {
+  assert.ok(rows.length > 0);
+  assert.equal(products.size, rows.length, 'Повторяющийся ID');
+  for (const [field, [values, index]] of Object.entries(cols)) {
+    assert.equal((index || values).length, rows.length, field);
+    if (index) assert.ok(index.every(n => Number.isInteger(n) && n >= 0 && n < values.length), field);
+  }
+  const combinations = new Set(), codes = new Set();
+  for (const p of rows) {
+    assert.ok(typeof p.id === 'string' && p.id.trim() && p.id === p.id.trim());
+    assert.ok(p.fullName?.trim() && p.image?.trim() && p.series?.trim() && p.covering?.trim(), p.id);
+    const key = JSON.stringify([p.covering, p.series, p.fullName]);
+    assert.ok(!combinations.has(key), p.fullName);
+    combinations.add(key);
+    assert.ok(Array.isArray(p.priceBySize) && p.priceBySize.length, p.id);
+    const sizes = new Set();
+    for (const s of p.priceBySize) {
+      assert.ok(s.size?.trim() && !sizes.has(s.size), p.id);
+      sizes.add(s.size);
+      // A dealer's model code may apply to all widths. Factory size codes are unique.
+      if (s.code) {
+        assert.ok(s.code.trim() && !codes.has(s.code), s.code);
+        codes.add(s.code);
+      } else assert.ok(p.modelCode?.trim(), p.id);
+      assert.ok(s.price === null || (Number.isFinite(s.price) && s.price > 0), p.id);
+      if (s.estimate != null) {
+        assert.equal(s.price, null, p.id);
+        assert.ok(Number.isFinite(s.estimate) && s.estimate > 0, p.id);
+      }
+    }
+  }
+});
+
 // Retail snapshot of 2026-12-14. Columns are 800 mm leaf and swing trim only.
 // The initial VFD page totals excluded the leaf because 600 mm had no price.
 const checked = {
@@ -197,10 +230,11 @@ test('Предварительные цены · только проверенн
   "Ц0000076872": 17280,
   "Ц0000076873": 17280
 }));
-  const seen = new Set();
   for (const p of rows) for (const [sizeIndex,s] of p.priceBySize.entries()) {
-    assert.ok(s.code && !seen.has(s.code),s.code);
-    seen.add(s.code);
+    if (s.basis === 'provisional') {
+      assert.ok(s.estimate > 0 && !expected.has(s.code), p.id);
+      continue;
+    }
     assert.equal(s.estimate,expected.get(s.code),p.id);
     if(!s.estimate) continue;
     assert.equal(s.price,null);
@@ -214,32 +248,32 @@ test('Предварительные цены · только проверенн
     expected.delete(s.code);
   }
   assert.equal(expected.size,0);
-  assert.equal(seen.size,1303);
 });
 
 test('Все размеры · сумма в корзине равна расчёту, неизвестные цены блокируют заказ', () => {
-  assert.equal(rows.length, 326);
-  assert.equal(products.size, 326);
-  let known = 0, missing = 0, preliminary = 0, manual = 0;
+  let tested = 0;
   for (const p of rows) {
-    assert.ok(p.price > 0, p.id);
+    const priced = p.priceBySize.some(s => s.price || s.estimate);
+    assert.equal(!priced, !!p.onRequest, p.id);
+    if (!priced) assert.equal(p.price, null, p.id);
+    else assert.ok(p.price > 0 || p.priceBySize.some(s => s.basis === 'provisional'), p.id);
     const m = info(p);
-    if (m.manual) manual++;
+    assert.equal(m.sizes.length, p.priceBySize.length, p.id);
     for (const [sizeIndex, s] of p.priceBySize.entries()) {
       const result = calculate(p, {doors: [{sizeIndex}]});
+      tested++;
+      assert.equal(result.doors[0].size, s.size, p.id);
       assert.equal(result.doors[0].leafPrice, s.price || s.estimate || null);
-      if (s.price) known++;
-      else if(s.estimate) preliminary++;
-      else missing++;
       if ((!s.price && !s.estimate) || m.manual) {
         onRequest(result);
-        if (!s.price) assert.match(result.error, /цену полотна/);
+        if (!s.price && !p.onRequest) assert.match(result.error, /цену полотна/);
       } else {
         assert.equal(result.ok, true, p.id);
+        assert.equal(result.cartItem.pricePending, !!s.estimate, p.id);
         assert.equal(result.total, result.lines.reduce((sum, line) => sum + line.sum, 0));
         assert.equal(result.cartItem.price, result.total);
       }
     }
   }
-  assert.deepEqual({known, preliminary, missing, manual}, {known: 1251, preliminary: 19, missing: 33, manual: 9});
+  assert.equal(tested, rows.reduce((sum, p) => sum + p.priceBySize.length, 0));
 });

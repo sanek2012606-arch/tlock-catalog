@@ -35,7 +35,9 @@ function info(p){
  return {sizes,defaultSize:size.index,price:size.price||null,hasKit,kitPrice,reference,mode:hasKit?'kit':'leaf',manual,box,casing,dobor,extras,openings,defaultOpening:standard.value,defaultBox:preferred(box,'box'),defaultCasing:preferred(casing,'casing')}
 }
 function calculate(p,state={}){
- const m=info(p),mode=state.mode??m.mode,kit=mode==='kit';
+ const m=info(p),mode=state.mode??m.mode,kit=mode==='kit'||mode==='folding';
+ const fold=mode==='folding'?p.folding:null;
+ const foldedSize=fold&&m.sizes.find(s=>s.size===fold.size);
  const rows=state.doors===undefined?[{}]:Array.isArray(state.doors)?state.doors:[];
  const box=m.box[num(kit?m.defaultBox:state.box??m.defaultBox)],casing=m.casing[num(kit?m.defaultCasing:state.casing??m.defaultCasing)];
  // On individually priced factory sets match the extension profile to the frame.
@@ -47,19 +49,21 @@ function calculate(p,state={}){
  function line(label,qty,sum,detail=''){if(qty&&sum>0)lines.push({label,qty,sum,detail})}
  if(!rows.length)issue('Добавьте дверной проём.');
  if((kit&&!m.hasKit)||(!kit&&mode!=='leaf')||!name||!p.id)issue('Уточните комплектацию.');
+ if(mode==='folding'&&(!foldedSize||fold.leaves!==2||!money(fold.unit)||!money(fold.price)))issue('Уточните складную комплектацию.');
  issue(m.manual);
  let leafCount=0,baseSum=0,leafSum=0,qty=0,extraLeaves=0,sidesCount=0,sliding=false;
  const doors=rows.map((entry,i)=>{
   const e=entry||{};
-  const selected=m.sizes[num(e.sizeIndex===undefined?m.defaultSize:e.sizeIndex)];
+  const selected=m.sizes[num(e.sizeIndex===undefined?(foldedSize?.index??m.defaultSize):e.sizeIndex)];
   const opening=m.openings.find(o=>o.value===(e.opening===undefined?m.defaultOpening:e.opening));
   const {w,h,size,label}=selected||{};
   const custom=!!e.custom,noDobor=!!e.noDobor;
   const wall=num(e.wall===undefined?100:e.wall),sides=kit?2:num(e.sides===undefined?2:e.sides);
   const validWall=Number.isInteger(wall)&&wall>=50&&wall<=600;
   const validSides=[0,1,2].includes(sides);
-  const leafPrice=custom?0:selected?.price||0;
-  const op=opening||m.openings[0],leaves=op.leaves;
+  // A folding offer is a pair of dedicated leaves. Its unit price never fills a regular size.
+  const leafPrice=custom?0:fold?(selected&&selected===foldedSize?money(fold.unit):0):selected?.price||0;
+  const op=fold?{label:'Складная ER1 · 2 створки',leaves:fold.leaves,kitCharge:0}:opening||m.openings[0],leaves=op.leaves;
   if(op.isSliding)sliding=true;
   const requiredDobor=validWall&&box?.width?Math.max(0,wall-box.width):0;
   const dobor=!noDobor&&!m.manual&&requiredDobor?extensions.find(x=>x.width>=requiredDobor)||null:null;
@@ -72,15 +76,15 @@ function calculate(p,state={}){
    !noDobor&&requiredDobor&&!dobor?.price?'Нужен индивидуальный расчёт добора.':'');
   if(error&&error!==m.manual)issue('Проём '+(i+1)+'. '+error);
   const status=error||(noDobor?'Без добора по вашему выбору.':!dobor?'Добор не требуется.':'Добор '+dobor.width+' мм'+(dobor.width===requiredDobor?'':', подрезка до '+requiredDobor+' мм')+'.');
-  const unit=leafPrice?(kit&&m.hasKit?m.kitPrice+leafPrice-m.reference:leafPrice):0;
+  const unit=leafPrice?(fold?money(fold.price):kit&&m.hasKit?m.kitPrice+leafPrice-m.reference:leafPrice):0;
   const openingCharge=m.manual||!leafPrice?0:kit?op.kitCharge:op.isSwing?0:op.price;
-  const other=leafPrice*(leaves-1);
+  const other=fold?0:leafPrice*(leaves-1);
   if(unit){qty++;baseSum+=unit;leafCount+=leaves;extraLeaves+=leaves-1;leafSum+=other}
   if(validSides)sidesCount+=sides;
   if(dobor?.price){if(!groups.has(dobor))groups.set(dobor,[]);groups.get(dobor).push(i+1)}
-  return {size,w,h,label,code:custom?'':selected?.code,estimated:!custom&&!!selected?.estimated,wall:validWall?wall:null,sides,custom,noDobor,leafPrice:leafPrice||null,base:unit+other,openingCharge,opening:op,requiredDobor,dobor,status,error}
+  return {size,w,h,label,code:custom?'':selected?.code,estimated:!!leafPrice&&(!!fold||!!selected?.estimated),wall:validWall?wall:null,sides,custom,noDobor,leafPrice:leafPrice||null,base:unit+other,openingCharge,opening:op,requiredDobor,dobor,status,error}
  });
- line(kit?'Полный комплект':'Полотно',qty,baseSum,kit?'Коробка без порога и наличник с двух сторон включены':'');
+ line(fold?'Складной комплект ER1':kit?'Полный комплект':'Полотно',qty,baseSum,fold?'2 створки по '+rub(fold.unit)+', коробка и 5 наличников':kit?'Коробка без порога и наличник с двух сторон включены':'');
  line('Дополнительное полотно',extraLeaves,leafSum);
  doors.forEach((d,i)=>line(d.opening.isSliding?'Раздвижная система':'Доплата за открывание',1,d.openingCharge,'Проём '+(i+1)+' · '+d.opening.label));
  if(!kit&&!m.manual&&rows.length){
@@ -107,9 +111,9 @@ function calculate(p,state={}){
  const estimated=doors.some(d=>d.estimated);
  const codes=[...new Set(doors.map(d=>d.code).filter(Boolean))].join(', ');
  const totalLabel=ok?(estimated?'Предварительно ':'Итого ')+rub(total):'Расчёт по запросу.';
- const warning=estimated?'Цену и наличие выбранного размера нужно подтвердить.':'';
- const modeName=m.manual?'Подбор комплекта':kit?'Полный комплект':'По отдельным позициям';
- const measure=d=>d.custom?'нестандартный размер':d.label||'размер уточнить';
+ const warning=fold?'Наличие, механизм, его стоимость и итог нужно подтвердить у менеджера.':estimated?'Цену и наличие выбранного размера нужно подтвердить.':'';
+ const modeName=fold?'Складная ER1 · цена предварительная':m.manual?'Подбор комплекта':kit?'Полный комплект':'По отдельным позициям';
+ const measure=d=>d.custom?'нестандартный размер':d.label?(fold?'2 × ':'')+d.label:'размер уточнить';
  const desc=doors.map((d,i)=>['№ '+(i+1),measure(d),d.code&&'арт. '+d.code,d.estimated&&'цена предварительная',d.wall?'стена '+d.wall+' мм':'стену уточнить',!m.manual&&d.opening.label,!m.manual&&['без наличника','наличник с одной стороны','наличник с двух сторон'][d.sides],!m.manual&&d.status].filter(Boolean).join(' · '));
  const summary=['ВФД · '+name,modeName,...desc,...lines.map(x=>x.label+' × '+x.qty+' · '+rub(x.sum)+(x.detail?' ('+x.detail+')':'')),totalLabel,warning,...issues.filter(i=>!i.startsWith('Проём ')),note?'Комментарий · '+note:'','Доставка и монтаж рассчитываются отдельно.'].filter(Boolean).join('\n');
  const brief=doors.map((d,i)=>[doors.length>1?'№'+(i+1):'',d.wall?'стена '+d.wall+' мм':'стену уточнить',!m.manual&&d.opening.label,!kit&&!m.manual&&['без наличника','наличник с одной стороны','наличник с двух сторон'][d.sides],!m.manual&&d.noDobor?'без добора':''].filter(Boolean).join(', ')).join(' | ');
@@ -118,6 +122,7 @@ function calculate(p,state={}){
  let cartItem=null;
  if(ok){
   const options={[doors.length===1?'Проём':'Проёмы']:brief,'Состав':composition};
+  if(fold)options['Исполнение']='Складная ER1 · 2 створки на проём';
   if(note)options['Комментарий']=note;
   const key=JSON.stringify([p.id,total,options,p.image,doors.map(measure)]);
   let hash=2166136261;
@@ -126,7 +131,7 @@ function calculate(p,state={}){
   if(codes)options[doors.length===1?'Артикул полотна':'Артикулы полотен']=codes;
   if(estimated)options['Предварительный расчёт']=rub(total)+' · '+warning;
   const sku='VFD-'+p.id.toUpperCase().replace(/\s+/g,'-');
-  cartItem={id:'vfd-set-'+sku+'-'+(hash>>>0).toString(36),sku,title:'ВФД · '+name,category:'Межкомнатные двери',price:total,pricePending:estimated,quantity:1,unit:'компл.',image:p.image,size:doors.map(measure).join(', '),options,description:summary}
+  cartItem={id:'vfd-set-'+sku+'-'+(hash>>>0).toString(36),sku,title:'ВФД · '+name+(fold?' · складная':''),category:'Межкомнатные двери',price:total,pricePending:estimated,quantity:1,unit:'компл.',image:fold?.image||p.image,size:doors.map(measure).join(', '),options,description:summary}
  }
  return {ok,error,issues,total,estimated,warning,codes,partial,cartItem,summary,short,sliding,doors,lines,leafCount}
 }

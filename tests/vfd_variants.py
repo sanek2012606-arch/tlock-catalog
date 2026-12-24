@@ -11,7 +11,11 @@ def run_variants(page, width):
     loc=page.locator
     loc('.vf6-tile').first.wait_for()
     check = Path(__file__).with_name('vfd-variants.js').read_text(encoding='utf-8')
-    assert page.evaluate(check)==326
+    data = Path(__file__).resolve().parents[1] / 'catalogs' / 'vfd' / 'products.json'
+    expected = json.loads(data.read_text(encoding='utf-8'))['id'][0]
+    coverage = page.evaluate(check)
+    assert expected and len(set(expected)) == len(expected)
+    assert sorted(coverage['ids']) == sorted(expected)
 
     def tap(selector):
         item=loc(selector).first
@@ -27,7 +31,7 @@ def run_variants(page, width):
 
     def visit(slug):
         p=product(slug)
-        loc('#vf-search').fill(p['priceBySize'][0]['code'])
+        loc('#vf-search').fill(p['priceBySize'][0].get('code') or p['modelCode'])
         tap('.vf6-tile')
         loc('#vf-modal').wait_for()
         assert loc('#vf-like').get_attribute('data-id')==slug
@@ -116,4 +120,5 @@ def run_variants(page, width):
     assert 'Предварительный расчёт' in pending[0]['options']
     assert page.evaluate('MDPCart.getTotal()')==12420
     assert page.evaluate('MDPCart.getPendingCount()')==1
-    print('VFD',width,'326 variants, 48 families, cart and unknown prices OK',flush=True)
+    print('VFD',width,len(coverage['ids']),'variants,',coverage['families'],
+          'families, cart and unknown prices OK',flush=True)
