@@ -1,0 +1,102 @@
+<div id="utdoors">
+
+<div class="max-banner">
+ <picture class="utdoors-banner-picture">
+  <source media="(max-width: 720px)" srcset="https://static.tildacdn.com/tila3536-6561-4131-b030-383831653831/____UTDOORS.png">
+  <img id="ut-max-banner-img" src="https://static.tildacdn.com/tila6530-3034-4531-b333-383666383864/____.png" alt="UTDOORS" loading="eager" fetchpriority="high" decoding="async">
+ </picture>
+ <div class="hero-copy">
+  <h1 aria-label="Межкомнатные двери UTDOORS">Межкомнатные двери</h1>
+  <div class="sub">СОВРЕМЕННЫЕ РЕШЕНИЯ · НАДЁЖНОСТЬ · СТИЛЬ</div>
+ </div>
+</div>
+
+<div id="mdp-interior-hub" class="mdp-interior-hub" aria-label="Каталоги и производители межкомнатных дверей">
+ <div class="mdp-interior-hub-inner">
+  <div class="mdp-interior-hub-heading">
+   <span class="mdp-interior-hub-kicker">КАТАЛОГИ И ПРОИЗВОДИТЕЛИ</span>
+   <span class="mdp-interior-hub-title">Межкомнатные двери UTDOORS</span>
+   <span class="mdp-interior-hub-subtitle">Выберите нужный каталог</span>
+  </div>
+  <nav class="mdp-interior-hub-links" aria-label="Каталоги межкомнатных дверей">
+   <a href="https://magazin-dveri-i-pola.ru/albero" data-interior-path="/albero">
+    <span class="mdp-interior-hub-index">01</span><span>ALBERO</span>
+   </a>
+   <a href="https://magazin-dveri-i-pola.ru/vfd" data-interior-path="/vfd">
+    <span class="mdp-interior-hub-index">02</span><span>VFD</span>
+   </a>
+   <a href="#ut-catalog" data-interior-path="/utdoors" aria-current="page" class="current">
+    <span class="mdp-interior-hub-index">03</span><span>UTDOORS</span>
+   </a>
+  </nav>
+ </div>
+</div>
+
+<div class="mdp-promo">
+ <button class="mdp-promo-tab" aria-controls="ut-offer" type="button" aria-label="Показать акцию: третья дверь в подарок" aria-expanded="false">АКЦИЯ</button>
+ <div class="mdp-promo-image" id="ut-offer">
+  <img src="https://static.tildacdn.com/tila3330-6132-4239-b733-666438653931/___.png" alt="Акция: третья дверь в подарок" loading="lazy" decoding="async">
+ </div>
+</div>
+<section class="catalog" id="ut-catalog"><div class="head"><h2>Каталог дверей</h2><p>АКТУАЛЬНЫЙ АССОРТИМЕНТ</p></div>
+<div class="tools"><input id="al-search" type="search" aria-label="Поиск по каталогу" placeholder="Поиск по модели, цвету и характеристикам…"><select id="al-status" aria-label="Наличие"><option value="">Все статусы</option><option>В наличии</option><option>Уточнить наличие</option></select><select id="al-sort" aria-label="Сортировка"><option value="default">По умолчанию</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option><option value="name">По названию</option></select></div>
+<div class="filters" id="al-filters"></div><div class="meta" id="al-count" aria-live="polite"></div><div class="grid" id="al-grid"></div></section>
+<footer class="foot">
+ <h2>Подберём межкомнатную дверь под ваш интерьер</h2>
+ <p class="foot-lead">Остались вопросы по модели, цвету или стоимости? Напишите нам — поможем с выбором.</p>
+ <div class="foot-actions">
+  <a class="foot-call" href="tel:+79168371959">Позвонить · 8 916 837-19-59</a>
+  <a class="foot-write" href="https://t.me/Van_Aleksandr_Z" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Написать в Telegram</a>
+ </div>
+</footer>
+<button id="utdoors-left-up" type="button" aria-label="Наверх" hidden> <svg viewBox="0 0 24 24" aria-hidden="true"> <path d="M12 19V5"></path> <path d="M5 12l7-7 7 7"></path> </svg> </button>
+<dialog class="door-modal" id="al-modal" aria-labelledby="al-modal-name">
+  <div class="modal-box">
+    <button class="modal-close" type="button" aria-label="Закрыть карточку" autofocus>×</button>
+    <button id="ut-peek" type="button" hidden aria-label="Увеличить фотографию">
+      <img alt=""><span></span><i aria-hidden="true">⤢</i>
+    </button>
+    <div class="ut-scroll">
+      <div class="modal-image-wrap">
+        <button id="ut-photo" type="button" aria-label="Увеличить фотографию двери">
+          <img id="al-modal-img" alt="">
+        </button>
+        <div class="modal-no-image" id="al-modal-no-image" hidden>Фото временно недоступно</div>
+        <p id="al-modal-desc"></p>
+      </div>
+      <div class="modal-info">
+        <div class="cat" id="al-modal-cat"></div>
+        <h3 id="al-modal-name"></h3>
+        <div class="price" id="al-modal-price"></div>
+        <div class="modal-status" id="al-modal-status"></div>
+        <div id="al-door-calc"></div>
+      </div>
+    </div>
+    <div class="ut-toast" role="status" hidden></div>
+  </div>
+</dialog>
+<dialog id="ut-zoom" class="ut-dialog" aria-label="Фотография двери">
+  <button type="button" class="modal-close" aria-label="Закрыть фото" autofocus>×</button>
+  <img alt="">
+</dialog>
+<dialog class="contact-chooser ut-dialog" id="al-contact-chooser" aria-labelledby="al-contact-title">
+  <div class="contact-chooser-box">
+    <button class="contact-chooser-close" type="button" aria-label="Закрыть контакты" autofocus>×</button>
+    <h3 id="al-contact-title">Написать нам</h3>
+    <div class="ut-contact-content">
+      <p id="al-contact-caption"></p>
+      <div class="contact-chooser-links">
+        <a class="al-contact-tg" href="https://t.me/Van_Aleksandr_Z" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="https://max.ru/u/f9LHodD0cOJnULMDpP8cQ94MxKoKKh0OWurhBWiEcGwXCg6Bmn4XB3pjXRQ" target="_blank" rel="noopener noreferrer">MAX</a>
+        <a href="https://vk.ru/magazin_dveri_pola" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
+      </div>
+      <details>
+        <summary>Текст для сообщения</summary>
+        <textarea readonly aria-label="Текст сообщения"></textarea>
+        <button type="button">Скопировать текст</button>
+        <div role="status"></div>
+      </details>
+    </div>
+  </div>
+</dialog>
+</div>
