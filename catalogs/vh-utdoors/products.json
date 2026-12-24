@@ -1,0 +1,418 @@
+{
+  "title": "Входные двери со сменными панелями",
+  "openings": [
+    {
+      "id": "Правая",
+      "name": "Правая"
+    },
+    {
+      "id": "Левая",
+      "name": "Левая"
+    }
+  ],
+  "doors": [
+    {
+      "id": "ut-ugnxgfp8",
+      "name": "Титан",
+      "color": "Антик серебро",
+      "price": 23250,
+      "image": "https://doors4u.ru/upload/iblock/359/ugnxgfp8cbzhmya1i7l5vmjkjjwzuw4u.jpeg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-qhzllbct",
+      "name": "Титан",
+      "color": "Антик медь",
+      "price": 23250,
+      "image": "https://doors4u.ru/upload/iblock/1aa/qhzllbcti2ecc9olbkndkpl31x9l3qj7.jpeg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-ofox1rz4",
+      "name": "Титан",
+      "color": "Муар чёрный",
+      "price": 23250,
+      "image": "https://doors4u.ru/upload/iblock/6ac/ofox1rz46qgzl5sx08u83gk3hhxm74vo.png",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-t68au1nk",
+      "name": "Бриг",
+      "color": "Букле графит (чёрный)",
+      "price": 24000,
+      "image": "https://doors4u.ru/upload/iblock/a39/t68au1nkvc2dfphmp1x07q022ro0l4r0.jpg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-6tpjv9sb",
+      "name": "Бриг",
+      "color": "Букле графит (хром)",
+      "price": 26250,
+      "image": "https://doors4u.ru/upload/iblock/bb9/6tpjv9sbnz271mw9gshf0y528zzb1jdr.jpg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-jv5c7lnw",
+      "name": "Вектор",
+      "color": "Чёрный эксимер",
+      "price": 36000,
+      "image": "https://doors4u.ru/upload/iblock/553/jv5c7lnwyr093g0gztj8zqbqfwx5t732.jpeg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-t8o8tb5m",
+      "name": "Грани",
+      "color": "Дуб лофт",
+      "price": 37500,
+      "image": "https://doors4u.ru/upload/iblock/711/t8o8tb5m5cz0c4apkgr6rueso3fuqusq.jpeg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-7hxenuf0",
+      "name": "Кросс",
+      "color": "Американский орех",
+      "price": 36750,
+      "image": "https://doors4u.ru/upload/iblock/a94/7hxenuf0wbzn36fuu0vxbimzalu0rti5.jpeg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-pzk3934y",
+      "name": "Кросс",
+      "color": "Чёрный / серый",
+      "price": 36750,
+      "image": "https://doors4u.ru/upload/iblock/60c/pzk3934ypokoz6vjaytyshhamv6r6hr3.jpeg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-fanv2xkw",
+      "name": "Капри",
+      "color": "Орех каньон",
+      "price": 37500,
+      "image": "https://doors4u.ru/upload/iblock/e3f/fanv2xkwvo70zty3lbm0oo4fppycsxuq.jpg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-w9i2pr8b",
+      "name": "Классик",
+      "color": "Белый матовый",
+      "price": 35250,
+      "image": "https://doors4u.ru/upload/iblock/5db/w9i2pr8bb9k3w6dvtzl2kajux86pqjns.jpg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-f9ew26r4",
+      "name": "Гранд",
+      "color": "Шагрень чёрная",
+      "price": 37500,
+      "image": "https://doors4u.ru/upload/iblock/671/f9ew26r4hoiqseddzgh3lc01yk9imm4x.jpg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-rmj1gg47",
+      "name": "Нео",
+      "color": "Бетон графит",
+      "price": 35250,
+      "image": "https://doors4u.ru/upload/iblock/81e/rmj1gg470fc1sh02z3ah6spwmikguvq2.jpg",
+      "sizes": [
+        {
+          "id": "860x2050",
+          "name": "860 × 2050 мм"
+        },
+        {
+          "id": "960x2050",
+          "name": "960 × 2050 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-1ryh7297",
+      "name": "Тепло Лайт",
+      "color": "Букле графит",
+      "price": 39000,
+      "image": "https://doors4u.ru/upload/iblock/ec6/1ryh7297zca6rf1sdm35a2u0fn6v0hht.jpeg",
+      "sizes": [
+        {
+          "id": "870x2070",
+          "name": "870 × 2070 мм"
+        },
+        {
+          "id": "970x2070",
+          "name": "970 × 2070 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-qzyj3c68",
+      "name": "Тепло Лайт",
+      "color": "Антик медь",
+      "price": 39000,
+      "image": "https://doors4u.ru/upload/iblock/c04/qzyj3c68wox4bw17w43009buzl2x6crq.jpeg",
+      "sizes": [
+        {
+          "id": "870x2070",
+          "name": "870 × 2070 мм"
+        },
+        {
+          "id": "970x2070",
+          "name": "970 × 2070 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-2ux1o8x1",
+      "name": "Тепло Лайт",
+      "color": "Штамп муар 7024",
+      "price": 40800,
+      "image": "https://doors4u.ru/upload/iblock/fd1/2ux1o8x12cae81dcbp67gysfxy0dr0pk.jpg",
+      "sizes": [
+        {
+          "id": "870x2070",
+          "name": "870 × 2070 мм"
+        },
+        {
+          "id": "970x2070",
+          "name": "970 × 2070 мм"
+        }
+      ]
+    },
+    {
+      "id": "ut-b87h044v",
+      "name": "Тепло Лайт",
+      "color": "Штамп муар 8019",
+      "price": 40800,
+      "image": "https://doors4u.ru/upload/iblock/54e/b87h044vy601rnv7u7l3e6819g9me5zr.jpg",
+      "sizes": [
+        {
+          "id": "870x2070",
+          "name": "870 × 2070 мм"
+        },
+        {
+          "id": "970x2070",
+          "name": "970 × 2070 мм"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "panel-vgfo3o35",
+      "name": "Панель 3",
+      "color": "Белый матовый",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/69b/vgfo3o3531qyq5u8fq3eoujyum5wu2lm.jpg"
+    },
+    {
+      "id": "panel-5frojxpx",
+      "name": "Панель 3",
+      "color": "Эмалит серый",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/883/5frojxpx22hm9t43paijiszcngdrqr2w.jpg"
+    },
+    {
+      "id": "panel-ibwa92gt",
+      "name": "Панель 3",
+      "color": "Эмалит крем",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/7c9/ibwa92gt4fputkaxtjif1jf99v6txrg6.jpg"
+    },
+    {
+      "id": "panel-cyv49743",
+      "name": "Панель 3",
+      "color": "Венге",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/0e2/cyv49743qzap0giwxph9lqslmg51mt46.jpg"
+    },
+    {
+      "id": "panel-yx8zs1n6",
+      "name": "Панель 5",
+      "color": "Белый матовый",
+      "price": 3750,
+      "image": "https://doors4u.ru/upload/iblock/594/yx8zs1n60ceidw0uhism7zzvywvqivxz.jpg"
+    },
+    {
+      "id": "panel-rdtqqw3s",
+      "name": "Панель 5",
+      "color": "Эмалит серый",
+      "price": 3750,
+      "image": "https://doors4u.ru/upload/iblock/2ec/rdtqqw3s673y0vohm7taqvfyon0gnt8s.jpg"
+    },
+    {
+      "id": "panel-wgfmpfux",
+      "name": "Панель 6",
+      "color": "Камень светлый",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/1b5/wgfmpfuxcbmwxphfy5u7z3hqnppb7xw1.jpg"
+    },
+    {
+      "id": "panel-yhf4kn81",
+      "name": "Панель 6",
+      "color": "Камень тёмный",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/766/yhf4kn81b9hb58nwnssa5rkjmg8996bz.jpg"
+    },
+    {
+      "id": "panel-j9e6mcez",
+      "name": "Панель 7",
+      "color": "Белый матовый",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/c27/j9e6mcezfh0l3xwwdg1453djahjpa846.jpg"
+    },
+    {
+      "id": "panel-sramwv6f",
+      "name": "Панель 7",
+      "color": "Эмалит серый",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/f3c/sramwv6fqv7n1cio5oxrj9995kzqx9vq.jpg"
+    },
+    {
+      "id": "panel-34rw4t24",
+      "name": "Панель 9",
+      "color": "Белый матовый",
+      "price": 6150,
+      "image": "https://doors4u.ru/upload/iblock/e45/34rw4t249v7xqnspndebepm3j14q80fw.jpg"
+    },
+    {
+      "id": "panel-0ht0z92a",
+      "name": "Панель 9",
+      "color": "Эмалит серый",
+      "price": 6150,
+      "image": "https://doors4u.ru/upload/iblock/3e5/0ht0z92a3rhqr1lbqm6vqp1k4nrh7ivq.jpg"
+    },
+    {
+      "id": "panel-3c6pa6rk",
+      "name": "Панель 10",
+      "color": "Белый матовый",
+      "price": 7500,
+      "image": "https://doors4u.ru/upload/iblock/118/3c6pa6rklrz115xhyub4tbiyadlsyqo1.jpg"
+    },
+    {
+      "id": "panel-5ihbk93f",
+      "name": "Панель 10",
+      "color": "Эмалит серый",
+      "price": 7500,
+      "image": "https://doors4u.ru/upload/iblock/a21/5ihbk93fhcy0giliu0wh7l9f90wlrhu1.jpg"
+    },
+    {
+      "id": "panel-zfcnug0u",
+      "name": "Панель 11",
+      "color": "Белый матовый",
+      "price": 3300,
+      "image": "https://doors4u.ru/upload/iblock/42f/zfcnug0uyix39a31clsmp4e541yh4e12.jpg"
+    },
+    {
+      "id": "panel-r803rv1u",
+      "name": "Панель 8",
+      "color": "Под покраску",
+      "price": 7500,
+      "image": "https://doors4u.ru/upload/iblock/2aa/r803rv1ur51ermnnpmpxq9spqno26t2r.jpg"
+    }
+  ]
+}
