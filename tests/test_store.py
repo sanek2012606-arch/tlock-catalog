@@ -29,7 +29,7 @@ def shell(slug):
     path = 'entrance-shared' if slug in ('vhodnye-dveri','vh-utdoors','cmdoors','vandraft') else slug
     # Keep the actual Tilda header, footer, MDPCart and containers. Replace only the catalog entry.
     replacement = '<script defer src="' + LOCAL + path + '/catalog.js"></script>'
-    result, count = re.subn(r'<script\b(?:(?!</script>).)*?tlock-catalog@(?:(?!</script>).)*?</script>',
+    result, count = re.subn(r'<script\b(?:(?!</script>).)*?tlock-catalog@[a-f0-9]+/catalogs/[^"<>]+/catalog\.js"[^>]*></script>',
                             lambda _: replacement, raw, flags=re.DOTALL)
     assert count == 1, (slug, count)
     return result
@@ -38,6 +38,8 @@ def route(request, shells):
     u = request.request.url
     if u in shells:
         return request.fulfill(body=shells[u], content_type='text/html;charset=utf-8')
+    if u.startswith(BASE) and u.endswith('/store-kit/cart.js'):
+        return request.fulfill(path=ROOT / 'store-kit' / 'cart.js')
     if u.startswith(LOCAL):
         file = (ROOT / 'catalogs' / urlparse(u[len(LOCAL):]).path).resolve()
         if file.is_relative_to((ROOT / 'catalogs').resolve()) and file.is_file():

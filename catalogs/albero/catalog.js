@@ -27,7 +27,8 @@
  }
  async function start() {
    const [html, products] = await Promise.all([read('catalog.html'), read('products.json'),
-     asset('link', 'catalog.css'), asset('script', 'calculator.js')]);
+     asset('link', 'catalog.css'), asset('script', 'calculator.js'),
+     asset('link', '../interior-shared/options.css'), asset('script', '../interior-shared/options.js')]);
    if (!Array.isArray(products) || products.length!==853 || !window.AlberoCalc) throw new Error('ALBERO · данные');
    const retail = new Map();
    for(const p of products) {
@@ -158,15 +159,20 @@
         e.src = (n ? o : o.replace("static.tildacdn", "thumb.tildacdn").replace(/\/([^/]+\.jpg)$/, "/-/format/webp/$1.webp"));
     }
     function q() {
+        variants?.sync();
         v.setAttribute("aria-pressed", String(_)), t("span", v).textContent = T.size, n(".ax-fav").forEach(e => e.setAttribute("aria-pressed", String(T.has(e.dataset.key))));
     }
     const alPage = t("#al-page"), alPrev = t("#al-prev"), alNext = t("#al-next");
     const alModel = t("#al-model"), alFinish = t("#al-finish"), applied = t("#al-applied");
     const perPage = 16;
     const collator = new Intl.Collator("ru", {numeric: true});
-    function labelParts(name) {
-        const match = name.match(/^((?:Под покраску|Стиль Нео \d+|\S+(?: (?:\d+(?: Pro)?|[AGM]|Альфа|Бета))?)) (.+)$/);
-        return match ? {model:match[1], finish:match[2]} : {model:name, finish:""};
+    const labelParts=window.MDPInteriorOptions.alberoName;
+    let variants;
+    function favorite(key) {
+        if(T.has(key))T.delete(key);else T.add(key);
+        try {localStorage.setItem(E,JSON.stringify([...T]));}
+        catch {B("Избранное доступно до перезагрузки страницы.",c.open?c:e);}
+        if(_)F(false);else q();
     }
     function fillOptions(control, values) {
         const selected = control.value;
@@ -197,12 +203,7 @@
         star.dataset.key=product.key;
         star.innerHTML=o("heart");
         star.setAttribute("aria-label","В избранное · "+title);
-        star.onclick=()=>{
-            if(T.has(product.key)) T.delete(product.key); else T.add(product.key);
-            try {localStorage.setItem(E,JSON.stringify([...T]));}
-            catch {B("Избранное доступно до перезагрузки страницы.");}
-            if(_) F(false); else q();
-        };
+        star.onclick=()=>favorite(product.key);
         chat.type="button";
         chat.title="Написать";
         chat.setAttribute("aria-label","Написать о модели ALBERO · "+title);
@@ -233,13 +234,13 @@
     }
     function F(restart=true) {
         if(restart!==false) D=0;
-        const words=C(h.value).split(" ");
+        const query=C(h.value), words=query.split(" ");
         const active=[m,alModel,alFinish,x].map(select=>select.value).filter(Boolean);
         applied.textContent=active.join(" · ");
         applied.hidden=!active.length;
         P=M.filter(p=>(!_ || T.has(p.key)) && (!m.value || p.c===m.value)
             && (!alModel.value || p.model===alModel.value) && (!alFinish.value || p.finish===alFinish.value)
-            && (!x.value || p.s===x.value) && words.every(word=>p.q.includes(word)));
+            && (!x.value || p.s===x.value) && (query==="alb "+p.key || query===p.key || words.every(word=>/^\d+$/.test(word)?p.q.split(" ").includes(word):p.q.includes(word))));
         const compare={cheap:(a,b)=>a.p-b.p, expensive:(a,b)=>b.p-a.p, name:(a,b)=>collator.compare(a.n,b.n)}[g.value];
         if(compare) P.sort(compare);
         t(".ax-reset").hidden=!(_ || h.value || active.length || g.value);
@@ -291,7 +292,12 @@
         }
         const t = [ "86bc6abe", "1f6ca001", "bd2d4708", "f3e0a188", "a95ff644", "43714b4b", "c7bac32c", "def5c209", "7e8860a7", "95b9e964", "75ea046a", "3a218c78", "f039bcd9", "b3eb18ad", "f79afd7a", "4400b6e0", "746d705d", "9e756a44", "2af712fd", "450a8a89", "78e3d99e", "5dc44443", "20021027", "83723923", "923923fb", "a898602c", "ca575e83", "ae5d8990", "cc879e19", "0832e4f2", "b2c31832", "2499b487" ];
         M = Array.from(e.values()), M.sort((e, n) => (t.indexOf(e.key) + 1 || 1e3) - (t.indexOf(n.key) + 1 || 1e3));
+        variants=window.MDPInteriorOptions.mount({
+            root,brand:'albero',products:M,open:(id,keep)=>Y(e.get(id),keep),
+            toggle:favorite,has:id=>T.has(id),format:k,url:id=>Z(e.get(id))
+        });
         const n = m.value;
+        if(c.open&&L&&e.has(L.key))Y(e.get(L.key),true);
         return m.length = 1, [ ...new Set(M.map(e => e.c)) ].sort((e, t) => e.localeCompare(t, "ru")).forEach(e => m.add(new Option(e, e))), 
         m.value = n, syncFilters(), F(), 853 !== M.length && (b.textContent = "Загрузилось " + M.length + " из 853. Проверьте блоки каталога."), 
         e;
@@ -365,11 +371,30 @@
         const i = e.doors[0], f = i.custom ? null : A.prices[i.w];
         t(".ax-cost b").textContent = k(f), t(".ax-cost span").textContent = f ? "за полотно " + i.w / 10 + " × 200 см" : "нестандартный размер";
     }
-    function Y(e) {
+    function Y(e,change=false) {
+        const previous=change?[A.box[d.value]?.label,A.casing[u.value]?.label]:[];
         L = e, A = window.AlberoCalc.info(e), U(t("#al-modal-img"), e), t("#al-modal-name").textContent = e.n, 
         t("#al-modal-cat").textContent = "ALBERO · " + e.c, t("#al-modal-status").textContent = e.s + (e.lead ? " · ориентир " + e.lead : ""), 
         t("#al-modal-desc").textContent = N(e), J(d, A.box), J(u, A.casing), t(".ax-trim").hidden = A.hidden, 
-        s.value = "", t(".ax-comment").open = !1, p.replaceChildren(), V(), H(c), r.scrollTop = t(".ax-summary").scrollTop = 0;
+        variants.update(e.key);
+        if(!change){
+            s.value=""; t(".ax-comment").open=false; p.replaceChildren(); V();
+            H(c); r.scrollTop=t(".ax-summary").scrollTop=0;
+        }else{
+            let reset=false;
+            for(const [select,parts,old] of [[d,A.box,previous[0]],[u,A.casing,previous[1]]]){
+                if(!old)continue;
+                const same=parts.findIndex(x=>x.label===old);
+                if(same>=0)select.value=String(same);else reset=true;
+            }
+            for(const row of p.children){
+                const check=t('[data-field=noDobor]',row);
+                check.closest('label').hidden=!A.dobor.length;
+                if(!A.dobor.length)check.checked=false;
+            }
+            W();
+            if(reset)B('Погонаж изменился. Проверьте коробку и наличники.',c);
+        }
         peek.querySelector("b").textContent=e.model;
         peek.querySelector("small").textContent=e.finish;
         updatePeek();
@@ -390,7 +415,7 @@
         H(i), t("textarea", i).select(), B("Выделенный текст можно скопировать вручную.", i));
     }
     function prepareContact(product, summary) {
-        const brief = "Здравствуйте, Александр! Меня интересует дверь ALBERO · " + product.c + " · " + product.n + ".\n" + Z(product);
+        const brief = "Здравствуйте, Александр! Меня интересует дверь ALBERO · " + product.c + " · " + product.n + ".\nАртикул магазина · ALB-" + product.key.toUpperCase() + "\n" + Z(product);
         const message = brief + (summary ? "\n\n" + summary : "\nПодскажите, пожалуйста, цену и срок поставки.");
         const base = "https://t.me/Van_Aleksandr_Z?text=";
         const draft = base + encodeURIComponent(message);
@@ -425,7 +450,7 @@
         W();
     }, n("[data-talk]").forEach(e => e.onclick = Q), t("[data-copy]", i).onclick = () => G(t("textarea", i).value, i), 
     t("[data-copy]", r).onclick = () => {
-        K(), G(R.summary + "\n" + Z(), c);
+        K(), G(R.summary + "\nАртикул магазина · ALB-" + L.key.toUpperCase() + "\n" + Z(), c);
     }, t("[data-share]").onclick = () => {
         K(), G(Z(), c);
     }, t("[data-cart]").onclick = () => {

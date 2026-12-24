@@ -26,7 +26,8 @@
  }
  async function start() {
    const [html, products] = await Promise.all([read('catalog.html'), read('products.json'),
-     asset('link', 'catalog.css'), asset('script', 'calculator.js')]);
+     asset('link', 'catalog.css'), asset('script', 'calculator.js'),
+     asset('link', '../interior-shared/options.css'), asset('script', '../interior-shared/options.js')]);
    if (!Array.isArray(products) || !products.length || !window.UTCalc ||
      products.some(p => !p.id || !p.n || !p.model || !p.i.startsWith('https://') ||
        !(p.p === null || (Number.isSafeInteger(p.p) && p.p > 0)))) throw new Error('UTDOORS · данные');
@@ -59,7 +60,7 @@
  const num=new Intl.NumberFormat('ru-RU'),rub=n=>n>0?num.format(n)+' ₽':'По запросу';
  const count=$('#ut-count'),grid=$('#ut-grid'),sort=$('#ut-sort'),query=$('#ut-search'),page=$('#ut-page'),saved=$('.ut6-saved'),reset=$('.ut6-reset');
  const calc = window.UTCalc;
- const modal=$('#ut-modal'),contact=$('#ut6-contact'),view=$('#ut6-view'),panel=$('#ut-door-calc'),rows=$('#ut6-doors'),box=$('#ut6-box'),casing=$('#ut6-case'),mode=$('#ut-mode'),note=$('#ut6-note'),variants=$('#ut-options');
+ const modal=$('#ut-modal'),contact=$('#ut6-contact'),view=$('#ut6-view'),panel=$('#ut-door-calc'),rows=$('#ut6-doors'),box=$('#ut6-box'),casing=$('#ut6-case'),mode=$('#ut-mode'),note=$('#ut6-note');
  let current,info,result,toastId;
  const normalize = s => String(s).toLowerCase().replace(/ё/g,'е')
    .replace(/[^a-zа-я0-9]+/g,' ')
@@ -70,6 +71,7 @@
    q:normalize(['UTDOORS',p.model,p.n,p.c,p.coat,p.detail,p.s,p.d].join(' '))
  }));
  const byId=new Map(items.map(v=>[v.id,v]));
+ if(byId.size!==products.length)throw Error("UTDOORS · повтор артикула");
  window.UTDOORS_PRODUCTS=products;
  const storage='mdpUTDoorsFavorites_v1';
 
@@ -98,8 +100,14 @@
   im.src=p.i;
  }
  function syncFav(){
+  variants.sync();
   saved.setAttribute('aria-pressed',String(only));$('span',saved).textContent=fav.size;
   all('.ut6-fav').forEach(b=>b.setAttribute('aria-pressed',String(fav.has(b.dataset.id))))
+ }
+ function favorite(id){
+   if(fav.has(id))fav.delete(id);else fav.add(id);
+   try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
+   if(only)filter(false);else syncFav();
  }
  function card(item){
   const {p,id,price,model,detail}=item;
@@ -114,11 +122,7 @@
   tile.dataset.id=id;tile.setAttribute('aria-label',p.n+' · '+rub(price)+' за полотно. Открыть карточку');
   tile.onclick=()=>openDoor(item);
   star.dataset.id=id;star.innerHTML=icon('heart');star.setAttribute('aria-label','Избранное · '+p.n);
-  star.onclick=()=>{
-   if(fav.has(id))fav.delete(id);else fav.add(id);
-   try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
-   if(only)filter(false);else syncFav();
-  };
+  star.onclick=()=>favorite(id);
   chat.type='button';chat.title='Написать';chat.setAttribute('aria-haspopup','dialog');chat.setAttribute('aria-controls','ut6-contact');
   chat.innerHTML=icon('chat');chat.setAttribute('aria-label','Написать о модели '+p.n);
   chat.onclick=()=>talk(item,false);
@@ -142,9 +146,9 @@
   const applied=$('#ut-applied');
   applied.textContent=filters.filter(f=>f.control.value).map(f=>f.control.value).join(' · ');
   applied.hidden=!applied.textContent;
-  const words=normalize(query.value).split(' ');
+  const term=normalize(query.value),words=term.split(' ');
   const required = {stock:'В наличии',request:'Уточнить наличие'}[sort.value];
-  list=items.filter(x=>(!required||x.p.s===required)&&(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&words.every(w=>/^(?:[мт])?\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w)));
+  list=items.filter(x=>(!required||x.p.s===required)&&(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&(term===normalize('UTD-'+x.id)||term===normalize(x.id)||words.every(w=>/^(?:[мт])?\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w))));
   list.sort(orders[sort.value]||orders['']);
   reset.hidden=!(only||query.value||sort.value||filters.some(f=>f.control.value));
   count.textContent=(only?'В избранном ':'Найдено ')+list.length;
@@ -175,8 +179,12 @@
   if(ok){toast('Скопировано',target);return}
   $('textarea',contact).value=s;$('details',contact).open=true;show(contact);$('textarea',contact).select();toast('Текст выделен для ручного копирования.',contact);
  }
+ const variants=window.MDPInteriorOptions.mount({
+   root,brand:'utdoors',products,open:(id,keep)=>openDoor(byId.get(id),keep),
+   toggle:favorite,has:id=>fav.has(id),format:rub,url:id=>link(byId.get(id))
+ });
  function prepareChat(x,quote=true){
-  const brief='Здравствуйте, Александр! Меня интересует дверь UTDOORS '+x.model+' · '+x.detail+'.\n'+link(x);
+  const brief='Здравствуйте, Александр! Меня интересует дверь UTDOORS '+x.model+' · '+x.detail+'.\nАртикул магазина · UTD-'+x.id.toUpperCase()+'\n'+link(x);
   const message=brief+(quote?'\n\n'+result.summary:'\nПодскажите, пожалуйста, цену и срок поставки.');
   const base='https://t.me/Van_Aleksandr_Z?text=',short=quote?brief+'\n'+result.short:message;
   const draft=(base+encodeURIComponent(message)).length<1950?message:short;
@@ -187,7 +195,7 @@
  }
  function talk(x,quote=true){prepareChat(x,quote);show(contact)}
  $('[data-copy]',contact).onclick=()=>copy($('textarea',contact).value,contact);
- $('[data-copy]',panel).onclick=()=>{prepareChat(current);copy(result.summary+'\n'+link(current),modal)};
+ $('[data-copy]',panel).onclick=()=>{prepareChat(current);copy(result.summary+'\nАртикул магазина · UTD-'+current.id.toUpperCase()+'\n'+link(current),modal)};
  $('[data-share]').onclick=()=>{prepareChat(current);copy(link(current),modal)};
  all('[data-talk]',modal).forEach(b=>b.onclick=()=>talk(current));
  const peek=$('.ut-peek'),pin=$('.ut-pin'),summary=$('.ut6-summary'),photo=$('.ut6-photo'),mobile=matchMedia('(max-width:820px)');
@@ -212,7 +220,10 @@
  const field=key=>$('[data-field='+key+']',row);
  const sizes=field('width');
  for (const w of info.widths) sizes.add(new Option(w+' × 200 см',w));
- if (keep && !info.widths.includes(Number(keep.width))) sizes.add(new Option(keep.width+' × 200 см · уточнить',keep.width));
+ if (keep && !info.widths.includes(Number(keep.width))) {
+   sizes.add(new Option('Уточнить размер', ''));
+   keep.width='';
+ }
  sizes.value=String(keep?.width ?? info.defaultWidth);
  if (keep) {
    field('wall').value=keep.wall;
@@ -223,8 +234,8 @@
  rows.append(row);
  return row;
 }
-function snapshot() {
- const kit=mode.value==='kit';
+function snapshot(raw=false) {
+ const kit=!raw&&mode.value==='kit';
  return {
    casingWidth:kit?info.defaultCasing:casing.value,
    note:note.value.trim().replace(/[\uD800-\uDFFF]/gu,'�'),
@@ -271,7 +282,7 @@ function update() {
  $('.ut6-cost span').textContent=ref?.custom?'нестандартный размер':'за полотно'+(v.doors.length>1?' · проём 1':'');
 }
 function openDoor(item,change=false) {
- const keep=change?snapshot():null;
+ const keep=change?snapshot(true):null;
  current=item;
  const p=item.p;
  info=calc.info(p);
@@ -283,12 +294,9 @@ function openDoor(item,change=false) {
  $('#ut-modal-name').textContent=item.model;
  $('#ut-modal-cat').textContent='UTDOORS · '+p.c;
  $('#ut-modal-status').textContent=item.detail;
- const siblings=items.filter(x=>x.series===item.series&&x.model===item.model);
- variants.replaceChildren(...siblings.map(x=>new Option(x.detail,x.id)));
- variants.value=item.id;
- variants.parentElement.hidden=siblings.length<2;
+ variants.update(item.id);
  const specs=$('#ut-spec');
- specs.open=false;
+ if(!change)specs.open=false;
  $('#ut-modal-desc').textContent=p.d;
  const dl=$('dl',specs);dl.replaceChildren();
  for (const [label,text] of [['Наличие',p.s],['Покрытие',p.coat],['Цвет',p.color],['Исполнение',p.design]]) {
@@ -306,9 +314,8 @@ function openDoor(item,change=false) {
  if(!hidden){if(keep)keep.doors.forEach(add);else add()}
  update();
  if(!change){peek.hidden=true;show(modal);panel.scrollTop=summary.scrollTop=0;updatePhoto()}
- else{panel.scrollTop=0;updatePhoto();toast('Отделка изменена, стоимость обновлена.',modal)}
+ else updatePhoto();
 }
-variants.onchange=()=>openDoor(byId.get(variants.value),true);
 $('[data-add]').onclick=()=>{const r=add();update();r.scrollIntoView({block:'center'});$('[data-field=width]',r).focus({preventScroll:true})};
 panel.oninput=update;panel.onchange=e=>{if(e.target.dataset.field==='custom'&&e.target.checked)$('.ut6-comment').open=true;update()};
 $('[data-buy]').onclick=()=>{

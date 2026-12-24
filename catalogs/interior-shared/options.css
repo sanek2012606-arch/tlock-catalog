@@ -1,0 +1,28 @@
+/* Общие элементы карточки, как в каталоге ВФД. */
+:is(#albero,#utdoors6) .io-line{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#625341;font:500 13px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:left}
+:is(#albero,#utdoors6) .io-like{display:grid;place-items:center;position:static;flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:50%;background:#fffdf7;box-shadow:0 2px 12px #291b0f12;color:#67461a}
+:is(#albero,#utdoors6) .io-like svg{width:20px;height:20px;fill:none;stroke:currentColor}
+:is(#albero,#utdoors6) .io-like[aria-pressed=true]{background:#110e09;color:#ffda8b}
+:is(#albero,#utdoors6) .io-like[aria-pressed=true] svg{fill:currentColor}
+:is(#albero,#utdoors6) .io-options{margin:0 0 18px;text-align:left}
+:is(#albero,#utdoors6) .io-legend{font:600 13px/1.4 Arial,sans-serif;margin:12px 0 8px;color:#392d20}
+:is(#albero,#utdoors6) .io-choices{display:flex;gap:7px;flex-wrap:wrap}
+:is(#albero,#utdoors6) :is(.io-choice,.io-more){display:flex;align-items:center;gap:8px;max-width:100%;min-width:0;min-height:44px;color:#392d20;background:#fffdf9;border:1px solid #d6c9b8;border-radius:16px;padding:8px 13px;font:500 13px/1.25 Arial,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+:is(#albero,#utdoors6) .io-choice[data-pick=color]{padding-left:8px}
+:is(#albero,#utdoors6) .io-choice img{display:block;flex:0 0 auto;width:26px;height:26px;object-fit:cover;object-position:50% 25%;border-radius:50%;box-shadow:0 0 0 1px #8e754655}
+:is(#albero,#utdoors6) .io-choice[aria-pressed=true]{color:#ffdc94;background:#18130e;border-color:#18130e}
+:is(#albero,#utdoors6) .io-choice[aria-pressed=true] img{box-shadow:0 0 0 1px #f4d293}
+:is(#albero,#utdoors6) .io-other{margin:18px 0;text-align:left}
+:is(#albero,#utdoors6) .io-more{margin:6px 0;text-decoration:none;padding:7px 10px;color:#392d20!important}
+:is(#albero,#utdoors6) .io-more img{width:34px;height:54px;object-fit:contain;flex:none}
+:is(#albero,#utdoors6) .io-more span{display:block;font:600 13px/1.35 Arial,sans-serif;min-width:0}
+:is(#albero,#utdoors6) .io-more small{display:block;color:#625341;font:400 12px/1.35 Arial,sans-serif;margin-top:3px}
+:is(#albero,#utdoors6) .io-more b{margin-left:auto;white-space:nowrap;font:600 13px/1.4 Arial,"DejaVu Sans",sans-serif}
+:is(#albero,#utdoors6) :is(.io-choice,.io-like,.io-more):focus-visible{outline:3px solid #b98939;outline-offset:2px}
+@media (hover:hover){:is(#albero,#utdoors6) :is(.io-choice[aria-pressed=false],.io-like[aria-pressed=false],.io-more):hover{border-color:#ad8039;background:#fff0d3}}
+@media(max-width:500px){
+ :is(#albero,#utdoors6) .io-choice[data-pick=color]{flex:1 1 43%;padding-right:7px}
+ :is(#albero,#utdoors6) .io-choice{font-size:12px}
+ :is(#albero,#utdoors6) .io-choices{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){:is(#albero,#utdoors6) :is(.io-choice,.io-more){transition:none}}

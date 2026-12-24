@@ -197,7 +197,7 @@
    const note=$('#hp-chat textarea'),send=$('#hp-chat a'),copy=$('[data-clipboard]');
    note.oninput=()=>{send.href='https://t.me/Van_Aleksandr_Z?text='+encodeURIComponent(note.value);copy.querySelector('span').textContent='Скопировать текст';};
    for(const btn of all('[data-chat]'))btn.onclick=()=>{
-     const ask={gift:'Подскажите, пожалуйста, условия акции «Третья дверь в подарок».',
+     const ask={gift:'Подскажите, пожалуйста, условия акции на межкомнатные двери UTDOORS «Третья дверь в подарок».',
        design:'Помогите подобрать двери и пол по фото интерьера.',
        estimate:'Помогите рассчитать заказ. Меня интересует раздел «'+groups[active].name+'».'};
      note.value='Здравствуйте, Александр! '+ask[btn.dataset.chat];note.oninput();show(chat);

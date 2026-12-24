@@ -1,7 +1,7 @@
 <div id="albero" class="alx">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol viewBox="0 0 24 24" id="axi-chat"><path d="M19 3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2ZM8 9h8m-8 4h5"/></symbol><symbol viewBox="0 0 24 24" id="axi-phone"><path d="M7.5 3h-3A1.5 1.5 0 0 0 3 4.7 18 18 0 0 0 19.3 21a1.5 1.5 0 0 0 1.7-1.5v-3L16 14l-2.1 2.1A15 15 0 0 1 8 10.2L10 8 7.5 3Z"/></symbol><symbol viewBox="0 0 24 24" id="axi-down"><path d="M12 4v16m7-7-7 7-7-7"/></symbol><symbol viewBox="0 0 24 24" id="axi-go"><path d="M5 19 19 5M5 5h14v14"/></symbol><symbol viewBox="0 0 24 24" id="axi-close"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol viewBox="0 0 24 24" id="axi-copy"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></symbol><symbol viewBox="0 0 24 24" id="axi-bag"><path d="M4 8h16l1 13H3L4 8Zm4 2V6a4 4 0 0 1 8 0v4"/></symbol><symbol viewBox="0 0 24 24" id="axi-link"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol><symbol viewBox="0 0 24 24" id="axi-heart"><path d="M12 21 3.8 13A6 6 0 1 1 12 4.8 6 6 0 1 1 20.2 13Z"/></symbol><symbol viewBox="0 0 24 24" id="axi-plus"><path d="M12 4v16M4 12h16"/></symbol><symbol viewBox="0 0 24 24" id="axi-trash"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 5v5m4-5v5"/></symbol><symbol viewBox="0 0 24 24" id="axi-zoom"><path d="M4 10V4h6m4 0h6v6m-16 4v6h6m4 0h6v-6"/></symbol><symbol viewBox="0 0 24 24" id="axi-next"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol><symbol viewBox="0 0 24 24" id="axi-search"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></symbol></svg><a class="ax-hero" href="#al-catalog" aria-label="ALBERO. Перейти к каталогу межкомнатных дверей">
  <picture><source media="(max-width:720px)" srcset="https://static.tildacdn.com/tila3430-6235-4334-a635-643461343336/____ALBERO-2.png"><img id="al-max-banner-img" src="https://static.tildacdn.com/tila6362-3534-4338-b265-303364366439/____ALBERO-1.png" alt="" fetchpriority="high"></picture>
- <div class="al-intro"><h1 aria-label="Межкомнатные двери ALBERO">Межкомнатные <em>двери</em></h1>
+ <div class="al-intro"><h1 aria-label="Межкомнатные двери ALBERO">Межкомнатные <em>двери</em><span style="position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap"> ALBERO</span></h1>
  <p>Выберите отделку и рассчитайте стоимость комплекта для вашего проёма.</p>
  <span class="ax-btn ax-gold">Смотреть двери <svg aria-hidden="true"><use href="#axi-down"></use></svg></span></div>
 </a>
@@ -29,7 +29,9 @@
 <div class="ax-sheet"><div class="ax-summary">
 <button class="ax-photo" aria-label="Увеличить фотографию"><img id="al-modal-img" alt=""><i><svg aria-hidden="true"><use href="#axi-zoom"></use></svg></i></button>
 <div class="ax-info"><p id="al-modal-cat" class="ax-k"></p><h2 id="al-modal-name"></h2>
-<p id="al-modal-status"></p><div class="ax-cost"><b></b> <span>за полотно</span></div><p id="al-modal-desc"></p>
+<p id="al-modal-status"></p><div class="ax-cost"><b></b> <span>за полотно</span></div><div class="io-line"><span class="io-code" id="al-code" aria-live="polite"></span><button type="button" class="io-like" id="al-like" title="Избранное"><svg aria-hidden="true"><use href="#axi-heart"></use></svg></button></div>
+<div class="io-options" id="al-options"></div>
+<p id="al-modal-desc"></p>
 <div class="ax-inline"><button class="ax-quiet" data-share><svg aria-hidden="true"><use href="#axi-link"></use></svg> Ссылка</button><a class="ax-quiet" href="tel:+79168371959"><svg aria-hidden="true"><use href="#axi-phone"></use></svg> Позвонить</a><button class="ax-quiet" data-talk><svg aria-hidden="true"><use href="#axi-chat"></use></svg> Написать</button></div></div>
 </div>
 <section id="al-door-calc"><h3>Расчёт комплекта</h3>
@@ -44,6 +46,7 @@
 <details class="ax-comment"><summary>Комментарий к расчёту</summary><textarea id="ax-note" placeholder="Размеры, цвет или пожелания по заказу" aria-label="Комментарий к расчёту" maxlength="500"></textarea></details>
 <p class="ax-sub">Фурнитуру, доставку и монтаж рассчитаем отдельно.</p>
 <div class="ax-inline"><button class="ax-quiet" data-copy><svg aria-hidden="true"><use href="#axi-copy"></use></svg> Скопировать</button><button class="ax-quiet" data-talk><svg aria-hidden="true"><use href="#axi-chat"></use></svg> Обсудить</button><button class="ax-quiet" data-cart><svg aria-hidden="true"><use href="#axi-bag"></use></svg> Корзина</button></div>
+<div class="io-other" hidden></div>
 <div class="ax-buy"><div aria-live="polite"><small>Итого</small><strong></strong></div><button class="ax-btn ax-gold" data-buy><svg aria-hidden="true"><use href="#axi-bag"></use></svg> В корзину</button></div>
 </section></div></dialog>
 <template id="ax-row"><fieldset>

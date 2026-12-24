@@ -24,6 +24,15 @@ async function setup(root){
   if(!root||root.dataset.ready)return;
   const key=root.dataset.doc;
   if(!Object.prototype.hasOwnProperty.call(docs,key))return;
+  // T972 binds links once after DOMContentLoaded. Register the node before
+  // loading JSON and styles, then move that same node with its native listener.
+  let settings=null;
+  if((key==='privacy'||key==='consent')&&document.querySelector('.t972,[data-record-type="972"]')){
+    settings=document.createElement('a');
+    settings.href='#opencookiebanner';
+    settings.textContent='Изменить настройки cookie';
+    root.append(settings);
+  }
   root.setAttribute('aria-busy','true');
   try{
     const [json]=await Promise.all([resource(key+'.json'),style('document.css')]);
@@ -84,12 +93,7 @@ async function setup(root){
       related.href='/legal-'+other;
       related.textContent=docs[other]+' →';
       q('.ml-content').append(related);
-      if(document.querySelector('.t972,[data-record-type="972"]')){
-        const settings=document.createElement('a');
-        settings.href='#opencookiebanner';
-        settings.textContent='Изменить настройки cookie';
-        q('.ml-content').append(settings);
-      }
+      if(settings)q('.ml-content').append(settings);
     }
     root.dataset.ready='1';
     if(location.hash.startsWith('#mdp-'+key+'-')){
@@ -99,6 +103,7 @@ async function setup(root){
   }catch(error){
     console.error(error);
     root.innerHTML='<p>Документ не загрузился. <a href="/legal-'+key+'">Обновить страницу</a> или <a href="mailto:'+seller.email+'">запросить документ по почте</a>.</p>';
+    if(settings)root.append(settings);
   }finally{root.removeAttribute('aria-busy')}
 }
 setup(document.getElementById('mdp-legal-page'));
