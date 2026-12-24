@@ -55,10 +55,14 @@ test('Веста и Амалия · цена 800 мм, погонаж и отд�
     assert.equal(m.hasKit, false);
     assert.equal(m.mode, 'leaf');
     onRequest(calculate(p, {mode: 'kit'}));
-    // A missing second opening must block the whole order, even after a valid first opening.
+    // A mixed order with a preliminary size must not increase the confirmed total.
     const unavailable = p.priceBySize.findIndex(s => s.size === '600*2000');
     assert.equal(p.priceBySize[unavailable].price, null);
-    onRequest(calculate(p, {doors: [{}, {sizeIndex: unavailable}]}));
+    const mixed = calculate(p, {doors: [{}, {sizeIndex: unavailable}]});
+    if (p.priceBySize[unavailable].estimate) {
+      assert.equal(mixed.cartItem.pricePending, true);
+      assert.match(mixed.cartItem.options['Предварительный расчёт'], /подтвердить/);
+    } else onRequest(mixed);
     const quote = calculate(p, {doors: [{noDobor: true}]});
     assert.equal(quote.ok, true, id);
     const expected = leaf + 3 * m.box[m.defaultBox].price + 5 * m.casing[m.defaultCasing].price;
@@ -67,38 +71,167 @@ test('Веста и Амалия · цена 800 мм, погонаж и отд�
   }
 });
 
-test('Эмалекс 32 серый · есть только цена полотна, без подмены на Рефлекс', () => {
-  const p = products.get('Emalex 32_Steel');
-  assert.equal(p.fullName, 'Эмалекс 32 | Эмалекс серый');
-  assert.equal(p.price, 7020);
-  assert.equal(p.kitPrice, null);
-  assert.equal(p.accessories.length, 0);
-  assert.equal(p.doorTypes.length, 0);
-  assert.ok(info(p).manual);
-  for (const mode of ['kit', 'leaf']) {
-    const result = calculate(p, {mode, doors: [{noDobor: true, sides: 0}]});
-    assert.equal(result.doors[0].leafPrice, 7020);
-    onRequest(result);
+test('Серый Эмалекс 32 · отдельные позиции, доборы, неполные системы', () => {
+  const door = products.get('Emalex 32_Steel');
+  const m = info(door);
+  assert.equal(door.kitPrice, null);
+  assert.equal(m.hasKit, false);
+  assert.equal(m.manual, '');
+  onRequest(calculate(door, {mode: 'kit'}));
+  for (const [sizeIndex, s] of door.priceBySize.entries()) {
+    assert.equal(s.price, 7020);
+    const r = calculate(door, {doors: [{sizeIndex, noDobor: true}]});
+    assert.equal(r.total, 12420);
+    assert.equal(r.cartItem.options['Артикул полотна'], s.code);
+    assert.match(r.summary, /По отдельным позициям/);
+    assert.deepEqual(Array.from(r.lines, x=>[x.qty,x.sum]), [[1,7020],[3,2700],[5,2700]]);
   }
+  for(const [wall, cost] of [[80,0],[100,705],[180,705],[181,930],[231,1120],[280,1120]]) {
+    assert.equal(calculate(door, {doors: [{wall}]}).total, 12420 + 3 * cost);
+  }
+  onRequest(calculate(door, {doors:[{wall:281}]}));
+  for(const o of m.openings.filter(o=>o.isSliding)) onRequest(calculate(door, {doors:[{opening:o.value}]}));
   const reflex = products.get('emalex-32-emalex-steel-reflex');
   assert.equal(reflex.price, 10740);
   assert.equal(calculate(reflex, {doors: [{noDobor: true}]}).total, 15690);
 });
 
+test('Отдельный погонаж · профиль коробки и добора согласованы', () => {
+  const prices = {
+  "vesta-polar-pg": [
+    1075,
+    75,
+    985
+  ],
+  "vesta-polar-pg-art-cloud": [
+    1075,
+    75,
+    985
+  ],
+  "amalia-polar-pc": [
+    1075,
+    885,
+    985
+  ],
+  "vesta-polar-pc-art-cloud": [
+    1075,
+    885,
+    985
+  ],
+  "amalia-ivory-pc-art-cloud": [
+    1135,
+    255,
+    1030
+  ],
+  "vesta-ivory-pc": [
+    1135,
+    255,
+    1030
+  ],
+  "vesta-ivory-pc-art-cloud": [
+    1135,
+    255,
+    1030
+  ],
+  "amalia-ivory-pg-art-cloud": [
+    1135,
+    370,
+    1030
+  ],
+  "vesta-ivory-pg-art-cloud": [
+    1135,
+    370,
+    1030
+  ],
+  "amalia-ivory-art-cloud": [
+    1135,
+    655,
+    1030
+  ],
+  "vesta-ivory-art-cloud": [
+    1135,
+    655,
+    1030
+  ],
+  "amalia-polar-art-cloud": [
+    1075,
+    625,
+    985
+  ],
+  "Emalex 32_Steel": [
+    900,
+    540,
+    705
+  ]
+};
+  for (const [id,[box,casing,extension]] of Object.entries(prices)) {
+    const p = products.get(id), m = info(p), r = calculate(p);
+    assert.equal(m.hasKit, false);
+    assert.equal(m.box[m.defaultBox].price,box);
+    assert.equal(m.casing[m.defaultCasing].price,casing);
+    assert.equal(r.doors[0].dobor.price,extension);
+    assert.match(r.doors[0].dobor.label,/телескоп/);
+    assert.equal(r.total,m.price+box*3+casing*5+extension*3);
+  }
+});
+
+test('Предварительные цены · только проверенные артикулы и размеры', () => {
+  const expected = new Map(Object.entries({
+  "Ц0000073401": 16995,
+  "Ц0000076588": 16995,
+  "Ц0000079583": 20685,
+  "Ц0000079585": 20685,
+  "Ц0000079611": 16440,
+  "Ц0000079612": 16440,
+  "Ц0000079614": 16440,
+  "Ц0000079595": 20685,
+  "Ц0000079566": 16440,
+  "Ц0000079567": 16440,
+  "Ц0000079587": 20685,
+  "Ц0000079617": 16440,
+  "Ц0000079620": 16440,
+  "Ц0000079633": 20685,
+  "Ц0000079636": 20685,
+  "Ц0000076734": 17280,
+  "Ц0000076740": 21705,
+  "Ц0000076872": 17280,
+  "Ц0000076873": 17280
+}));
+  const seen = new Set();
+  for (const p of rows) for (const [sizeIndex,s] of p.priceBySize.entries()) {
+    assert.ok(s.code && !seen.has(s.code),s.code);
+    seen.add(s.code);
+    assert.equal(s.estimate,expected.get(s.code),p.id);
+    if(!s.estimate) continue;
+    assert.equal(s.price,null);
+    assert.equal(s.basis,p.id==='chester-cotton-white-art'?'retail':'peer');
+    const r = calculate(p, {doors:[{sizeIndex}]});
+    assert.equal(r.estimated,true);
+    assert.equal(r.cartItem.pricePending,true);
+    assert.ok(r.short.includes(s.code) && r.summary.includes(s.code));
+    assert.match(r.short,/Предварительно/);
+    assert.equal(r.doors[0].leafPrice,s.estimate);
+    expected.delete(s.code);
+  }
+  assert.equal(expected.size,0);
+  assert.equal(seen.size,1303);
+});
+
 test('Все размеры · сумма в корзине равна расчёту, неизвестные цены блокируют заказ', () => {
   assert.equal(rows.length, 326);
   assert.equal(products.size, 326);
-  let known = 0, missing = 0, manual = 0;
+  let known = 0, missing = 0, preliminary = 0, manual = 0;
   for (const p of rows) {
     assert.ok(p.price > 0, p.id);
     const m = info(p);
     if (m.manual) manual++;
     for (const [sizeIndex, s] of p.priceBySize.entries()) {
       const result = calculate(p, {doors: [{sizeIndex}]});
-      assert.equal(result.doors[0].leafPrice, s.price);
+      assert.equal(result.doors[0].leafPrice, s.price || s.estimate || null);
       if (s.price) known++;
+      else if(s.estimate) preliminary++;
       else missing++;
-      if (!s.price || m.manual) {
+      if ((!s.price && !s.estimate) || m.manual) {
         onRequest(result);
         if (!s.price) assert.match(result.error, /цену полотна/);
       } else {
@@ -108,5 +241,5 @@ test('Все размеры · сумма в корзине равна расч�
       }
     }
   }
-  assert.deepEqual({known, missing, manual}, {known: 1251, missing: 52, manual: 10});
+  assert.deepEqual({known, preliminary, missing, manual}, {known: 1251, preliminary: 19, missing: 33, manual: 9});
 });

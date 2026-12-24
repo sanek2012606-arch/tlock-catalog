@@ -58,7 +58,7 @@ function decodeCatalog(col){
   p.image='https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@daf3631ad524f57cc5f857ad867eea006865edc2/images/'+file+'.webp';
   p.images=[p.image];p.name=p.fullName.split(/\s*\|\s*/).slice(0,2).join(' | ');
   p.sizes=p.priceBySize.map(s=>s.size);
-  for(const x of [p,...p.priceBySize,...p.accessories])x.priceLabel=label(x.price);
+  for(const x of [p,...p.priceBySize,...p.accessories])x.priceLabel=x.estimate?'Предварительно '+label(x.estimate):label(x.price);
   return p
  })
 }
@@ -73,7 +73,7 @@ function decodeCatalog(col){
  const $=(s,r=root)=>r.querySelector(s),all=(s,r=root)=>Array.from(r.querySelectorAll(s));
  const make=(tag,cls='',str='')=>{let e=document.createElement(tag);if(cls)e.className=cls;e.textContent=str;return e};
  const icon=n=>'<svg aria-hidden="true"><use href="#vi6-'+n+'"></use></svg>';
- const num=new Intl.NumberFormat('ru-RU'),rub=n=>n>0?num.format(n)+' ₽':'По запросу';
+ const num=new Intl.NumberFormat('ru-RU'),rub=n=>n>0?num.format(n)+' ₽':'Цена по запросу';
  const count=$('#vf-count'),grid=$('#vf-grid'),sort=$('#vf-sort'),query=$('#vf-search'),page=$('#vf-page'),saved=$('.vf6-saved'),reset=$('.vf6-reset');
  const calc=window.VFDCalc;
  const modal=$('#vf-modal'),contact=$('#vf6-contact'),view=$('#vf6-view'),panel=$('#vf-door-calc'),rows=$('#vf6-doors'),box=$('#vf6-box'),casing=$('#vf6-case'),mode=$('#vf-mode'),note=$('#vf6-note'),extras=$('#vf-extras'),variants=$('#vf-options');
@@ -81,8 +81,8 @@ function decodeCatalog(col){
  const normalize=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/(^|\s)[сc]\s*(?=\d)/g,'$1c').replace(/(^|\s)(?:ер|er)\s*(?=\d)/g,'$1er').replace(/([а-я]{2,})(\d)/g,'$1 $2').replace(/эко[\s-]*шпон/g,'экошпон').replace(/[^a-zа-я0-9]+/g,' ').trim();
  const items=products.map((p,i)=>{
   const [model,color,...other]=p.fullName.split(/\s*\|\s*/);
-  const design=other.join(' · ')||'Не указано',detail=[color,...other].join(' · ');
-  const q=normalize(['ВФД VFD',p.series,p.covering,p.fullName].join(' '));
+  const design=other.join(' · ')||'Глухое',detail=[color,...other].join(' · ');
+  const q=normalize(['ВФД VFD',p.series,p.covering,p.fullName,p.kind,...p.priceBySize.map(s=>s.code)].join(' '));
   return {p,id:p.id,i,model,detail,series:p.series,coat:p.covering==='Эко Шпон'?'Экошпон':p.covering,color,design,q,price:calc.info(p).price}
  });
  const byId=new Map(items.map(v=>[v.id,v]));
@@ -113,6 +113,15 @@ function decodeCatalog(col){
   };
   im.src=window.__vfPreview?.[p.image]||p.image;
  }
+ function bindFavorite(star,{id,p}){
+  star.setAttribute('aria-pressed',String(fav.has(id)));
+  star.dataset.id=id;star.innerHTML=icon('heart');star.setAttribute('aria-label','Избранное · '+p.fullName);
+  star.onclick=()=>{
+   if(fav.has(id))fav.delete(id);else fav.add(id);
+   try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
+   if(only)filter(false);else syncFav();
+  };
+ }
  function syncFav(){
   saved.setAttribute('aria-pressed',String(only));$('span',saved).textContent=fav.size;
   all('.vf6-fav').forEach(b=>b.setAttribute('aria-pressed',String(fav.has(b.dataset.id))))
@@ -127,12 +136,7 @@ function decodeCatalog(col){
   tile.append(stage,make('span','vf6-series',item.series),make('span','vf6-name',model),make('span','vf-tone',detail),make('span','vf6-price',rub(price)),action);
   tile.dataset.id=id;tile.setAttribute('aria-label',p.fullName+' · '+rub(price)+' за полотно. Открыть карточку');
   tile.onclick=()=>openDoor(item);
-  star.dataset.id=id;star.innerHTML=icon('heart');star.setAttribute('aria-label','Избранное · '+p.fullName);
-  star.onclick=()=>{
-   if(fav.has(id))fav.delete(id);else fav.add(id);
-   try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
-   if(only)filter(false);else syncFav();
-  };
+  bindFavorite(star,item);
   chat.type='button';chat.title='Написать';chat.setAttribute('aria-haspopup','dialog');chat.setAttribute('aria-controls','vf6-contact');
   chat.innerHTML=icon('chat');chat.setAttribute('aria-label','Написать о модели '+p.fullName);
   chat.onclick=()=>talk(item,false);
@@ -189,7 +193,9 @@ function decodeCatalog(col){
   $('textarea',contact).value=s;$('details',contact).open=true;show(contact);$('textarea',contact).select();toast('Текст выделен для ручного копирования.',contact);
  }
  function prepareChat(x,quote=true){
-  const brief='Здравствуйте, Александр! Меня интересует дверь ВФД '+x.model+' · '+x.detail+'.\n'+link(x);
+  const details=calc.info(x.p);
+  const codes=quote?result.codes:details.sizes[details.defaultSize]?.code;
+  const brief='Здравствуйте, Александр! Меня интересует дверь ВФД '+x.model+' · '+x.detail+(codes?' · арт. '+codes:'')+'.\n'+link(x);
   const message=brief+(quote?'\n\n'+result.summary:'\nПодскажите, пожалуйста, цену и срок поставки.');
   const base='https://t.me/Van_Aleksandr_Z?text=',short=quote?brief+'\n'+result.short:message;
   const draft=(base+encodeURIComponent(message)).length<1950?message:short;
@@ -224,7 +230,7 @@ function decodeCatalog(col){
  const row=$('#vf6-row').content.firstElementChild.cloneNode(true);
  const field=k=>$('[data-field='+k+']',row);
  const sizes=field('sizeIndex'),opening=field('opening');
- for(const s of [...info.sizes].sort((a,b)=>a.w-b.w))sizes.add(new Option(s.label+(s.price?'':' · уточнить'),s.index));
+ for(const s of [...info.sizes].sort((a,b)=>a.w-b.w))sizes.add(new Option(s.label+(s.estimated?' · предварительно':s.price?'':' · по запросу'),s.index));
  sizes.value=String(info.sizes.find(s=>s.size===keep?.size)?.index??info.defaultSize);
  for(const o of info.openings)opening.add(new Option(o.label,o.value));
  opening.value=info.openings.some(o=>o.value===keep?.opening)?keep.opening:info.defaultOpening;
@@ -263,7 +269,7 @@ function update(){
   $('.vf-sides',row).hidden=kit||!!info.manual;
   $('.vf-open',row).hidden=!!info.manual;
   $('[data-field=noDobor]',row).closest('label').hidden=!!info.manual||!info.dobor.length;
-  $('.vf6-hint',row).textContent=(d.leafPrice?'Полотно '+rub(d.leafPrice)+(d.opening.leaves>1?' × 2':'')+' · ':'')+(d.status===info.manual?'Комплект по запросу.':d.status);
+  $('.vf6-hint',row).textContent=(d.code?'Арт. '+d.code+' · ':'')+(d.estimated?'Предварительно · ':'')+(d.leafPrice?'Полотно '+rub(d.leafPrice)+(d.opening.leaves>1?' × 2':'')+' · ':'')+(d.status===info.manual?'Комплект по запросу.':d.status);
  });
  let chosen=0;
  for(const row of all('.vf-extra',extras)){
@@ -286,22 +292,93 @@ function update(){
  }
  lines.hidden=!v.lines.length;
  const warn=$('.vf6-warning');
- warn.hidden=v.ok;warn.textContent=v.error;
- $('.vf6-buy small').textContent=v.ok?'Итого за заказ':'Стоимость комплекта';
+ warn.hidden=v.ok&&!v.estimated;warn.textContent=[v.error,v.warning].filter(Boolean).join(' ');
+ $('.vf6-buy small').textContent=v.ok?(v.estimated?'Предварительно':'Итого за заказ'):'Стоимость комплекта';
  $('.vf6-buy strong').textContent=rub(v.total);
  $('[data-buy]').innerHTML=v.ok?icon('bag')+'В корзину':'Уточнить';
  const ref=v.doors[0];
  $('.vf6-cost b').textContent=rub(ref.leafPrice);
- $('.vf6-cost span').textContent=ref.custom?'нестандартный размер':'за полотно'+(v.doors.length>1?' · проём 1':'');
+ $('#vf-code').textContent=ref.code?'Арт. '+ref.code+' · '+ref.label:'Размер по замеру';
+ $('.vf6-cost span').textContent=(ref.estimated?'предварительно · ':'')+(ref.leafPrice?'за полотно':'')+(v.doors.length>1?' · проём 1':'');
+}
+// One family per model, series and coating. Buttons point directly to catalog rows.
+const families=new Map();
+for(const x of items){
+ const group=JSON.stringify([x.coat,x.series,x.model]);
+ if(!families.has(group))families.set(group,new Map());
+ const colors=x.colors=families.get(group);
+ if(!colors.has(x.color))colors.set(x.color,[]);
+ colors.get(x.color).push(x)
+}
+function renderChoices(item){
+ const active=item.colors.get(item.color);
+ const focus=variants.contains(document.activeElement)?document.activeElement.dataset.pick:'';
+ function choice(x,label,kind){
+  const btn=make('button','vf-choice');
+  btn.type='button';btn.dataset.pick=kind;btn.dataset.variant=x.id;
+  btn.setAttribute('aria-pressed',String(x===item));
+  if(kind==='color'){
+   const img=make('img');img.alt='';img.width=img.height=26;img.referrerPolicy='no-referrer';
+   img.onerror=()=>{img.onerror=null;img.src=x.p.image;img.classList.add('vf-crop')};
+   img.src=x.p.swatch;
+   btn.append(img)
+  }
+  btn.append(make('span','',label));
+  btn.onclick=()=>{if(current!==x)openDoor(x,true)};
+  return btn
+ }
+ function group(title,buttons){
+  const text=make('p','vf-legend',title);
+  const el=make('div','vf-choices');
+  el.setAttribute('role','group');el.setAttribute('aria-label',title);
+  el.append(...buttons);return [text,el]
+ }
+ const colors=Array.from(item.colors,([color,options])=>{
+  const target=options.find(x=>x.design===item.design&&x.p.kind===item.p.kind)
+     ||options.find(x=>x.p.kind==='Глухое')||options[0];
+  return choice(target,color,'color')
+ });
+ const types=active.map(x=>choice(x,x.p.kind==='Глухое'?'Глухое':
+   (x.p.kind==='Стекло'?'Стекло · ':x.p.kind==='Зеркало'?'Зеркало · ':'')+x.design,'design'));
+ variants.replaceChildren(...group('Цвет полотна',colors),...group('Исполнение',types));
+ if(focus)$('#vf-options [data-pick="'+focus+'"][aria-pressed=true]')?.focus({preventScroll:true});
+ bindFavorite($('#vf-like'),item);
+}
+// Preserve compatible choices by their meaning, even when the manufacturer changes the order.
+function restoreChoices(keep,previous){
+ let reset=false;
+ for(const d of keep.doors){
+  if(!d.custom&&!info.sizes.some(s=>s.size===d.size))reset=true;
+  const old=previous.openings.find(o=>o.value===d.opening);
+  const next=info.openings.find(o=>o.label===old?.label&&o.leaves===old?.leaves);
+  if(!next)reset=true;
+  d.opening=next?.value??info.defaultOpening
+ }
+ for(const key of ['box','casing']){
+  const old=previous[key][keep[key]];
+  const options=info[key];
+  const exact=options.findIndex(o=>o.label===old?.label);
+  const shape=label=>[label.match(/\d{3,4}\s*[xх×*].*$/i)?.[0].replace(/[xх×* ]/gi,''),/телескоп/i.test(label),label.match(/«.*?»/)?.[0]].join('|');
+  const same=old&&options.filter(o=>shape(o.label)===shape(old.label));
+  const index=exact>=0?exact:same?.length===1?options.indexOf(same[0]):-1;
+  if(index>=0)keep[key]=index;
+  else{if(old&&keep.mode==='leaf')reset=true;delete keep[key]}
+ }
+ for(const extra of keep.extras){
+  const old=previous.extras.find(x=>x.index===+extra.index);
+  const next=info.extras.find(x=>x.label===old?.label&&x.price);
+  if(!next||info.manual){reset=true;continue}
+  const el=$('.vf-extra[data-idx="'+next.index+'"]',extras);
+  $('[type=checkbox]',el).checked=true;
+  $('[type=number]',el).value=extra.qty;
+ }
+ return reset
 }
 let preferredMode;
 function openDoor(item,change=false){
- const keep=change?snapshot():null;
- if(change){
-  if(info.hasKit)preferredMode=keep.mode;
-  const missing=[...new Set(keep.doors.map(d=>d.size))].filter(size=>size&&!item.p.priceBySize.some(s=>s.size===size));
-  if(missing.length)item={...item,p:{...item.p,priceBySize:item.p.priceBySize.concat(missing.map(size=>({size,price:null})))}};
- }
+ const previous=info,keep=change?snapshot():null;
+ const designChanged=change&&item.design!==current.design&&item.color!==current.color;
+ if(change&&info.hasKit)preferredMode=keep.mode;
  current=item;info=calc.info(item.p);
  if(!change)preferredMode=info.hasKit?info.mode:'kit';
  const p=item.p;
@@ -313,13 +390,10 @@ function openDoor(item,change=false){
  $('#vf-modal-name').textContent=item.model;
  $('#vf-modal-cat').textContent='ВФД · '+p.series;
  $('#vf-modal-status').textContent=item.detail;
- const siblings=items.filter(x=>x.series===item.series&&x.model===item.model);
- variants.replaceChildren(...siblings.map(x=>new Option(x.detail,x.id)));
- variants.value=item.id;
- variants.parentElement.hidden=siblings.length<2;
+ renderChoices(item);
  const specs=$('#vf-spec');
  specs.hidden=!(p.description||Object.keys(p.specifications||{}).length||p.features?.length);
- specs.open=false;
+ if(!change)specs.open=false;
  $('#vf-modal-desc').textContent=p.description||'';
  const dl=$('dl',specs);dl.replaceChildren();
  function spec(key,text){if(text)dl.append(make('dt','',key),make('dd','',text))}
@@ -327,23 +401,26 @@ function openDoor(item,change=false){
  spec('Особенности',(p.features||[]).join(' · '));
  mode.parentElement.hidden=!info.hasKit||!!info.manual;
  mode.value=info.hasKit?preferredMode:info.mode;
- setOptions(box,info.box,info.defaultBox);setOptions(casing,info.casing,info.defaultCasing);
  if(!change){note.value='';$('.vf6-comment').open=false}
  const list=$('div',extras);list.replaceChildren();
- extras.hidden=!info.extras.length||!!info.manual;extras.open=false;
+ extras.hidden=!info.extras.length||!!info.manual;if(!change)extras.open=false;
  if(!extras.hidden)for(let x of info.extras){
   const r=make('div','vf-extra'),label=make('label'),c=make('input'),qty=make('input');
   r.dataset.idx=x.index;c.type='checkbox';qty.type='number';qty.min='1';qty.max='99';qty.inputMode='numeric';qty.value='1';
   qty.setAttribute('aria-label','Количество · '+x.label);
   label.append(c,make('span','',x.label),make('small'));r.append(label,qty);list.append(r)
  }
+ const reset=keep&&restoreChoices(keep,previous);
+ setOptions(box,info.box,keep?.box??info.defaultBox);setOptions(casing,info.casing,keep?.casing??info.defaultCasing);
  rows.replaceChildren();
  if(keep)keep.doors.forEach(add);else add();
  update();
  if(!change){peek.hidden=true;show(modal);panel.scrollTop=summary.scrollTop=0;updatePhoto()}
- else{panel.scrollTop=0;updatePhoto();toast(keep.extras.length?'Отделка изменена. Выберите фурнитуру заново.':'Отделка изменена, стоимость обновлена.',modal)}
+ else{
+  updatePhoto();
+  if(designChanged||reset||mode.value!==keep.mode)toast(designChanged?'Для этого цвета доступно другое исполнение. Проверьте выбор.':reset?'Часть параметров недоступна. Проверьте новые значения.':'Способ расчёта изменился. Проверьте состав.',modal)
+ }
 }
-variants.onchange=()=>openDoor(byId.get(variants.value),true);
 $('[data-add]').onclick=()=>{const r=add();update();r.scrollIntoView({block:'center'});$('[data-field=sizeIndex]',r).focus({preventScroll:true})};
 panel.oninput=update;panel.onchange=e=>{if(e.target.dataset.field==='custom'&&e.target.checked)$('.vf6-comment').open=true;update()};
 // Сохранённые в корзине комплекты 6.1 могли использовать прежний адрес фотографии.

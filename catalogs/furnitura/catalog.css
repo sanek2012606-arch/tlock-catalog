@@ -334,8 +334,9 @@ body:has(#mdp-tlock-store) #mdp-cart-dialog :is(.mc-price,.mc-total,.mc-opts){fo
 #mdp-tlock-store .fp-quote .fp-muted{font-size:13px;line-height:1.4}
 #mdp-tlock-store .fp-related{margin:18px 0}
 #mdp-tlock-store .fp-related h4{margin:0 0 3px;font-size:18px}
-#mdp-tlock-store .fp-related .fp-muted{margin-bottom:10px;font-size:13px}
-#mdp-tlock-store .fp-related button{display:grid;grid-template-columns:58px 1fr 18px;gap:12px;align-items:center;width:100%;border-top:1px solid var(--line);text-align:left;padding-block:10px}
+#mdp-tlock-store .fp-related [data-similar]:not(:empty)+[data-extras]:not(:empty){margin-top:16px}
+#mdp-tlock-store .fp-related .fp-muted{margin:8px 0 10px;font-size:13px}
+#mdp-tlock-store .fp-related button{display:grid;grid-template-columns:58px minmax(0,1fr) 18px;overflow-wrap:anywhere;gap:12px;align-items:center;width:100%;border-top:1px solid var(--line);text-align:left;padding-block:10px}
 #mdp-tlock-store .fp-related img,#mdp-tlock-store .fp-relpic{width:58px;height:58px;background:white;border-radius:10px;display:block;object-fit:contain}
 #mdp-tlock-store .fp-related small{display:block;color:#805616;font-size:12px;margin-bottom:3px}
 #mdp-tlock-store .fp-related b{font-size:13px;display:block;line-height:1.38}

@@ -138,3 +138,24 @@
 #vfd6 #vf-grid .vf6-name{-webkit-line-clamp:1}
 #vfd6 #vf-grid .vf-tone{font-size:14px;line-height:1.4}
 @media(max-width:720px){#vfd6 #vf-grid .vf-tone{font-size:13px;-webkit-line-clamp:3}}
+
+/* Исполнение и артикул выбранного полотна */
+#vfd6 .vf-code-line{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#625341;font:500 13px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#vfd6 #vf-like{position:static;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#fffdf7;box-shadow:0 2px 12px #291b0f12;color:#67461a}
+#vfd6 #vf-like::after{content:none}
+#vfd6 #vf-like svg{width:20px;height:20px;fill:none;stroke:currentColor}
+#vfd6 #vf-like[aria-pressed=true]{background:#110e09;color:#ffda8b}
+#vfd6 #vf-like[aria-pressed=true] svg{fill:currentColor}
+#vfd6 #vf-options{margin:0 0 18px;text-align:left}
+#vfd6 #vf-options .vf-legend{font:600 13px/1.4 Arial,sans-serif;margin:12px 0 8px;color:#392d20}
+#vfd6 .vf-choices{display:flex;gap:7px;flex-wrap:wrap}
+#vfd6 .vf-choice{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0;min-height:44px;color:#392d20;background:#fffdf9;border:1px solid #d6c9b8;border-radius:16px;padding:8px 13px;font:500 13px/1.25 Arial,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+#vfd6 .vf-choice[data-pick=color]{padding-left:8px}
+#vfd6 .vf-choice img{display:block;flex:0 0 auto;width:26px;height:26px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px #8e754655}
+#vfd6 .vf-choice .vf-crop{object-position:center;scale:1.04}
+#vfd6 .vf-choice[aria-pressed=true]{color:#ffdc94;background:#18130e;border-color:#18130e}
+#vfd6 .vf-choice[aria-pressed=true] img{box-shadow:0 0 0 1px #f4d293}
+#vfd6 :is(.vf-choice,#vf-like):focus-visible{outline:3px solid #b98939;outline-offset:2px}
+@media (hover:hover){#vfd6 .vf-choice[aria-pressed=false]:hover,#vfd6 #vf-like[aria-pressed=false]:hover{border-color:#ad8039;background:#fff0d3}}
+@media(max-width:500px){#vfd6 .vf-choice[data-pick=color]{flex:1 1 43%;padding-right:7px}#vfd6 .vf-choice{font-size:12px}#vfd6 .vf-choices{gap:6px}}
+@media(prefers-reduced-motion:reduce){#vfd6 .vf-choice{transition:none}}

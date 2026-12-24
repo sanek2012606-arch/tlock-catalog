@@ -8,9 +8,10 @@ const rub=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
 function info(p){
  const sizes=(p.priceBySize||[]).map((s,index)=>{
   const [w,h]=String(s.size).split(/[*xх×]/i).map(Number);
-  return {index,w,h,size:s.size,price:money(s.price),label:w&&h?w/10+' × '+h/10+' см':s.size}
+  return {index,w,h,size:s.size,code:text(s.code),price:money(s.price)||money(s.estimate),
+   estimated:!money(s.price)&&!!money(s.estimate),label:w&&h?w/10+' × '+h/10+' см':s.size}
  });
- const size=sizes.find(s=>s.w===800&&s.price)||sizes.find(s=>s.price)||sizes[0]||{};
+ const size=sizes.find(s=>s.w===800&&s.price&&!s.estimated)||sizes.find(s=>s.price&&!s.estimated)||sizes.find(s=>s.price)||sizes[0]||{};
  const box=[],casing=[],dobor=[],extras=[];
  (p.accessories||[]).forEach(({name,price},index)=>{
   const label=text(name);
@@ -19,7 +20,7 @@ function info(p){
   a.push({index,label,price:money(price),width:dim?+dim[2]:0,sliding:/track|направляющ|set ?4|ролик|ручк.*раздвиж/i.test(label)})
  });
  [box,casing,dobor].forEach(a=>a.sort((x,y)=>x.width-y.width));
- const kitPrice=money(p.kitPrice),reference=money(p.price)||sizes.find(s=>s.price)?.price;
+ const kitPrice=money(p.kitPrice),reference=money(p.price)||sizes.find(s=>s.price&&!s.estimated)?.price;
  const hasKit=!!(reference&&kitPrice>reference&&/короб/i.test(p.kitDescription)&&/наличник/i.test(p.kitDescription));
  const openings=[{value:'',label:'Без дополнительной системы',isSwing:false,isSliding:false,price:0,kitCharge:0,leaves:1}];
  (p.doorTypes||[]).forEach((t,i)=>(t.options||[]).forEach((o,j)=>{
@@ -30,12 +31,16 @@ function info(p){
  for(const o of openings)o.kitCharge=o.isSwing?(standard.price&&o.price-standard.price>2?o.price-standard.price:0):o.price;
  const manual=!box.length?'Коробку и наличники для этой модели нужно подобрать отдельно.':
    /серебро/i.test(p.name+' '+p.fullName)&&box.some(z=>/макоре/i.test(z.label))?'Для цвета «Эмаль серебро» нужно уточнить подходящие коробку и наличники.':'';
- return {sizes,defaultSize:size.index,price:size.price||null,hasKit,kitPrice,reference,mode:hasKit?'kit':'leaf',manual,box,casing,dobor,extras,openings,defaultOpening:standard.value,defaultBox:box.findIndex(z=>z.price),defaultCasing:casing.findIndex(z=>z.price)}
+ const preferred=(list,key)=>list.findIndex(x=>x.price&&(!p.trim||x.index===p.trim[key]));
+ return {sizes,defaultSize:size.index,price:size.price||null,hasKit,kitPrice,reference,mode:hasKit?'kit':'leaf',manual,box,casing,dobor,extras,openings,defaultOpening:standard.value,defaultBox:preferred(box,'box'),defaultCasing:preferred(casing,'casing')}
 }
 function calculate(p,state={}){
  const m=info(p),mode=state.mode??m.mode,kit=mode==='kit';
  const rows=state.doors===undefined?[{}]:Array.isArray(state.doors)?state.doors:[];
  const box=m.box[num(kit?m.defaultBox:state.box??m.defaultBox)],casing=m.casing[num(kit?m.defaultCasing:state.casing??m.defaultCasing)];
+ // On individually priced factory sets match the extension profile to the frame.
+ const extensions=!p.trim?m.dobor:m.dobor.filter(x=>box?.index===p.trim.box
+    ?p.trim.extensions.includes(x.index):/телескоп/i.test(x.label)===/телескоп/i.test(box?.label));
  const name=text(p.fullName||p.name),note=text(state.note);
  const issues=[],lines=[],groups=new Map();
  function issue(s){if(s&&!issues.includes(s))issues.push(s)}
@@ -57,7 +62,7 @@ function calculate(p,state={}){
   const op=opening||m.openings[0],leaves=op.leaves;
   if(op.isSliding)sliding=true;
   const requiredDobor=validWall&&box?.width?Math.max(0,wall-box.width):0;
-  const dobor=!noDobor&&!m.manual&&requiredDobor?m.dobor.find(x=>x.width>=requiredDobor)||null:null;
+  const dobor=!noDobor&&!m.manual&&requiredDobor?extensions.find(x=>x.width>=requiredDobor)||null:null;
   let error=custom?'Для нестандартного размера укажите ширину и высоту в комментарии.':
    !entry||!w||!h||!leafPrice?'Уточните цену полотна этого размера.':
    m.manual||(!validWall?'Укажите толщину стены целым числом от 50 до 600 мм.':
@@ -73,7 +78,7 @@ function calculate(p,state={}){
   if(unit){qty++;baseSum+=unit;leafCount+=leaves;extraLeaves+=leaves-1;leafSum+=other}
   if(validSides)sidesCount+=sides;
   if(dobor?.price){if(!groups.has(dobor))groups.set(dobor,[]);groups.get(dobor).push(i+1)}
-  return {size,w,h,label,wall:validWall?wall:null,sides,custom,noDobor,leafPrice:leafPrice||null,base:unit+other,openingCharge,opening:op,requiredDobor,dobor,status,error}
+  return {size,w,h,label,code:custom?'':selected?.code,estimated:!custom&&!!selected?.estimated,wall:validWall?wall:null,sides,custom,noDobor,leafPrice:leafPrice||null,base:unit+other,openingCharge,opening:op,requiredDobor,dobor,status,error}
  });
  line(kit?'Полный комплект':'Полотно',qty,baseSum,kit?'Коробка без порога и наличник с двух сторон включены':'');
  line('Дополнительное полотно',extraLeaves,leafSum);
@@ -99,13 +104,17 @@ function calculate(p,state={}){
  const partial=lines.reduce((s,l)=>s+l.sum,0)||null;
  if(!partial&&!issues.length)issue('Уточните стоимость.');
  const ok=!issues.length,total=ok?partial:null,error=issues.join(' ');
+ const estimated=doors.some(d=>d.estimated);
+ const codes=[...new Set(doors.map(d=>d.code).filter(Boolean))].join(', ');
+ const totalLabel=ok?(estimated?'Предварительно ':'Итого ')+rub(total):'Расчёт по запросу.';
+ const warning=estimated?'Цену и наличие выбранного размера нужно подтвердить.':'';
  const modeName=m.manual?'Подбор комплекта':kit?'Полный комплект':'По отдельным позициям';
  const measure=d=>d.custom?'нестандартный размер':d.label||'размер уточнить';
- const desc=doors.map((d,i)=>['№ '+(i+1),measure(d),d.wall?'стена '+d.wall+' мм':'стену уточнить',!m.manual&&d.opening.label,!m.manual&&['без наличника','наличник с одной стороны','наличник с двух сторон'][d.sides],!m.manual&&d.status].filter(Boolean).join(' · '));
- const summary=['ВФД · '+name,modeName,...desc,...lines.map(x=>x.label+' × '+x.qty+' · '+rub(x.sum)+(x.detail?' ('+x.detail+')':'')),ok?'Итого '+rub(total):'Расчёт по запросу.',...issues.filter(i=>!i.startsWith('Проём ')),note?'Комментарий · '+note:'','Доставка и монтаж рассчитываются отдельно.'].filter(Boolean).join('\n');
+ const desc=doors.map((d,i)=>['№ '+(i+1),measure(d),d.code&&'арт. '+d.code,d.estimated&&'цена предварительная',d.wall?'стена '+d.wall+' мм':'стену уточнить',!m.manual&&d.opening.label,!m.manual&&['без наличника','наличник с одной стороны','наличник с двух сторон'][d.sides],!m.manual&&d.status].filter(Boolean).join(' · '));
+ const summary=['ВФД · '+name,modeName,...desc,...lines.map(x=>x.label+' × '+x.qty+' · '+rub(x.sum)+(x.detail?' ('+x.detail+')':'')),totalLabel,warning,...issues.filter(i=>!i.startsWith('Проём ')),note?'Комментарий · '+note:'','Доставка и монтаж рассчитываются отдельно.'].filter(Boolean).join('\n');
  const brief=doors.map((d,i)=>[doors.length>1?'№'+(i+1):'',d.wall?'стена '+d.wall+' мм':'стену уточнить',!m.manual&&d.opening.label,!kit&&!m.manual&&['без наличника','наличник с одной стороны','наличник с двух сторон'][d.sides],!m.manual&&d.noDobor?'без добора':''].filter(Boolean).join(', ')).join(' | ');
  const composition=lines.map(x=>(x.detail&&!kit&&/^(Коробка|Наличник|Добор)/.test(x.label)?x.detail:x.label)+' × '+x.qty).join(' | ');
- const short=[doors.map(measure).join(', '),brief,composition,ok?'Итого '+rub(total):error,note?'Комментарий · '+note:'','Без доставки и монтажа.'].filter(Boolean).join('\n');
+ const short=[doors.map(measure).join(', '),codes,brief,composition,ok?totalLabel:error,warning,note?'Комментарий · '+note:'','Без доставки и монтажа.'].filter(Boolean).join('\n');
  let cartItem=null;
  if(ok){
   const options={[doors.length===1?'Проём':'Проёмы']:brief,'Состав':composition};
@@ -113,10 +122,13 @@ function calculate(p,state={}){
   const key=JSON.stringify([p.id,total,options,p.image,doors.map(measure)]);
   let hash=2166136261;
   for(let i=0;i<key.length;i++)hash=Math.imul(hash^key.charCodeAt(i),16777619);
+  // Keep the legacy configuration ID for existing baskets. The factory code identifies the leaf, not the assembly.
+  if(codes)options[doors.length===1?'Артикул полотна':'Артикулы полотен']=codes;
+  if(estimated)options['Предварительный расчёт']=rub(total)+' · '+warning;
   const sku='VFD-'+p.id.toUpperCase().replace(/\s+/g,'-');
-  cartItem={id:'vfd-set-'+sku+'-'+(hash>>>0).toString(36),sku,title:'ВФД · '+name,category:'Межкомнатные двери',price:total,pricePending:false,quantity:1,unit:'компл.',image:p.image,size:doors.map(measure).join(', '),options,description:summary}
+  cartItem={id:'vfd-set-'+sku+'-'+(hash>>>0).toString(36),sku,title:'ВФД · '+name,category:'Межкомнатные двери',price:total,pricePending:estimated,quantity:1,unit:'компл.',image:p.image,size:doors.map(measure).join(', '),options,description:summary}
  }
- return {ok,error,issues,total,partial,cartItem,summary,short,sliding,doors,lines,leafCount}
+ return {ok,error,issues,total,estimated,warning,codes,partial,cartItem,summary,short,sliding,doors,lines,leafCount}
 }
 window.VFDCalc={info,calculate};
 })();

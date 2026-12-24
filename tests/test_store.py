@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright
 from order import run, CASES
+from vfd_variants import run_variants
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://magazin-dveri-i-pola.ru/'
@@ -54,6 +55,13 @@ def test_store():
             page.set_default_timeout(10000)
             assert run(page,width) == 30_481_149
             page.close()
+            # A separate storage context keeps the control order and estimate independent.
+            variants = browser.new_page(viewport=dict(width=width,height=height), reduced_motion='reduce',
+                                        has_touch=width<800, is_mobile=width<800, service_workers='block')
+            variants.route('**/*',lambda r:route(r,shells))
+            variants.set_default_timeout(12000)
+            run_variants(variants, width)
+            variants.close()
         if os.getenv('CHECK_CHATS') == '1':
             check = Path(__file__).with_name('card-chats.js').read_text(encoding='utf-8')
             page = browser.new_page(viewport=dict(width=1366,height=800), reduced_motion='reduce')

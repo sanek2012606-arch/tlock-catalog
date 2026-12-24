@@ -35,23 +35,93 @@
    ['Размер',new Set('44515 45463 31035 31041 18821 18809 18815 32639'.split(' '))],
    ['Вес двери',new Set('18167 31041 18097 40389 40387 58159'.split(' '))],
  ];
+ // Сверка технических листов и чертежей TLock. Исходные словари общие для разных артикулов.
+ const pending='Уточнить у менеджера';
+ const verifiedFields={
+   '44515':{'Размер':'120 × 27 × 33,5 мм'},
+   '31035':{'Размер':'100 × 75 × 2,5 мм'},
+   '31041':{'Размер':'125 × 75 × 2,5 мм','Модель':'410/BL-5','Вес двери':'40 кг на 2 петли, 65 кг на 3 петли'},
+   '18821':{'Размер':'125 × 75 × 2,5 мм'},
+   '18809':{'Размер':'100 × 75 × 2,5 мм'},
+   '18815':{'Размер':'100 × 75 × 2,5 мм'},
+   '32639':{'Размер':'100 × 75 × 2,5 мм'},
+   '18167':{'Вес двери':'30 кг на 2 петли, 45 кг на 3 петли'},
+   '18097':{'Вес двери':'40 кг на 2 петли, 65 кг на 3 петли'},
+   '45463':{'Модель':'IN4400U-R10 INOX black'}
+ };
  function review(p){
    p.description=p.description.replace('1защёлка в вверху','Одна защёлка сверху')
      .replace(/Премиальное качество, адекватная цена, актуальный дизайн\.\s*/ig,'');
    const fields=reviewFields.filter(([,ids])=>ids.has(p.id)).map(([key])=>key);
    if(!fields.length)return;
-   const pending='Уточните у менеджера';
+   const checked=verifiedFields[p.id]||{};
+   if(checked['Модель'])p.model=checked['Модель'];
+   // У 45463 три значения ширины в названии, на схеме карточки и в каталоге Fuaro.
+   if(p.id==='45463'){
+     p.name=p.name.replace(' 102х76х3','');
+     p.description=p.description.replace(' 102х76х3 мм','');
+   }
+   // Поставщик сгруппировал разные по размеру и стороне петли как цветовые варианты.
+   if(p.id==='31035'||p.id==='31041')p.variants=p.variants.filter(id=>id===p.id);
    if(fields.includes('Гарантия'))p.description=p.description.replace(/Гарантия(?: на продукцию)?\s*[-:]?\s*5 лет\.?\s*/gi,'');
    if(fields.includes('Размер'))p.description=p.description.replace(/Размер петли:\s*[^.]+\.\s*/gi,'');
    if(fields.includes('Вес двери'))p.description=p.description.replace(/Максимальная нагрузка на 2 петли[^.]+\.\s*/gi,'');
    const shown=new Set();
    p.specs=p.specs.flatMap(([k,v])=>{
-     if(!fields.includes(k))return [[k,v]];
+     if(!fields.includes(k))return [[k,checked[k]||v]];
      if(shown.has(k))return [];
      shown.add(k);
-     return [[k,pending]];
+     return [[k,checked[k]||pending]];
    });
-   p.review=fields.map(k=>({'Размер':'размер петли','Вес двери':'допустимую нагрузку','Гарантия':'срок гарантии'})[k]).join(' и ');
+   p.review=fields.filter(k=>!checked[k]).map(k=>({'Размер':'размер петли','Вес двери':'допустимую нагрузку','Гарантия':'срок гарантии'})[k]).join(' и ');
+ }
+ // Разделяем аналоги и рекомендованные поставщиком дополнения.
+ function makeSimilar(products){
+   const fixed=['Вид','Размер','Сторона','Межосевое расстояние','Квадрат',
+     'Бэксет (удаление ключевого отверстия)','Размер сечения квадрата ручки',
+     'Размер сечения квадрата фиксатора','Удаление квадрата под ручку'];
+   const hints=[...fixed,'Тип дверей','Способ установки','Тип крепления ручки',
+     'Диаметр розетки (основания)','Форма основания','Толщина двери','Материал','Модель'];
+   const groups=new Map(),profiles=new Map();
+   const key=p=>[p.categories[0],p.subs[0]||p.model||p.series||p.id,p.bundle].join('|');
+   for(const p of products){
+     if(p.review&&p.specs.some(([k,v])=>k==='Размер'&&v===pending))continue;
+     const type=key(p);
+     if(!groups.has(type))groups.set(type,[]);
+     groups.get(type).push(p);
+   }
+   function clean(value){
+     if(!value||value===pending||value==='Не имеет значения')return '';
+     return value.toLowerCase().replace(/ё/g,'е').replace(/,/g,'.').replace(/\s+/g,' ')
+       .replace(/гальваническое покрытие/g,'гальваника').trim();
+   }
+   function profile(p){
+     if(profiles.has(p))return profiles.get(p);
+     const specs=Object.fromEntries(p.specs);
+     const traits=hints.map(field=>clean(specs[field]).replace(/(\d)\s*[хx×]\s*(?=\d)/g,'$1×').replace(/\s*мм$/,''));
+     const depth=clean(specs['Толщина двери']).match(/^(?:от )?(\d+)(?: мм)?(?:\s*(?:-|–|до)\s*(\d+)(?: мм)?)?$/);
+     const item={series:clean(p.series),brand:clean(p.brand),color:clean(p.color),finish:clean(specs['Покрытие']),
+       min:depth?Number(depth[1]):0,max:depth?.[2]?Number(depth[2]):Infinity,traits};
+     profiles.set(p,item);
+     return item;
+   }
+   const same=(a,b)=>a&&a===b?1:0;
+   return function similar(p,limit=3){
+     const a=profile(p),ranked=[];
+     if(p.review&&p.specs.some(([k,v])=>k==='Размер'&&v===pending))return [];
+     for(const candidate of groups.get(key(p))){
+       if(candidate.id===p.id)continue;
+       const b=profile(candidate);
+       if(a.max<b.min||a.min>b.max)continue;
+       // Не рекомендуем изделия с явно несовместимыми монтажными параметрами.
+       if(fixed.some((_,i)=>a.traits[i]&&b.traits[i]&&a.traits[i]!==b.traits[i]))continue;
+       const fit=a.traits.reduce((n,value,i)=>n+same(value,b.traits[i]),0);
+       ranked.push({candidate,series:same(a.brand,b.brand)&&same(a.series,b.series),
+         finish:same(a.finish,b.finish),color:same(a.color,b.color),fit});
+     }
+     ranked.sort((a,b)=>b.series-a.series||b.finish-a.finish||b.color-a.color||b.fit-a.fit);
+     return ranked.slice(0,limit).map(r=>r.candidate);
+   };
  }
  const parts=names=>Promise.all(names.map(k=>request(k+'.json')));
  const core=parts(['products-0','products-1']);
@@ -91,6 +161,7 @@
   const collator=new Intl.Collator('ru',{numeric:true});
   const money=n=>n==null?'По запросу':(n/100).toLocaleString('ru-RU',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2})+' ₽';
   const byID=new Map(products.map(p=>[p.id,p]));
+  const similar=makeSimilar(products);
   const wrap=$('.fp-wrap'),grid=$('#fp-grid'),search=$('#fp-search'),sort=$('#fp-sort'),pager=$('#fp-page');
   const saved=$('.fp-saved'),filters=all('[data-filter]'),modal=$('#fp-modal'),contact=$('#fp-contact'),view=$('#fp-view');
   const qty=$('#fp-quantity'),nav=$('.fp-top nav'),version=$('#fp-version');
@@ -337,12 +408,19 @@
     chosen?.focus({preventScroll:true});
   };
   function related(p){
-    const el=$('.fp-related');el.hidden=!p.related.length;
-    el.querySelector('div').innerHTML=p.related.map(({label,id})=>{
+    const used=new Set([p.id]);
+    const render=({label,id})=>{
       const v=byID.get(id);
+      if(!v||used.has(id))return '';
+      used.add(id);
       return '<button type="button" data-other="'+id+'"><span class="fp-relpic"></span><span><small>'+esc(label)+' · '+money(v.cents)+'</small><b>'+esc(shortName(v))+'</b></span>'+icon('next')+'</button>';
-    }).join('');
-    all('.fp-relpic').forEach((el,i)=>picture(el,byID.get(p.related[i].id),0,i>2));
+    };
+    const close=similar(p).map(v=>render({id:v.id,label:'Арт. '+v.id})).join('');
+    const extras=p.related.map(render).join('');
+    const el=$('.fp-related');el.hidden=!close&&!extras;
+    el.querySelector('[data-similar]').innerHTML=close?'<h4>Похожие товары</h4>'+close:'';
+    el.querySelector('[data-extras]').innerHTML=extras?'<h4>К этой модели</h4>'+extras:'';
+    all('.fp-relpic').forEach(el=>picture(el,byID.get(el.closest('[data-other]').dataset.other),0,true));
     $('#fp-back').hidden=!history.length;
   }
   $('.fp-related').onclick=e=>{
