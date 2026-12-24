@@ -9,7 +9,12 @@
     "id": "6b29e9a7",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Molding 1",
+    "color": "Капучино",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Капучино · Без стекла"
   },
   {
     "n": "Molding 3 Капучино Софт-Пэт",
@@ -21,7 +26,12 @@
     "id": "96a54bb2",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Molding 3",
+    "color": "Капучино",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Капучино · Без стекла"
   },
   {
     "n": "Molding 1 Белый Софт-Пэт",
@@ -33,7 +43,12 @@
     "id": "6e668d2d",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Molding 1",
+    "color": "Белый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Molding 3 Белый Софт-Пэт",
@@ -45,7 +60,12 @@
     "id": "2e985163",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Molding 3",
+    "color": "Белый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Molding 4 Серый Софт-Пэт",
@@ -57,7 +77,12 @@
     "id": "28c74255",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Molding 4",
+    "color": "Серый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Серый · Без стекла"
   },
   {
     "n": "Molding 7 Белый Софт-Пэт",
@@ -69,7 +94,12 @@
     "id": "fcaa5489",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Molding 7",
+    "color": "Белый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Nevada 11 Белый Софт-Пэт",
@@ -81,7 +111,12 @@
     "id": "21c28344",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Nevada 11",
+    "color": "Белый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Nevada 11 Айриш Софт-Пэт",
@@ -93,7 +128,12 @@
     "id": "1e70e551",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Nevada 11",
+    "color": "Айриш",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Айриш · Без стекла"
   },
   {
     "n": "Nevada 11 Капучино Софт-Пэт",
@@ -105,7 +145,12 @@
     "id": "91f0b9f8",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Nevada 11",
+    "color": "Капучино",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Капучино · Без стекла"
   },
   {
     "n": "Neoclassic Серый Софт-Пэт",
@@ -117,7 +162,12 @@
     "id": "16623b00",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Neoclassic",
+    "color": "Серый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Серый · Без стекла"
   },
   {
     "n": "Neoclassic Белый Софт-Пэт",
@@ -129,7 +179,12 @@
     "id": "55e00b6c",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Neoclassic",
+    "color": "Белый",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Neoclassic Айриш Софт-Пэт",
@@ -141,7 +196,12 @@
     "id": "4aece948",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Neoclassic",
+    "color": "Айриш",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Айриш · Без стекла"
   },
   {
     "n": "Neoclassic Капучино Софт-Пэт",
@@ -153,7 +213,12 @@
     "id": "91808413",
     "profile": "SOFT",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Neoclassic",
+    "color": "Капучино",
+    "coat": "ПВХ Софт-Пэт",
+    "design": "Без стекла",
+    "detail": "Капучино · Без стекла"
   },
   {
     "n": "M1 Светлый Бетон Черный Лакобель",
@@ -165,7 +230,12 @@
     "id": "4309dc97",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M1",
+    "color": "Светлый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Светлый бетон · Чёрный лакобель"
   },
   {
     "n": "М1 Серый Бетон Черный Лакобель",
@@ -177,7 +247,12 @@
     "id": "72372eb2",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M1",
+    "color": "Серый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Серый бетон · Чёрный лакобель"
   },
   {
     "n": "M71 Светлый Бетон Черный Лакобель",
@@ -189,7 +264,12 @@
     "id": "f5b3f94c",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M71",
+    "color": "Светлый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Светлый бетон · Чёрный лакобель"
   },
   {
     "n": "M72 Дуб Шале",
@@ -201,7 +281,12 @@
     "id": "8cdcfd2d",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M72",
+    "color": "Дуб шале",
+    "coat": "",
+    "design": "",
+    "detail": "Дуб шале"
   },
   {
     "n": "M72 Дуб Дымчатый",
@@ -213,7 +298,12 @@
     "id": "b14215ac",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M72",
+    "color": "Дуб дымчатый",
+    "coat": "",
+    "design": "",
+    "detail": "Дуб дымчатый"
   },
   {
     "n": "M7 Дуб Корица Черный Лакобель",
@@ -225,7 +315,12 @@
     "id": "c5facda5",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M7",
+    "color": "Дуб корица",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб корица · Чёрный лакобель"
   },
   {
     "n": "M48 Светлый Бетон Черный Лакобель",
@@ -237,7 +332,12 @@
     "id": "86d2a27f",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M48",
+    "color": "Светлый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Светлый бетон · Чёрный лакобель"
   },
   {
     "n": "M48 Темный Бетон Черный Лакобель",
@@ -249,7 +349,12 @@
     "id": "dd47dff7",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M48",
+    "color": "Тёмный бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Тёмный бетон · Чёрный лакобель"
   },
   {
     "n": "M48 Серый Бетон Черный Лакобель",
@@ -261,7 +366,12 @@
     "id": "0bcbf1ca",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M48",
+    "color": "Серый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Серый бетон · Чёрный лакобель"
   },
   {
     "n": "M58 Светлый Бетон Черный Лакобель",
@@ -273,7 +383,12 @@
     "id": "5b80941a",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M58",
+    "color": "Светлый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Светлый бетон · Чёрный лакобель"
   },
   {
     "n": "M58 Серый Бетон Черный Лакобель",
@@ -285,7 +400,12 @@
     "id": "6405aba0",
     "profile": "M",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "M58",
+    "color": "Серый бетон",
+    "coat": "",
+    "design": "Чёрный лакобель",
+    "detail": "Серый бетон · Чёрный лакобель"
   },
   {
     "n": "Т1, Дуб дымчатый, Белое матовое",
@@ -297,7 +417,12 @@
     "id": "6iqg0lfa",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб дымчатый · Белое матовое стекло"
   },
   {
     "n": "Т1, Лиственница беленая, Белое матовое",
@@ -309,7 +434,12 @@
     "id": "6yk4qd13",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница белёная · Белое матовое стекло"
   },
   {
     "n": "Т1, Лиственница кремовая, Белое матовое",
@@ -321,7 +451,12 @@
     "id": "q2hq8jtd",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница кремовая · Белое матовое стекло"
   },
   {
     "n": "Т1, Дуб корица, Белое матовое",
@@ -333,7 +468,12 @@
     "id": "x3kxmld5",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб корица",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб корица · Белое матовое стекло"
   },
   {
     "n": "Т1, Дуб графит, Белое матовое",
@@ -345,7 +485,12 @@
     "id": "bm09jkmh",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб графит",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб графит · Белое матовое стекло"
   },
   {
     "n": "Т1, Дуб шале, Белое матовое",
@@ -357,7 +502,12 @@
     "id": "sh8462vu",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб шале",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб шале · Белое матовое стекло"
   },
   {
     "n": "Т1, Орех королевский, Белое матовое",
@@ -369,7 +519,12 @@
     "id": "aiv331pc",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Орех королевский",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Орех королевский · Белое матовое стекло"
   },
   {
     "n": "Т1, Темный орех рифленый, Белое матовое",
@@ -381,7 +536,12 @@
     "id": "619ciqqw",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Тёмный орех рифлёный",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Тёмный орех рифлёный · Белое матовое стекло"
   },
   {
     "n": "Т1, Дуб дымчатый, Лакобель черный",
@@ -393,7 +553,12 @@
     "id": "zruiogny",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб дымчатый · Чёрный лакобель"
   },
   {
     "n": "Т1, Лиственница беленая, Лакобель черный",
@@ -405,7 +570,12 @@
     "id": "e8wth0ev",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Лиственница белёная · Чёрный лакобель"
   },
   {
     "n": "Т1, Дуб корица, Лакобель черный",
@@ -417,7 +587,12 @@
     "id": "d5r7iaqc",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб корица",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб корица · Чёрный лакобель"
   },
   {
     "n": "Т1, Дуб графит, Лакобель черный",
@@ -429,7 +604,12 @@
     "id": "y1ox9rfu",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб графит",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб графит · Чёрный лакобель"
   },
   {
     "n": "Т1, Дуб шале, Лакобель черный",
@@ -441,7 +621,12 @@
     "id": "8jwfrue2",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Дуб шале",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб шале · Чёрный лакобель"
   },
   {
     "n": "Т1, Орех королевский, Лакобель черный",
@@ -453,7 +638,12 @@
     "id": "kmdut30g",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Орех королевский",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Орех королевский · Чёрный лакобель"
   },
   {
     "n": "Т1, Светлый бетон, Лакобель черный",
@@ -465,7 +655,12 @@
     "id": "15ti9mv7",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Светлый бетон",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Светлый бетон · Чёрный лакобель"
   },
   {
     "n": "Т1, Темный орех рифленый, Лакобель черный",
@@ -477,7 +672,12 @@
     "id": "bijud3pi",
     "profile": "T",
     "width40": true,
-    "hidden": false
+    "hidden": false,
+    "model": "Т1",
+    "color": "Тёмный орех рифлёный",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Тёмный орех рифлёный · Чёрный лакобель"
   },
   {
     "n": "Т4, Лиственница беленая, Белое матовое",
@@ -489,7 +689,12 @@
     "id": "xd61hvy9",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т4",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница белёная · Белое матовое стекло"
   },
   {
     "n": "Т4, Лиственница кремовая, Белое матовое",
@@ -501,7 +706,12 @@
     "id": "nvijn9rp",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т4",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница кремовая · Белое матовое стекло"
   },
   {
     "n": "Т4, Темный орех рифленый, Белое матовое",
@@ -513,7 +723,12 @@
     "id": "q0wpn8lr",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т4",
+    "color": "Тёмный орех рифлёный",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Тёмный орех рифлёный · Белое матовое стекло"
   },
   {
     "n": "Т4, Дуб дымчатый, Белое матовое",
@@ -525,7 +740,12 @@
     "id": "ocvn04y4",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т4",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб дымчатый · Белое матовое стекло"
   },
   {
     "n": "Т7, Дуб дымчатый",
@@ -537,7 +757,12 @@
     "id": "r89t2u20",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т7",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Без стекла",
+    "detail": "Дуб дымчатый · Без стекла"
   },
   {
     "n": "Т7, Лиственница беленая",
@@ -549,7 +774,12 @@
     "id": "bh4pnqbk",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т7",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Без стекла",
+    "detail": "Лиственница белёная · Без стекла"
   },
   {
     "n": "Т7, Лиственница кремовая",
@@ -561,7 +791,12 @@
     "id": "no60kzl4",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т7",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Без стекла",
+    "detail": "Лиственница кремовая · Без стекла"
   },
   {
     "n": "Т7, Темный орех рифленый",
@@ -573,7 +808,12 @@
     "id": "5ktzrzv1",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т7",
+    "color": "Тёмный орех рифлёный",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Без стекла",
+    "detail": "Тёмный орех рифлёный · Без стекла"
   },
   {
     "n": "Т18, Дуб дымчатый, Белое матовое",
@@ -585,7 +825,12 @@
     "id": "n56vjmuk",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб дымчатый · Белое матовое стекло"
   },
   {
     "n": "Т18, Лиственница беленая, Белое матовое",
@@ -597,7 +842,12 @@
     "id": "d69c9yo9",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница белёная · Белое матовое стекло"
   },
   {
     "n": "Т18, Лиственница кремовая, Белое матовое",
@@ -609,7 +859,12 @@
     "id": "cem0rqoo",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница кремовая · Белое матовое стекло"
   },
   {
     "n": "Т18, Темный орех рифленый, Белое матовое",
@@ -621,7 +876,12 @@
     "id": "elhfvml1",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Тёмный орех рифлёный",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Тёмный орех рифлёный · Белое матовое стекло"
   },
   {
     "n": "Т18, Дуб дымчатый, Лакобель черный",
@@ -633,7 +893,12 @@
     "id": "byf4h8s9",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб дымчатый · Чёрный лакобель"
   },
   {
     "n": "Т18, Лиственница беленая, Лакобель черный",
@@ -645,7 +910,12 @@
     "id": "rohck88c",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Лиственница белёная · Чёрный лакобель"
   },
   {
     "n": "Т18, Лиственница кремовая, Лакобель черный",
@@ -657,7 +927,12 @@
     "id": "hg4g2xlg",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Лиственница кремовая · Чёрный лакобель"
   },
   {
     "n": "Т18, Темный орех рифленый, Лакобель черный",
@@ -669,7 +944,12 @@
     "id": "f2630luq",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т18",
+    "color": "Тёмный орех рифлёный",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Тёмный орех рифлёный · Чёрный лакобель"
   },
   {
     "n": "Т23, Дуб корица",
@@ -681,7 +961,12 @@
     "id": "r95d21ef",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т23",
+    "color": "Дуб корица",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Без стекла",
+    "detail": "Дуб корица · Без стекла"
   },
   {
     "n": "Т23, Лиственница беленая, Художественное остекление",
@@ -693,7 +978,12 @@
     "id": "dhy43ucv",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т23",
+    "color": "Лиственница белёная",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Художественное остекление",
+    "detail": "Лиственница белёная · Художественное остекление"
   },
   {
     "n": "Т54, Дуб дымчатый, Белое матовое",
@@ -705,7 +995,12 @@
     "id": "jzwmt9cc",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т54",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Дуб дымчатый · Белое матовое стекло"
   },
   {
     "n": "Т54, Лиственница кремовая, Белое матовое",
@@ -717,7 +1012,12 @@
     "id": "nky5s68g",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т54",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Лиственница кремовая · Белое матовое стекло"
   },
   {
     "n": "Т54, Дуб дымчатый, Лакобель черный",
@@ -729,7 +1029,12 @@
     "id": "dyt22am4",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т54",
+    "color": "Дуб дымчатый",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Дуб дымчатый · Чёрный лакобель"
   },
   {
     "n": "Т65, Светлый бетон, Лакобель черный",
@@ -741,7 +1046,12 @@
     "id": "dyhuucq0",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т65",
+    "color": "Светлый бетон",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Светлый бетон · Чёрный лакобель"
   },
   {
     "n": "Т65, Лиственница кремовая, Лакобель черный",
@@ -753,7 +1063,12 @@
     "id": "9cf2oh9s",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т65",
+    "color": "Лиственница кремовая",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Чёрный лакобель",
+    "detail": "Лиственница кремовая · Чёрный лакобель"
   },
   {
     "n": "Т65, Ривьера айс, Белое матовое",
@@ -765,7 +1080,12 @@
     "id": "71jwejrj",
     "profile": "T",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Т65",
+    "color": "Ривьера айс",
+    "coat": "Экошпон на основе ПВХ",
+    "design": "Белое матовое стекло",
+    "detail": "Ривьера айс · Белое матовое стекло"
   },
   {
     "n": "Молдинг N10 Белый ПП — Черная кромка",
@@ -777,7 +1097,12 @@
     "id": "93db03b8",
     "profile": "ST_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Молдинг N10",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Чёрная кромка",
+    "detail": "Белый · Чёрная кромка"
   },
   {
     "n": "Молдинг N11 Белый ПП — Черная кромка",
@@ -789,7 +1114,12 @@
     "id": "2aa63e23",
     "profile": "ST_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Молдинг N11",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Чёрная кромка",
+    "detail": "Белый · Чёрная кромка"
   },
   {
     "n": "Легенд N6 Дюна Норд",
@@ -801,7 +1131,12 @@
     "id": "344efee3",
     "profile": "ST_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Легенд N6",
+    "color": "Дюна Норд",
+    "coat": "ПВХ / полипропилен",
+    "design": "",
+    "detail": "Дюна Норд"
   },
   {
     "n": "Лайн N4 Графит Софт / Старый дуб",
@@ -813,7 +1148,12 @@
     "id": "74eb7254",
     "profile": "ST_GRAPHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Лайн N4",
+    "color": "Графит Софт / Старый дуб",
+    "coat": "ПВХ / полипропилен",
+    "design": "",
+    "detail": "Графит Софт / Старый дуб"
   },
   {
     "n": "Вектор Gold Белый ПП — Золотой молдинг",
@@ -825,7 +1165,12 @@
     "id": "3d65cb4c",
     "profile": "ST_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Вектор Gold",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Золотой молдинг",
+    "detail": "Белый · Золотой молдинг"
   },
   {
     "n": "Вектор Black Белый ПП — Черный молдинг",
@@ -837,7 +1182,12 @@
     "id": "ce50414d",
     "profile": "ST_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Вектор Black",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Чёрный молдинг",
+    "detail": "Белый · Чёрный молдинг"
   },
   {
     "n": "Молдинг М1 Белоснежная шагрень — Черная алюминиевая кромка с 4-х сторон",
@@ -849,7 +1199,12 @@
     "id": "1c637918",
     "profile": "ST_ALU",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Молдинг М1",
+    "color": "Белоснежная шагрень",
+    "coat": "ПВХ / полипропилен",
+    "design": "Чёрная алюминиевая кромка по периметру",
+    "detail": "Белоснежная шагрень · Чёрная алюминиевая кромка"
   },
   {
     "n": "Молдинг М2 Белоснежная шагрень — Черная алюминиевая кромка с 4-х сторон",
@@ -861,7 +1216,12 @@
     "id": "a2d802e9",
     "profile": "ST_ALU",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Молдинг М2",
+    "color": "Белоснежная шагрень",
+    "coat": "ПВХ / полипропилен",
+    "design": "Чёрная алюминиевая кромка по периметру",
+    "detail": "Белоснежная шагрень · Чёрная алюминиевая кромка"
   },
   {
     "n": "Классик 241 Бежевый ПП — глухое",
@@ -873,7 +1233,12 @@
     "id": "5pk7cxdj",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 241",
+    "color": "Бежевый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Бежевый · Без стекла"
   },
   {
     "n": "Классик 241 Белый ПП — глухое",
@@ -885,7 +1250,12 @@
     "id": "7vf9giif",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 241",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Классик 241 Серый ПП — глухое",
@@ -897,7 +1267,12 @@
     "id": "6j7301c5",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 241",
+    "color": "Серый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Серый · Без стекла"
   },
   {
     "n": "Классик 241 Серый ПП — Сатинат белое",
@@ -909,7 +1284,12 @@
     "id": "mq8lew49",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 241",
+    "color": "Серый",
+    "coat": "Полипропилен",
+    "design": "Белый сатинат",
+    "detail": "Серый · Белый сатинат"
   },
   {
     "n": "Классик 242 Белый ПП — глухое",
@@ -921,7 +1301,12 @@
     "id": "uk85xja4",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 242",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Классик 242 Белый ПП — Сатинат, Английская классика",
@@ -933,7 +1318,12 @@
     "id": "hmexpz45",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 242",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Сатинат «Английская классика»",
+    "detail": "Белый · Сатинат «Английская классика»"
   },
   {
     "n": "Классик 242 Серый ПП — глухое",
@@ -945,7 +1335,12 @@
     "id": "balrc3oq",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 242",
+    "color": "Серый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Серый · Без стекла"
   },
   {
     "n": "Классик 242 Серый ПП — Сатинат, Английская классика",
@@ -957,7 +1352,12 @@
     "id": "tp84ck4h",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 242",
+    "color": "Серый",
+    "coat": "Полипропилен",
+    "design": "Сатинат «Английская классика»",
+    "detail": "Серый · Сатинат «Английская классика»"
   },
   {
     "n": "Классик 242 Бежевый ПП — глухое",
@@ -969,7 +1369,12 @@
     "id": "bgae3550",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 242",
+    "color": "Бежевый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Бежевый · Без стекла"
   },
   {
     "n": "Классик 242 Бежевый ПП — Сатинат, Английская классика",
@@ -981,7 +1386,12 @@
     "id": "fcdv96fk",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 242",
+    "color": "Бежевый",
+    "coat": "Полипропилен",
+    "design": "Сатинат «Английская классика»",
+    "detail": "Бежевый · Сатинат «Английская классика»"
   },
   {
     "n": "Империал Белый ПП — глухое",
@@ -993,7 +1403,12 @@
     "id": "6t169zg2",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Империал",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Империал-2 Белый ПП — глухое",
@@ -1005,7 +1420,12 @@
     "id": "uevohc13",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Империал-2",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Эрмитаж 2 Белый ПП — глухое",
@@ -1017,7 +1437,12 @@
     "id": "ndn871k8",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Эрмитаж 2",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Классик 221 Белый ПП — глухое",
@@ -1029,7 +1454,12 @@
     "id": "s1s6vzom",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Классик 221",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "Прага 2 Серый ПП — Сатинат белое",
@@ -1041,7 +1471,12 @@
     "id": "c6f26933",
     "profile": "CLASSIC_COLOR",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Прага 2",
+    "color": "Серый",
+    "coat": "Полипропилен",
+    "design": "Белый сатинат",
+    "detail": "Серый · Белый сатинат"
   },
   {
     "n": "Прага 2 Белый ПП — Сатинат белое",
@@ -1053,7 +1488,12 @@
     "id": "yv9cv004",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Прага 2",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Белый сатинат",
+    "detail": "Белый · Белый сатинат"
   },
   {
     "n": "Гранд Белый ПП — Сатинат белое",
@@ -1065,7 +1505,12 @@
     "id": "c0iiz8jr",
     "profile": "CLASSIC_WHITE",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "Гранд",
+    "color": "Белый",
+    "coat": "Полипропилен",
+    "design": "Белый сатинат",
+    "detail": "Белый · Белый сатинат"
   },
   {
     "n": "L Белый Ясень",
@@ -1077,7 +1522,12 @@
     "id": "784140c8",
     "profile": "L_PVC",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L усиленная",
+    "color": "Белый ясень",
+    "coat": "ПВХ",
+    "design": "Без стекла",
+    "detail": "Белый ясень · Без стекла"
   },
   {
     "n": "L Белая Шагрень",
@@ -1089,7 +1539,12 @@
     "id": "4478145f",
     "profile": "L_PVC",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L усиленная",
+    "color": "Белая шагрень",
+    "coat": "ПВХ",
+    "design": "Без стекла",
+    "detail": "Белая шагрень · Без стекла"
   },
   {
     "n": "L Лиственница золотая",
@@ -1101,7 +1556,12 @@
     "id": "4e37033f",
     "profile": "L_PVC",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L-Финка",
+    "color": "Лиственница золотая",
+    "coat": "ПВХ",
+    "design": "Без стекла",
+    "detail": "Лиственница золотая · Без стекла"
   },
   {
     "n": "L Лиственница кремовая",
@@ -1113,7 +1573,12 @@
     "id": "e44f5779",
     "profile": "L_PVC",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L-Финка",
+    "color": "Лиственница кремовая",
+    "coat": "ПВХ",
+    "design": "Без стекла",
+    "detail": "Лиственница кремовая · Без стекла"
   },
   {
     "n": "L Белое",
@@ -1125,7 +1590,12 @@
     "id": "1364b610",
     "profile": "L_LAM",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L",
+    "color": "Белый",
+    "coat": "Ламинация",
+    "design": "Без стекла",
+    "detail": "Белый · Без стекла"
   },
   {
     "n": "L Итальянский орех",
@@ -1137,7 +1607,12 @@
     "id": "b5d3c5ce",
     "profile": "L_LAM",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L",
+    "color": "Итальянский орех",
+    "coat": "Ламинация",
+    "design": "Без стекла",
+    "detail": "Итальянский орех · Без стекла"
   },
   {
     "n": "L Миланский орех",
@@ -1149,7 +1624,12 @@
     "id": "7ebead11",
     "profile": "L_LAM",
     "width40": false,
-    "hidden": false
+    "hidden": false,
+    "model": "L",
+    "color": "Миланский орех",
+    "coat": "Ламинация",
+    "design": "Без стекла",
+    "detail": "Миланский орех · Без стекла"
   },
   {
     "n": "Под покраску с алюминиевой кромкой",
@@ -1161,7 +1641,12 @@
     "id": "eaf527a3",
     "profile": "",
     "width40": false,
-    "hidden": true
+    "hidden": true,
+    "model": "Скрытая дверь",
+    "color": "",
+    "coat": "Под покраску",
+    "design": "Алюминиевая кромка",
+    "detail": "Под покраску · Алюминиевая кромка"
   },
   {
     "n": "Под покраску Reverse с алюминиевой кромкой",
@@ -1173,7 +1658,12 @@
     "id": "f79afd7a",
     "profile": "",
     "width40": false,
-    "hidden": true
+    "hidden": true,
+    "model": "Скрытая дверь Reverse",
+    "color": "",
+    "coat": "Под покраску",
+    "design": "Алюминиевая кромка",
+    "detail": "Под покраску · Алюминиевая кромка"
   },
   {
     "n": "Под покраску Reverse с чёрной кромкой",
@@ -1185,7 +1675,12 @@
     "id": "90635235",
     "profile": "",
     "width40": false,
-    "hidden": true
+    "hidden": true,
+    "model": "Скрытая дверь Reverse",
+    "color": "",
+    "coat": "Под покраску",
+    "design": "Чёрная кромка",
+    "detail": "Под покраску · Чёрная кромка"
   },
   {
     "n": "Под покраску с чёрной кромкой",
@@ -1197,6 +1692,11 @@
     "id": "31a5fa6e",
     "profile": "",
     "width40": false,
-    "hidden": true
+    "hidden": true,
+    "model": "Скрытая дверь",
+    "color": "",
+    "coat": "Под покраску",
+    "design": "Чёрная кромка",
+    "detail": "Под покраску · Чёрная кромка"
   }
 ]

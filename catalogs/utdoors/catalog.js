@@ -1,307 +1,324 @@
-/* UTDOORS. All files resolve relative to the same pinned script. */
+/* Каталог межкомнатных дверей UTDOORS. Все модули из одного коммита. */
 (() => {
-  'use strict';
-  const base = new URL('.', document.currentScript.src);
-  const host = document.getElementById('mdp-utdoors');
-  if (!host || host.dataset.state) return;
-  if (document.getElementById('utdoors')) {
-    host.hidden = true;
-    return;
-  }
-  host.dataset.state = 'loading';
+ 'use strict';
+ const target = document.querySelector('#mdp-utdoors');
+ if (!target || target.dataset.state) return;
+ const dir = new URL('./', document.currentScript.src);
+ target.dataset.state = 'loading';
 
-  async function loadText(file) {
-    const response = await fetch(new URL(file, base), {credentials: 'omit'});
-    if (!response.ok) throw Error(file);
-    return response.text();
-  }
-  function loadAsset(file, css = false) {
-    return new Promise((resolve, reject) => {
-      const element = document.createElement(css ? 'link' : 'script');
-      element.onload = resolve;
-      element.onerror = () => reject(Error(file));
-      if (css) {
-        element.rel = 'stylesheet';
-        element.href = new URL(file, base);
-      } else {
-        element.src = new URL(file, base);
-      }
-      document.head.append(element);
-    });
-  }
-  const load = Promise.all([loadText('catalog.html'), loadText('products.json'),
-    loadAsset('catalog.css', true), loadAsset('calculator.js')]);
-  const timeout = setTimeout(() => {
-    if (host.dataset.state === 'loading') (host.firstElementChild || host).prepend('Загрузка занимает больше времени. ');
-  }, 10000);
+ async function read(file) {
+   const response = await fetch(new URL(file, dir), { credentials:'omit' });
+   if (!response.ok) throw new Error('UTDOORS · ' + file);
+   return file.endsWith('.json') ? response.json() : response.text();
+ }
+ function asset(tag, file) {
+   return new Promise((ok, fail) => {
+     const node = document.createElement(tag);
+     const url = new URL(file, dir);
+     if (tag === 'link') {
+       node.rel = 'stylesheet';
+       node.href = url;
+     } else node.src = url;
+     node.onload = ok;
+     node.onerror = () => fail(new Error('UTDOORS · ' + file));
+     document.head.appendChild(node);
+   });
+ }
+ async function start() {
+   const [html, products] = await Promise.all([read('catalog.html'), read('products.json'),
+     asset('link', 'catalog.css'), asset('script', 'calculator.js')]);
+   if (!Array.isArray(products) || !products.length || !window.UTCalc ||
+     products.some(p => !p.id || !p.n || !p.model || !p.i.startsWith('https://') ||
+       !(p.p === null || (Number.isSafeInteger(p.p) && p.p > 0)))) throw new Error('UTDOORS · данные');
+   const tpl = document.createElement('template');
+   tpl.innerHTML = html;
+   const root = tpl.content.querySelector('#utdoors6');
+   if (!root) throw new Error('UTDOORS · шаблон');
+   target.replaceChildren(tpl.content);
+   render(root, products);
+   target.dataset.state = 'ready';
+ }
+ start().catch(error => {
+   target.dataset.state = 'error';
+   console.error(error);
+   const p = document.createElement('p');
+   p.style.cssText = 'padding:140px 20px 60px;text-align:center;line-height:2';
+   p.innerHTML = 'Не удалось загрузить каталог. <button type="button">Повторить</button> · <a href="tel:+79168371959">Позвонить в магазин</a>';
+   p.querySelector('button').onclick = () => location.reload();
+   target.replaceChildren(p);
+ });
+ function render(root, products) {
 
-  load.then(([html, data]) => {
-    const products = JSON.parse(data);
-    const template = document.createElement('template');
-    template.innerHTML = html.trim();
-    const root = template.content.querySelector('#utdoors');
-    if (!root || !Array.isArray(products) || !products.length || !window.UTCalc || !window.UTMountCalc) throw Error('catalog');
-    if (!products.every(p => p.n && p.id && p.i.startsWith('https://') &&
-        (p.p === null || (Number.isSafeInteger(p.p) && p.p > 0)))) throw Error('products');
-    host.replaceChildren(template.content);
-    init(root, products);
-    host.dataset.state = 'ready';
-  }).catch(error => {
-    host.dataset.state = 'failed';
-    console.error('UTDOORS', error);
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.textContent = 'Повторить';
-    retry.onclick = () => window.location.reload();
-    const phone = document.createElement('a');
-    phone.href = 'tel:+79168371959';
-    phone.textContent = 'Позвонить в магазин';
-    host.style.cssText = 'padding:140px 20px 60px;text-align:center;line-height:2';
-    host.replaceChildren('Не удалось загрузить каталог UTDOORS. ', retry, ' · ', phone);
-  }).finally(() => clearTimeout(timeout));
+ root.dataset.ready='1';
+ const syncHeader=()=>document.dispatchEvent(new CustomEvent('mdp:cart:visibility',{detail:{open:!!document.querySelector('[data-mdp-cart-modal].open')}}));
+ document.addEventListener('close',e=>{if(e.target?.matches?.('#utdoors6 dialog,dialog#fg-chat'))syncHeader()},true);
+ document.getElementById('fg-chat')?.classList.add('ut-dialog');
+ const $=(s,r=root)=>r.querySelector(s),all=(s,r=root)=>Array.from(r.querySelectorAll(s));
+ const make=(tag,cls='',str='')=>{let e=document.createElement(tag);if(cls)e.className=cls;e.textContent=str;return e};
+ const icon=n=>'<svg aria-hidden="true"><use href="#ui6-'+n+'"></use></svg>';
+ const num=new Intl.NumberFormat('ru-RU'),rub=n=>n>0?num.format(n)+' ₽':'По запросу';
+ const count=$('#ut-count'),grid=$('#ut-grid'),sort=$('#ut-sort'),query=$('#ut-search'),page=$('#ut-page'),saved=$('.ut6-saved'),reset=$('.ut6-reset');
+ const calc = window.UTCalc;
+ const modal=$('#ut-modal'),contact=$('#ut6-contact'),view=$('#ut6-view'),panel=$('#ut-door-calc'),rows=$('#ut6-doors'),box=$('#ut6-box'),casing=$('#ut6-case'),mode=$('#ut-mode'),note=$('#ut6-note'),variants=$('#ut-options');
+ let current,info,result,toastId;
+ const normalize = s => String(s).toLowerCase().replace(/ё/g,'е')
+   .replace(/[^a-zа-я0-9]+/g,' ')
+   .replace(/(^| )([mмtт]) *(?=\d)/g,(_,gap,ch)=>gap+('мm'.includes(ch)?'м':'т'))
+   .replace(/(^| )серия ([mt])(?= |$)/g,(_,gap,ch)=>gap+'серия '+(ch==='m'?'м':'т')).trim();
+ const items = products.map((p,i) => ({
+   p,i,id:p.id,model:p.model,detail:p.detail,series:p.c,coat:p.coat,color:p.color,design:p.design,price:p.p,
+   q:normalize(['UTDOORS',p.model,p.n,p.c,p.coat,p.detail,p.s,p.d].join(' '))
+ }));
+ const byId=new Map(items.map(v=>[v.id,v]));
+ window.UTDOORS_PRODUCTS=products;
+ const storage='mdpUTDoorsFavorites_v1';
 
-  function init(root, products) {
-    const find = (selector, node = root) => node.querySelector(selector);
-    const grid = find('#al-grid'), filters = find('#al-filters'), count = find('#al-count');
-    const search = find('#al-search'), status = find('#al-status'), sort = find('#al-sort');
-    const modal = find('#al-modal'), panel = find('#al-door-calc'), scroll = find('.ut-scroll');
-    const contacts = find('#al-contact-chooser'), zoom = find('#ut-zoom');
-    const photo = find('#ut-photo'), preview = find('#ut-peek');
-    const image = find('#al-modal-img'), mini = find('img', preview), expanded = find('img', zoom);
-    const up = find('#utdoors-left-up'), promo = find('.mdp-promo'), tab = find('.mdp-promo-tab');
-    const format = new Intl.NumberFormat('ru-RU');
-    const money = n => n > 0 ? format.format(n) + ' ₽' : 'По запросу';
-    const make = (tag, cls, text) => {
-      const el = document.createElement(tag);
-      if (cls) el.className = cls;
-      if (text) el.textContent = text;
-      if (tag === 'button') el.type = 'button';
-      return el;
-    };
-    let active = 'Все', current = null, toastTimer;
-    window.UTDOORS_PRODUCTS = products;
+ function readFav(){try{return new Set(JSON.parse(localStorage.getItem(storage)||'[]').filter(x=>byId.has(x)))}catch{return new Set()}}
+ let fav=readFav(),only=false,list=[],pageNo=0;
+ const collator = new Intl.Collator('ru',{numeric:true});
+ const prices = dir => (a,b) => a.price && b.price ? dir*(a.price-b.price) : Number(!a.price)-Number(!b.price);
+ const orders={'':(a,b)=>a.i-b.i,cheap:prices(1),expensive:prices(-1),name:(a,b)=>collator.compare(a.p.n,b.p.n)};
 
-    function syncHeader() {
-      document.dispatchEvent(new CustomEvent('mdp:cart:visibility',
-        {detail:{open:!!document.querySelector('[data-mdp-cart-modal].open')}}));
-    }
-    function syncUp() {
-      const visible = window.scrollY > 250 && !find('dialog[open]');
-      if (up.hidden === visible) {
-        up.hidden = !visible;
-        up.classList.toggle('visible', visible);
-      }
-    }
-    function offer(open) {
-      promo.classList.toggle('open', open);
-      tab.setAttribute('aria-expanded', String(open));
-    }
-    let hover = false;
-    tab.onclick = () => {
-      offer(hover || !promo.classList.contains('open'));
-      hover = false;
-    };
-    promo.onpointerenter = e => {
-      if (e.pointerType === 'mouse' && innerWidth > 1120) {
-        hover = true;
-        offer(true);
-      }
-    };
-    promo.onpointerleave = e => { if (e.pointerType === 'mouse') offer(false); hover = false; };
-    document.addEventListener('pointerdown', e => {
-      if (!promo.contains(e.target)) offer(false);
-    }, true);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') offer(false); });
-    up.onclick = () => {
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({top:0, behavior:reduce ? 'instant' : 'smooth'});
-    };
-    window.addEventListener('scroll', syncUp, {passive:true});
-    window.addEventListener('pageshow', syncUp);
-    syncUp();
 
-    for (const dialog of [modal, contacts, zoom]) {
-      find('.modal-close, .contact-chooser-close', dialog).onclick = () => dialog.close();
-      dialog.onclick = e => {
-        if (e.target !== dialog) return;
-        if (dialog === zoom) {
-          const b = zoom.getBoundingClientRect();
-          if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) return;
-        }
-        dialog.close();
-      };
-    }
-    document.addEventListener('close', e => {
-      if (e.target === modal) preview.hidden = true;
-      if (root.contains(e.target) || e.target.id === 'fg-chat') {
-        syncUp();
-        syncHeader();
-      }
-    }, true);
-    window.addEventListener('pagehide', () => {
-      for (const d of [contacts, zoom, modal]) if (d.open) d.close();
-    });
-    function open(dialog) {
-      offer(false);
-      if (!dialog.open) dialog.showModal();
-      syncHeader();
-      syncUp();
-    }
-    function toast(message) {
-      const el = find('.ut-toast');
-      clearTimeout(toastTimer);
-      el.textContent = message;
-      el.hidden = false;
-      toastTimer = setTimeout(() => {el.hidden = true;}, 2700);
-    }
-    function chat(message) {
-      const text = ('Здравствуйте, Александр! ' + message).replace(/[\uD800-\uDFFF]/gu, '�');
-      const base = 'https://t.me/Van_Aleksandr_Z?text=';
-      const link = base + encodeURIComponent(text);
-      const short = link.length > 1900;
-      const brief = 'Здравствуйте, Александр! Меня интересует дверь UTDOORS ' + (current?.n || '') + '. Отправлю расчёт отдельно.';
-      find('.al-contact-tg').href = short ? base + encodeURIComponent(brief) : link;
-      find('#al-contact-caption').textContent = short
-        ? 'Скопируйте полный расчёт и вставьте в чат. В Telegram откроется короткое сообщение.'
-        : 'В Telegram откроется черновик. Для MAX и ВКонтакте скопируйте сообщение ниже.';
-      const section = find('details', contacts), field = find('textarea', section);
-      field.value = text;
-      section.open = short;
-      const feedback = find('[role=status]', section);
-      feedback.textContent = '';
-      find('button', section).onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          feedback.textContent = 'Скопировано';
-        } catch {
-          field.focus();
-          field.select();
-          feedback.textContent = 'Текст выделен. Выберите «Скопировать».';
-        }
-      };
-      open(contacts);
-      find('.ut-contact-content').scrollTop = 0;
-    }
-    function updatePreview() {
-      const show = modal.open && !photo.hidden &&
-        photo.getBoundingClientRect().bottom <= scroll.getBoundingClientRect().top + 82;
-      if (preview.hidden === show) preview.hidden = !show;
-    }
-    scroll.addEventListener('scroll', updatePreview, {passive:true});
-    window.addEventListener('resize', updatePreview, {passive:true});
-    if (window.ResizeObserver) new ResizeObserver(updatePreview).observe(photo);
-    photo.onclick = preview.onclick = () => {
-      expanded.alt = current.n;
-      expanded.src = current.i;
-      open(zoom);
-    };
+ const filters=['series','coat','color','design'].map((key,i)=>{
+  const control=$('#ut-'+(i===3?'type':key));
+  for(let v of Array.from(new Set(items.map(x=>x[key]).filter(Boolean))).sort(collator.compare))control.add(new Option(v,v));
+  control.onchange=filter;return {control,key}
+ });
+ function toast(str,parent=modal.open?modal:root){
+  $('.ut6-toast')?.remove();clearTimeout(toastId);
+  let t=make('div','ut6-toast',str);t.setAttribute('role','status');parent.append(t);toastId=setTimeout(()=>t.remove(),3000);
+ }
+ function picture(im,p){
+  im.alt=p.n;im.hidden=false;
+  im.parentElement.querySelector('.ut-failed')?.remove();
+  im.onerror=()=>{
+   im.hidden=true;im.after(make('span','ut-failed ut6-sub','Фото недоступно'))
+  };
+  im.src=p.i;
+ }
+ function syncFav(){
+  saved.setAttribute('aria-pressed',String(only));$('span',saved).textContent=fav.size;
+  all('.ut6-fav').forEach(b=>b.setAttribute('aria-pressed',String(fav.has(b.dataset.id))))
+ }
+ function card(item){
+  const {p,id,price,model,detail}=item;
+  const wrap=make('article'),tile=make('button','ut6-tile'),star=make('button','ut6-fav'),chat=make('button','ut-chat');
+  const stage=make('span','ut6-stage'),im=make('img'),action=make('span','ut6-cta');
+  im.loading='lazy';im.decoding='async';stage.append(im);picture(im,p);
+  if(p.s==="В наличии")stage.append(make('span','ut6-stock',p.s));
+  action.innerHTML=(calc.info(p).manual?'Подробнее':'Рассчитать')+icon('next');
+  tile.append(stage,make('span','ut6-series',item.series),make('span','ut6-name',model),make('span','ut-tone',detail),make('span','ut6-price',rub(price)),action);
+  tile.dataset.id=id;tile.setAttribute('aria-label',p.n+' · '+rub(price)+' за полотно. Открыть карточку');
+  tile.onclick=()=>openDoor(item);
+  star.dataset.id=id;star.innerHTML=icon('heart');star.setAttribute('aria-label','Избранное · '+p.n);
+  star.onclick=()=>{
+   if(fav.has(id))fav.delete(id);else fav.add(id);
+   try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
+   if(only)filter(false);else syncFav();
+  };
+  chat.innerHTML=icon('chat');chat.setAttribute('aria-label','Написать о модели '+p.n);
+  chat.onclick=()=>talk(item,false);
+  wrap.append(tile,star,chat);return wrap
+ }
+ const per=16;
+ function draw(){
+  grid.replaceChildren();
+  const last=Math.max(0,Math.ceil(list.length/per)-1);
+  pageNo=Math.max(0,Math.min(last,pageNo));
+  let batch=list.slice(pageNo*per,(pageNo+1)*per);
+  if(!batch.length)grid.append(make('div','ut6-empty',only&&!fav.size?'Нажмите на сердечко, чтобы сохранить дверь.':'Нет совпадений. Попробуйте снять фильтры.'));
+  else grid.append(...batch.map(card));
+  $('.ut6-tail').hidden=last===0;
+  page.replaceChildren(...Array.from({length:last+1},(_,i)=>new Option((i+1)+' из '+(last+1),i)));
+  page.value=String(pageNo);$('#ut-prev').disabled=!pageNo;$('#ut-next').disabled=pageNo===last;
+  syncFav();
+ }
+ function filter(restart=true){
+  if(restart!==false)pageNo=0;
+  const applied=$('#ut-applied');
+  applied.textContent=filters.filter(f=>f.control.value).map(f=>f.control.value).join(' · ');
+  applied.hidden=!applied.textContent;
+  const words=normalize(query.value).split(' ');
+  const required = {stock:'В наличии',request:'Уточнить наличие'}[sort.value];
+  list=items.filter(x=>(!required||x.p.s===required)&&(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&words.every(w=>/^(?:[мт])?\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w)));
+  list.sort(orders[sort.value]||orders['']);
+  reset.hidden=!(only||query.value||sort.value||filters.some(f=>f.control.value));
+  count.textContent=(only?'В избранном ':'Найдено ')+list.length;
+  draw()
+ }
+ function move(pageIndex){
+  pageNo=pageIndex;draw();
+  $('#mdp-interior-products').scrollIntoView({block:'start'});$('.ut6-tile')?.focus({preventScroll:true})
+ }
+ page.onchange=()=>move(+page.value);$('#ut-prev').onclick=()=>move(pageNo-1);$('#ut-next').onclick=()=>move(pageNo+1);
+ saved.onclick=()=>{only=!only;filter()};
+ query.oninput=sort.onchange=filter;
+ reset.onclick=()=>{filters.forEach(f=>f.control.value='');only=false;sort.value=query.value='';filter()};
+ window.addEventListener('storage',e=>{if(e.key===storage||e.key===null){fav=readFav();if(only)filter(false);else syncFav()}});
+ function show(dialog){if(!dialog.open)dialog.showModal();dialog.scrollTop=0;syncHeader()}
+ for(const d of [modal,contact,view]){
+  $('[data-exit]',d).onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})
+ }
+ window.addEventListener('pagehide',()=>[view,contact,modal].forEach(d=>{if(d.open)d.close()}));
+ const link=x=>'https://magazin-dveri-i-pola.ru/utdoors?utdoor='+encodeURIComponent(x.id);
+ async function copy(s,target){
+  try{await navigator.clipboard.writeText(s);toast('Скопировано',target);return}catch{}
+  const field=make('textarea');field.readOnly=true;field.value=s;field.style.cssText='position:fixed;inset:0;opacity:0';target.append(field);
+  field.select();let ok=false;
+  try{ok=document.execCommand('copy')}catch{}
+  field.remove();
+  if(ok){toast('Скопировано',target);return}
+  $('textarea',contact).value=s;$('details',contact).open=true;show(contact);$('textarea',contact).select();toast('Текст выделен для ручного копирования.',contact);
+ }
+ function prepareChat(x,quote=true){
+  const brief='Здравствуйте, Александр! Меня интересует дверь UTDOORS '+x.model+' · '+x.detail+'.\n'+link(x);
+  const message=brief+(quote?'\n\n'+result.summary:'\nПодскажите, пожалуйста, цену и срок поставки.');
+  const base='https://t.me/Van_Aleksandr_Z?text=',short=quote?brief+'\n'+result.short:message;
+  const draft=(base+encodeURIComponent(message)).length<1950?message:short;
+  const full=(base+encodeURIComponent(draft)).length<1950;
+  $('#ut6-tg').href=base+encodeURIComponent(full?draft:brief);
+  $('.ut6-sub',contact).textContent=full?'В Telegram откроется черновик сообщения. Для MAX и ВКонтакте скопируйте текст и вставьте в чат.':'В Telegram откроется короткое сообщение с моделью. Скопируйте полный расчёт и вставьте в чат.';
+  $('textarea',contact).value=message;$('details',contact).open=false;
+ }
+ function talk(x,quote=true){prepareChat(x,quote);show(contact)}
+ $('[data-copy]',contact).onclick=()=>copy($('textarea',contact).value,contact);
+ $('[data-copy]',panel).onclick=()=>{prepareChat(current);copy(result.summary+'\n'+link(current),modal)};
+ $('[data-share]').onclick=()=>{prepareChat(current);copy(link(current),modal)};
+ all('[data-talk]',modal).forEach(b=>b.onclick=()=>talk(current));
+ const peek=$('.ut-peek'),pin=$('.ut-pin'),summary=$('.ut6-summary'),photo=$('.ut6-photo'),mobile=matchMedia('(max-width:820px)');
+ function updatePhoto(){
+  if(!modal.open)return;
+  const edge=modal.getBoundingClientRect().top+(innerHeight<=450?66:92);
+  const hidden=photo.getBoundingClientRect().bottom>edge;
+  if(peek.hidden!==hidden)peek.hidden=hidden;
+ }
+ function layoutPhoto(){
+  if(mobile.matches){if(pin.parentNode!==modal)modal.insertBefore(pin,$('.ut6-sheet'))}else if(pin.parentNode!==summary)summary.prepend(pin);
+  updatePhoto()
+ }
+ layoutPhoto();
+ for(const target of [summary,modal])target.addEventListener('scroll',updatePhoto,{passive:true});
+ window.addEventListener('resize',layoutPhoto,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(updatePhoto).observe(photo);
+ peek.onclick=photo.onclick=()=>{picture($('img',view),current.p);show(view)};
+ $('[data-cart]').onclick=()=>{if(!window.MDPCart?.open)return toast('Корзина недоступна. Напишите Александру.');modal.close();window.MDPCart.open()};
+ function add(keep) {
+ const row=$('#ut6-row').content.firstElementChild.cloneNode(true);
+ const field=key=>$('[data-field='+key+']',row);
+ const sizes=field('width');
+ for (const w of info.widths) sizes.add(new Option(w+' × 200 см',w));
+ if (keep && !info.widths.includes(Number(keep.width))) sizes.add(new Option(keep.width+' × 200 см · уточнить',keep.width));
+ sizes.value=String(keep?.width ?? info.defaultWidth);
+ if (keep) {
+   field('wall').value=keep.wall;
+   field('sides').value=keep.sides;
+   for (const k of ['custom','noDobor']) field(k).checked=!!keep[k];
+ }
+ $('[data-delete]',row).onclick=()=>{if(rows.children.length>1){row.remove();update()}};
+ rows.append(row);
+ return row;
+}
+function snapshot() {
+ const kit=mode.value==='kit';
+ return {
+   casingWidth:kit?info.defaultCasing:casing.value,
+   note:note.value.trim().replace(/[\uD800-\uDFFF]/gu,'�'),
+   doors:Array.from(rows.children,row=>{
+     const door={};
+     for(const el of all('[data-field]',row)) door[el.dataset.field]=el.type==='checkbox'?el.checked:el.value;
+     if(kit)door.sides=2;
+     return door;
+   })
+ };
+}
+function update() {
+ const kit=mode.value==='kit', hidden=info.hidden;
+ const v=result=calc.calculate(current.p,snapshot());
+ $('.ut6-trim').hidden=hidden||kit;
+ $('.ut6-guide').textContent=hidden?'Для скрытой двери систему подбираем индивидуально.':
+   (kit?'В комплект входят полотно, коробка и наличник с двух сторон. Доборы зависят от толщины стены.':
+    'Выберите размеры каждого проёма, количество сторон и ширину наличника.')+
+    (info.estimated?' Для расчёта принята ориентировочная глубина коробки '+info.boxDepth+' мм.':'');
+ for(const sel of [box,casing])sel.nextElementSibling.textContent=sel.selectedOptions[0]?.textContent.split(' · ').slice(1).join(' · ')||'';
+ v.doors.forEach((d,i)=>{
+   const row=rows.children[i];
+   $('b',row).textContent='Проём '+(i+1);
+   $('[data-delete]',row).hidden=v.doors.length===1;
+   $('[data-field=width]',row).disabled=d.custom;
+   $('.ut-sides',row).hidden=kit;
+   $('.ut6-hint',row).textContent=(d.leafPrice?'Полотно '+rub(d.leafPrice)+' · ':'')+(d.status||d.error);
+ });
+ const lines=$('.ut6-lines');
+ lines.replaceChildren();
+ for(const x of v.lines){
+   const line=make('p');
+   line.append(make('span','',x.label+' × '+x.qty),make('b','',rub(x.sum)));lines.append(line);
+   if(x.detail)lines.append(make('small','',x.detail));
+ }
+ lines.hidden=hidden||!v.lines.length;
+ const warn=$('.ut6-warning');
+ warn.hidden=v.ok||hidden;warn.textContent=v.error;
+ $('.ut6-buy small').textContent=hidden?'Полотно':v.ok?'Итого за заказ':'Стоимость комплекта';
+ $('.ut6-buy strong').textContent=rub(hidden?info.price:v.total);
+ $('[data-buy]').innerHTML=v.ok?icon('bag')+'В корзину':'Уточнить';
+ const ref=v.doors[0];
+ $('.ut6-cost b').textContent=rub(hidden?info.price:ref?.leafPrice);
+ $('.ut6-cost span').textContent=ref?.custom?'нестандартный размер':'за полотно'+(v.doors.length>1?' · проём 1':'');
+}
+function openDoor(item,change=false) {
+ const keep=change?snapshot():null;
+ current=item;
+ const p=item.p;
+ info=calc.info(p);
+ picture($('#ut-modal-img'),p);
+ picture($('img',peek),p);
+ $('b',peek).textContent=item.model;
+ $('small',peek).textContent=item.detail;
+ peek.setAttribute('aria-label','Увеличить фото · '+p.n);
+ $('#ut-modal-name').textContent=item.model;
+ $('#ut-modal-cat').textContent='UTDOORS · '+p.c;
+ $('#ut-modal-status').textContent=item.detail;
+ const siblings=items.filter(x=>x.series===item.series&&x.model===item.model);
+ variants.replaceChildren(...siblings.map(x=>new Option(x.detail,x.id)));
+ variants.value=item.id;
+ variants.parentElement.hidden=siblings.length<2;
+ const specs=$('#ut-spec');
+ specs.open=false;
+ $('#ut-modal-desc').textContent=p.d;
+ const dl=$('dl',specs);dl.replaceChildren();
+ for (const [label,text] of [['Наличие',p.s],['Покрытие',p.coat],['Цвет',p.color],['Исполнение',p.design]]) {
+    if(text)dl.append(make('dt','',label),make('dd','',text));
+ }
+ const hidden=info.hidden;
+ $('h3',panel).textContent=hidden?'Скрытая дверь':'Расчёт комплекта';
+ mode.parentElement.hidden=hidden;
+ $('[data-add]').hidden=rows.hidden=hidden;
+ if(!change){mode.value='kit';note.value='';$('.ut6-comment').open=false}
+ box.replaceChildren(new Option(rub(info.boxPrice)+' · '+(info.estimated?'около ':'')+info.boxDepth+' мм','frame'));
+ casing.replaceChildren(...info.casing.map(x=>new Option(rub(x.price)+' · '+x.label,x.width)));
+ casing.value=String(info.casing.find(x=>x.width===Number(keep?.casingWidth))?.width??info.defaultCasing);
+ rows.replaceChildren();
+ if(!hidden){if(keep)keep.doors.forEach(add);else add()}
+ update();
+ if(!change){peek.hidden=true;show(modal);panel.scrollTop=summary.scrollTop=0;updatePhoto()}
+ else{panel.scrollTop=0;updatePhoto();toast('Отделка изменена, стоимость обновлена.',modal)}
+}
+variants.onchange=()=>openDoor(byId.get(variants.value),true);
+$('[data-add]').onclick=()=>{const r=add();update();r.scrollIntoView({block:'center'});$('[data-field=width]',r).focus({preventScroll:true})};
+panel.oninput=update;panel.onchange=e=>{if(e.target.dataset.field==='custom'&&e.target.checked)$('.ut6-comment').open=true;update()};
+$('[data-buy]').onclick=()=>{
+ update();if(!result.ok){talk(current);return}
+ if(!window.MDPCart?.add){toast('Корзина недоступна. Скопируйте расчёт или напишите Александру.');return}
+ try{if(window.MDPCart.add(result.cartItem)===false)throw Error()}catch{toast('Не удалось добавить. Скопируйте расчёт или напишите Александру.');return}
+ modal.close();if(window.MDPCart.open)window.MDPCart.open();else toast('Комплект в корзине');
+};
 
-    function openDoor(product) {
-      current = product;
-      const fallback = find('#al-modal-no-image');
-      find('#al-modal-name').textContent = product.n;
-      find('#al-modal-cat').textContent = product.c;
-      find('#al-modal-status').textContent = product.s;
-      find('#al-modal-price').textContent = money(product.p);
-      find('#al-modal-desc').textContent = product.d;
-      find('span', preview).textContent = product.n;
-      preview.setAttribute('aria-label', 'Увеличить фото · ' + product.n);
-      preview.hidden = true;
-      find('.ut-toast').hidden = true;
-      photo.hidden = false;
-      fallback.hidden = true;
-      image.onerror = () => {
-        if (current !== product) return;
-        photo.hidden = true;
-        fallback.hidden = false;
-        preview.hidden = true;
-      };
-      image.alt = product.n;
-      image.src = mini.src = product.i;
-      window.UTMountCalc(panel, product, {chat, close:() => modal.close(), toast});
-      open(modal);
-      scroll.scrollTop = 0;
-      updatePreview();
-    }
+ filter();
+ const item=byId.get(new URLSearchParams(location.search).get('utdoor'));
+ if(item)openDoor(item);
+ else if(location.hash==='#mdp-interior-products')$('#mdp-interior-products').scrollIntoView();
 
-    function card(p) {
-      const item = make('article','card');
-      const pic = make('div','pic'), img = make('img');
-      img.alt = p.n;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.onerror = () => {img.hidden = true; pic.classList.add('no-photo');};
-      img.src = p.i;
-      pic.append(img, make('span','status',p.s));
-      const body = make('div','body'), actions = make('div','card-actions');
-      const phone = make('a','order call','Позвонить');
-      phone.href = 'tel:+79168371959';
-      const write = make('button','order','Написать');
-      write.onclick = () => {current = p; chat('Меня интересует дверь UTDOORS ' + p.n + '. Подскажите, пожалуйста, цену и наличие.');};
-      actions.append(phone, write);
-      const name = make('div','name');
-      const title = make('button','ut-title',p.n);
-      title.setAttribute('aria-haspopup','dialog');
-      name.append(title);
-      body.append(make('div','cat',p.c),name,make('div','price',money(p.p)),actions);
-      item.append(pic,body);
-      item.dataset.id = p.id;
-      item.onclick = e => {
-        if (e.target.closest('a, .card-actions button')) return;
-        title.focus({preventScroll:true});
-        openDoor(p);
-      };
-      return item;
-    }
-    function normalize(value) {
-      return value.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ')
-        .replace(/(^| )([мmтt]) *(?=\d)/g, (_,gap,ch) => gap + ('мm'.includes(ch) ? 'м':'т'))
-        .replace(/(^| )серия ([mt])(?= |$)/g,(_,gap,ch) => gap + 'серия ' + (ch==='m'?'м':'т')).trim();
-    }
-    const searchIndex = new Map(products.map(p => [p,normalize([p.n,p.c,p.d,p.s].join(' '))]));
-    function render() {
-      const terms = normalize(search.value).split(' ');
-      const list = products.filter(p => {
-        if (active !== 'Все' && p.c !== active) return false;
-        if (status.value && p.s !== status.value) return false;
-        const text = searchIndex.get(p);
-        return terms.every(term => /^(?:[мт])?\d+$/.test(term) ? text.split(' ').includes(term) : text.includes(term));
-      });
-      if (sort.value === 'name') list.sort((a,b) => a.n.localeCompare(b.n,'ru',{numeric:true}));
-      if (['cheap','expensive'].includes(sort.value)) {
-        const direction = sort.value === 'cheap' ? 1 : -1;
-        list.sort((a,b) => !a.p || !b.p ? Number(!a.p) - Number(!b.p) : (a.p-b.p)*direction);
-      }
-      count.textContent = 'Найдено товаров: ' + list.length + ' из ' + products.length;
-      grid.replaceChildren(...list.map(card));
-      if (!list.length) {
-        const clear = make('button','chip','Сбросить фильтры');
-        clear.onclick = () => {
-          search.value = status.value = '';
-          sort.value = 'default';
-          find('.chip',filters).click();
-        };
-        const empty = make('div','empty','Ничего не найдено. ');
-        empty.append(clear);
-        grid.append(empty);
-      }
-    }
-    for (const name of new Set(['Все', ...products.map(p => p.c)])) {
-      const chip = make('button','chip',name);
-      chip.classList.toggle('active',name===active);
-      chip.setAttribute('aria-pressed',String(name===active));
-      chip.onclick = () => {
-        active = name;
-        for (const button of filters.children) {
-          button.classList.toggle('active', button===chip);
-          button.setAttribute('aria-pressed',String(button===chip));
-        }
-        render();
-      };
-      filters.append(chip);
-    }
-    search.oninput = status.onchange = sort.onchange = render;
-    window.UTDOORS_REFRESH = render;
-    render();
-  }
+ }
 })();
