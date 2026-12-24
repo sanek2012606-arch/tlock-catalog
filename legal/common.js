@@ -2,7 +2,8 @@ export const seller = {
   name:'ИП Шалимов Александр Алексеевич',
   inn:'503406879600', ogrn:'326508100218236',
   phone:'+7 (916) 837-19-59', tel:'tel:+79168371959',
-  email:'VanAleksandrr@yandex.ru', region:'Москва и Московская область'
+  email:'VanAleksandrr@yandex.ru', region:'Москва и Московская область',
+  hours:'Ежедневно с 10:00 до 18:00 мск, кроме праздников'
 };
 export const docs = {
   seller:'Сведения о продавце',
@@ -25,7 +26,7 @@ export function links(active){
     '<a href="/legal-'+key+'"'+(key===active?' aria-current="page"':'')+'>'+icon(key)+'<span>'+title+'</span>'+icon('arrow')+'</a>').join('');
 }
 export function details(){
-  return '<strong>'+seller.name+'</strong><span>'+seller.region+'</span><div>ИНН '+seller.inn+'</div><div>ОГРНИП '+seller.ogrn+'</div><a href="'+seller.tel+'">'+seller.phone+'</a><a href="mailto:'+seller.email+'">'+seller.email+'</a>';
+  return '<strong>'+seller.name+'</strong><span>'+seller.region+'<br>'+seller.hours+'</span><div>ИНН '+seller.inn+'</div><div>ОГРНИП '+seller.ogrn+'</div><a href="'+seller.tel+'">'+seller.phone+'</a><a href="mailto:'+seller.email+'">'+seller.email+'</a>';
 }
 export function style(file){
   const sheet=document.createElement('link');
