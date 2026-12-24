@@ -83,7 +83,15 @@
    const hints=[...fixed,'Тип дверей','Способ установки','Тип крепления ручки',
      'Диаметр розетки (основания)','Форма основания','Толщина двери','Материал','Модель'];
    const groups=new Map(),profiles=new Map();
-   const key=p=>[p.categories[0],p.subs[0]||p.model||p.series||p.id,p.bundle].join('|');
+   const key=p=>{
+     if(p.categories[0]==='sliding_kits'){
+       // Разные профили и размеры не считаем взаимозаменяемыми. Сопутствующие товары идут отдельно.
+       const family=p.group>=0?'finish-'+p.group:
+         ['sliding_upper','sliding_lower','sliding_rollers','sliding_systems','sliding_case'].includes(p.subs[0])?p.series:p.id;
+       return [p.categories[0],p.subs[0],family,Object.fromEntries(p.specs)['Совместимость']||''].join('|');
+     }
+     return [p.categories[0],p.subs[0]||p.model||p.series||p.id,p.bundle,p.slidingType||''].join('|');
+   };
    for(const p of products){
      if(p.review&&p.specs.some(([k,v])=>k==='Размер'&&v===pending))continue;
      const type=key(p);
@@ -137,6 +145,8 @@
      p.variants=meta.groups[p.group]||[];
      p.specs=spec.rows[p.id].map(i=>spec.dictionary[i]);
      review(p);
+     p.slidingType=meta.slidingTypes[p.id];
+     p.fit=p.categories[0]==='sliding_kits'?Object.fromEntries(p.specs)['Совместимость']||'':'';
      p.related=related.flatMap(([n,ids])=>ids.map(id=>({label:a.labels[n],id})));
      p.gallery=p.photos.map(num=>'https://tlock.ru/photo_bank/'+p.id+'_'+num+'.jpg');
      // Суммы в копейках, ориентир не является подтверждённой ценой магазина.
@@ -166,7 +176,7 @@
   const saved=$('.fp-saved'),filters=all('[data-filter]'),modal=$('#fp-modal'),contact=$('#fp-contact'),view=$('#fp-view');
   const qty=$('#fp-quantity'),nav=$('.fp-top nav'),version=$('#fp-version');
   const storage='mdp-favorites-furnitura-v1';
-  const tabs={all:'Все',handles:'Ручки',latches:'Защёлки',hinges:'Петли',bolts:'Задвижки',knob:'KNOB',pivot_wc:'WC',sliding_kits:'Купе'};
+  const tabs={all:'Все',handles:'Ручки',latches:'Защёлки',hinges:'Петли',bolts:'Задвижки',knob:'KNOB',pivot_wc:'WC',sliding_kits:meta.categories.sliding_kits};
   const titles={all:'Все товары',...meta.categories};
   const category=p=>titles[p.categories[0]];
   const label=p=>[p.brand,'Арт. '+p.id].filter(Boolean).join(' · ');
@@ -239,15 +249,18 @@
     };
     img.onerror=next;next();
   }
-  const shortName=p=>p.name.replace(/\s*\(белая коробка\)\s*$/i,'').replace(/(?:The )?(?:Ajax \(Аякс\)|Armadillo \(Армадилло\)|Punto \(Пунто\)|Fuaro \(Фуаро\))\s*/ig,'').replace(/\s+/g,' ').trim();
+  const shortName=p=>meta.cardNames[p.id]||p.name.replace(/\s*\(белая коробка\)\s*$/i,'').replace(/(?:The )?(?:Ajax \(Аякс\)|Armadillo \(Армадилло\)|Punto \(Пунто\)|Fuaro \(Фуаро\))\s*/ig,'').replace(/\s+/g,' ').trim();
   const types=Object.values(meta.subcategories).flat();
   const typeNames=Object.fromEntries(types.map(x=>[x.key,x.label]));
   const keyOf=f=>f.dataset.filter;
+  // Артикул остаётся единственным даже при входе через несколько разделов.
+  const subtypes=p=>selected==='sliding_kits'&&p.slidingType?[p.slidingType]:p.subs;
+  const tone=p=>p.fit?[p.fit,p.color].filter(Boolean).join(' · '):p.color||(p.categories[0]==='sliding_kits'?p.series:category(p));
   function resetSelectors(){
     const scope=meta.order[selected].map(id=>byID.get(id));
     for(const f of filters){
       const k=keyOf(f);
-      const opts=[...new Set(scope.flatMap(p=>k==='type'?p.subs:p[k]).filter(Boolean))];
+      const opts=[...new Set(scope.flatMap(p=>k==='type'?subtypes(p):p[k]).filter(Boolean))];
       f.length=1;
       opts.sort((a,b)=>collator.compare(typeNames[a]||a,typeNames[b]||b));
       opts.forEach(v=>f.add(new Option(k==='type'?typeNames[v]:v,v)));
@@ -267,13 +280,14 @@
     bundle=button.dataset.bundle;page=1;render();
   };
   for(const p of products){
-    p.search=norm([p.name,p.brand,p.id,p.model,p.series,p.color,category(p),...p.subs.map(k=>typeNames[k]),p.description,...p.specs.flat()].join(' '));
+    p.search=norm([p.name,p.brand,p.id,p.model,p.series,p.color,...p.categories.map(k=>titles[k]),...p.subs.map(k=>typeNames[k]),
+      typeNames[p.slidingType]||'',p.categories.includes('sliding_kits')?'купе':'',shortName(p),p.fit||p.description,...p.specs.flat()].join(' '));
   }
   function card(p){
-    return '<article data-key="'+p.id+'"><button class="fp-tile" type="button" aria-label="Подробнее · '+esc(p.name)+' · '+p.id+'">'+
+    return '<article data-key="'+p.id+'"'+(p.fit?' data-fit':'')+'><button class="fp-tile" type="button" aria-label="Подробнее · '+esc(p.name)+' · '+p.id+'">'+
       '<span class="fp-stage"><span class="fp-cover"></span><span class="fp-stock">'+esc(p.brand)+'</span></span>'+
       '<span class="fp-series">Арт. '+p.id+'</span><span class="fp-name" title="'+esc(p.name)+'">'+esc(shortName(p))+'</span>'+
-      '<span class="fp-tone">'+esc(p.color||category(p))+'</span>'+
+      '<span class="fp-tone">'+esc(tone(p))+'</span>'+
       '<span class="fp-price'+(p.cents?'':' ask')+'">'+money(p.cents)+(p.cents?'<small> / шт.</small>':'')+'</span>'+
       '<span class="fp-cta">Подробнее '+icon('next')+'</span></button>'+
       '<button class="fp-fav" type="button" aria-label="Избранное · '+esc(p.name)+'" aria-pressed="'+fav.has(p.id)+'">'+icon('heart')+'</button>'+
@@ -284,7 +298,7 @@
     const active=filters.filter(f=>f.value);
     const items=meta.order[selected].map(id=>byID.get(id)).filter(p=>
       (!onlySaved||fav.has(p.id))&&(!bundle||bundle===p.bundle)&&
-      active.every(f=>keyOf(f)==='type'?p.subs.includes(f.value):f.value===p[keyOf(f)])&&
+      active.every(f=>keyOf(f)==='type'?subtypes(p).includes(f.value):f.value===p[keyOf(f)])&&
       words.every(w=>p.search.includes(w)));
     if(sort.value)items.sort((a,b)=>{
       if(sort.value==='name')return collator.compare(a.name,b.name);
@@ -413,7 +427,7 @@
       const v=byID.get(id);
       if(!v||used.has(id))return '';
       used.add(id);
-      return '<button type="button" data-other="'+id+'"><span class="fp-relpic"></span><span><small>'+esc(label)+' · '+money(v.cents)+'</small><b>'+esc(shortName(v))+'</b></span>'+icon('next')+'</button>';
+      return '<button type="button" data-other="'+id+'"><span class="fp-relpic"></span><span><small>'+esc(label)+' · '+money(v.cents)+'</small><b>'+esc([shortName(v),v.fit].filter(Boolean).join(' · '))+'</b></span>'+icon('next')+'</button>';
     };
     const close=similar(p).map(v=>render({id:v.id,label:'Арт. '+v.id})).join('');
     const extras=p.related.map(render).join('');
@@ -439,7 +453,7 @@
     $('.fp-peek small').textContent=label(p)+' · '+money(p.cents);
     $('.fp-cost b').textContent=money(p.cents);
     $('.fp-cost small').textContent=p.cents?'за шт. · предварительно':'';
-    $('#fp-selection').textContent=p.color||category(p);
+    $('#fp-selection').textContent=[p.color,p.fit].filter(Boolean).join(' · ')||category(p);
     $('#fp-code').textContent=p.id;
     $('#fp-like').setAttribute('aria-pressed',String(fav.has(p.id)));
     $('.fp-photo').setAttribute('aria-label',p.gallery.length?'Увеличить фото':'Запросить фото');
@@ -449,10 +463,10 @@
     all('.fp-thumb').forEach((el,i)=>{picture(el,p,i,false,false);el.onclick=()=>setPhoto(i);});
     setPhoto(0);
     const check=$('.fp-check-note');
-    check.hidden=!p.review;
-    check.textContent=p.review?'Перед заказом уточните у менеджера '+p.review+'.':'';
+    check.hidden=!p.review&&!p.fit;
+    check.textContent=p.fit?p.fit+'. '+p.description:p.review?'Перед заказом уточните у менеджера '+p.review+'.':'';
     $('.fp-desc').textContent=p.description.replace(/^Описание\s+/i,'').replace(/\s*Подробнее\s*\.{2,}\s*$/i,'');
-    $('.fp-description').hidden=!$('.fp-desc').textContent;
+    $('.fp-description').hidden=!!p.fit||!$('.fp-desc').textContent;
     $('.fp-specs dl').innerHTML=p.specs.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
     $('.fp-specs').hidden=!p.specs.length;
     if(!keep){
@@ -489,14 +503,15 @@
     qty.value=String(q?Math.max(1,q.n+Number(el.dataset.step)):1);
     calculate();
   };
+  const itemName=p=>[p.name,p.fit].filter(Boolean).join(' · ');
   function summary(p,q){
-    return [p.name,'Арт. '+p.id+(p.color?' · '+p.color:''),q.n+' шт. · '+(p.cents?'ориентировочно '+q.total:'цена по запросу'),link(p)].join('\n');
+    return [itemName(p),'Арт. '+p.id+(p.color?' · '+p.color:''),q.n+' шт. · '+(p.cents?'ориентировочно '+q.total:'цена по запросу'),link(p)].join('\n');
   }
   function talk(p,withQty=false){
     const q=withQty?calculate():null;
     const ask=p.gallery.length&&!(p===current&&modal.open&&$('#fp-main .fp-missing'))?'Подскажите, пожалуйста, цену и наличие.':'Пришлите, пожалуйста, фото, цену и наличие.';
-    const message='Здравствуйте! '+ask+'\n'+(q?summary(p,q):[p.name,'Арт. '+p.id,link(p)].join('\n'));
-    $('.fp-contact-name').textContent=p.name+' · Арт. '+p.id+(q?' · '+q.n+' шт.':'');
+    const message='Здравствуйте! '+ask+'\n'+(q?summary(p,q):[itemName(p),'Арт. '+p.id,link(p)].join('\n'));
+    $('.fp-contact-name').textContent=itemName(p)+' · Арт. '+p.id+(q?' · '+q.n+' шт.':'');
     $('#fp-contact .fp-muted').textContent='Для MAX и ВКонтакте сначала скопируйте текст, затем вставьте его в чат.';
     $('#fp-contact textarea').value=message;$('#fp-contact details').open=false;
     $('#fp-tg').href='https://t.me/Van_Aleksandr_Z?text='+encodeURIComponent(message);
@@ -516,6 +531,8 @@
       if(p.review)options['Уточнить перед заказом']=p.review;
       if(p.color)options['Цвет']=p.color;
       for(const [name,value] of p.specs){
+        if(p.fit&&name==='Совместимость')options[name]=value;
+        if(p.categories[0]==='sliding_kits'&&['Длина','Стопоры'].includes(name))options[name]=value;
         if(/^(?:Размер|Сторона|Серия|Модель|Межосевое расстояние|Материал|Тип установки|Тип механизма|Комплектация)$/.test(name)&&value)options[name]=value;
       }
       // Сохраняем правило магазина для TLock. В общий итог попадает только подтверждённая стоимость.

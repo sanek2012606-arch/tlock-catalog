@@ -538,3 +538,20 @@ body:has(#mdp-tlock-store) #mdp-cart-dialog :is(.mc-price,.mc-total,.mc-opts){fo
 #mdp-tlock-store #fp-grid .fp-name{-webkit-line-clamp:3}
 #mdp-tlock-store #fp-grid .fp-tone{-webkit-line-clamp:1}
 @media(max-width:720px){#mdp-tlock-store #fp-grid .fp-name{-webkit-line-clamp:4;line-height:1.2}}
+
+/* Категория раздвижной фурнитуры и ограничения по совместимости */
+#mdp-tlock-store #fp-grid [data-fit] .fp-tone{font-weight:700;color:#79511a}
+@media(max-width:520px){
+ #mdp-tlock-store .fp-wrap{width:calc(100% - 52px)}
+ #mdp-tlock-store #fp-grid [data-fit] .fp-tone{font-size:clamp(10px,3vw,12px)}
+}
+@media(min-width:1191px){
+ #mdp-tlock-store .fp-top nav{flex-wrap:nowrap}
+ #mdp-tlock-store .fp-top [data-category]{padding-inline:clamp(9px,.86vw,16px);white-space:nowrap}
+}
+@media(max-width:900px){
+ #mdp-tlock-store .fp-top nav{grid-template-columns:repeat(12,minmax(0,1fr));border-radius:24px}
+ #mdp-tlock-store .fp-top [data-category]{grid-column:span 3;min-width:0;padding:4px 1px}
+ #mdp-tlock-store .fp-top :is([data-category=knob],[data-category=pivot_wc]){grid-column:span 2}
+ #mdp-tlock-store .fp-top [data-category=sliding_kits]{grid-column:span 5;text-wrap:balance}
+}

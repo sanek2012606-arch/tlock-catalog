@@ -113,7 +113,7 @@ function decodeCatalog(col){
  const num=new Intl.NumberFormat('ru-RU'),rub=n=>n>0?num.format(n)+' ₽':'Цена по запросу';
  const count=$('#vf-count'),grid=$('#vf-grid'),sort=$('#vf-sort'),query=$('#vf-search'),page=$('#vf-page'),saved=$('.vf6-saved'),reset=$('.vf6-reset');
  const calc=window.VFDCalc;
- const modal=$('#vf-modal'),contact=$('#vf6-contact'),view=$('#vf6-view'),panel=$('#vf-door-calc'),rows=$('#vf6-doors'),box=$('#vf6-box'),casing=$('#vf6-case'),mode=$('#vf-mode'),note=$('#vf6-note'),extras=$('#vf-extras'),variants=$('#vf-options');
+ const legacy=$('#vf-legacy'),modal=$('#vf-modal'),contact=$('#vf6-contact'),view=$('#vf6-view'),panel=$('#vf-door-calc'),rows=$('#vf6-doors'),box=$('#vf6-box'),casing=$('#vf6-case'),mode=$('#vf-mode'),note=$('#vf6-note'),extras=$('#vf-extras'),variants=$('#vf-options');
  let current,info,result,toastId;
  const normalize=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/(^|\s)[сc]\s*(?=\d)/g,'$1c').replace(/(^|\s)(?:ер|эр|er)\s*(?=\d)/g,'$1er').replace(/([а-я]{2,})(\d)/g,'$1 $2').replace(/эко[\s-]*шпон/g,'экошпон').replace(/[^a-zа-я0-9]+/g,' ').trim();
  const items=products.map((p,i)=>{
@@ -217,11 +217,11 @@ function decodeCatalog(col){
  reset.onclick=()=>{filters.forEach(f=>f.control.value='');only=false;sort.value=query.value='';filter()};
  window.addEventListener('storage',e=>{if(e.key===storage||e.key===null){fav=readFav();if(only)filter(false);else syncFav()}});
  function show(dialog){if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
- for(const d of [modal,contact,view]){
+ for(const d of [legacy,modal,contact,view]){
   $('[data-exit]',d).onclick=()=>d.close();
   d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})
  }
- window.addEventListener('pagehide',()=>[view,contact,modal].forEach(d=>{if(d.open)d.close()}));
+ window.addEventListener('pagehide',()=>[legacy,view,contact,modal].forEach(d=>{if(d.open)d.close()}));
  const link=(x,quote=true)=>'https://magazin-dveri-i-pola.ru/vfd?vfdoor='+encodeURIComponent(x.id)+(quote&&x===current&&mode.value==='folding'?'&vfmode=folding':'');
  async function copy(s,target){
   try{await navigator.clipboard.writeText(s);toast('Скопировано',target);return}catch{}
@@ -334,6 +334,10 @@ function update(){
  const s=snapshot(),fold=s.mode==='folding',kit=s.mode==='kit'||fold;
 
  const v=result=calc.calculate(current.p,s);
+ if(!v.doors.length){
+  // A stale browser-restored field must not leave the previous total visible.
+  modal.close();review(current,false);return
+ }
  $('.vf6-trim').hidden=kit||!!info.manual;
  $('.vf6-guide').textContent=fold?'Две створки 40 × 200 см, коробка и пять наличников. Предварительно '+rub(current.p.folding.price)+' без доборов. Стоимость механизма уточнит менеджер.':
  current.p.modelCode&&v.doors.some(d=>!d.leafPrice)?'Для выбранного размера цену и возможность изготовления уточнит менеджер.':
@@ -354,12 +358,11 @@ function update(){
  for(const row of all('.vf-extra',extras)){
   const item=info.extras.find(x=>x.index===+row.dataset.idx);
   const c=$('[type=checkbox]',row),qty=$('[type=number]',row);
-  const included=v.sliding&&item.sliding;
-  c.disabled=included||!item.price;
+  c.disabled=!item.price;
   if(c.disabled)c.checked=false;
   qty.hidden=qty.disabled=!c.checked;
   if(c.checked)chosen++;
-  $('small',row).textContent=included?'Входит в раздвижную систему':rub(item.price);
+  $('small',row).textContent=rub(item.price);
  }
  $('summary span',extras).textContent=chosen?' · '+chosen:'';
  const lines=$('.vf6-lines');
@@ -531,18 +534,34 @@ function forCart() {
 }
 
 $('[data-buy]').onclick=()=>{
- update();if(!result.ok){talk(current);return}
+ update();if(!modal.open)return;if(!result.ok){talk(current);return}
  if(!window.MDPCart?.add){toast('Корзина недоступна. Скопируйте расчёт или напишите Александру.');return}
  try{if(window.MDPCart.add(forCart())===false)throw Error()}catch{toast('Не удалось добавить. Скопируйте расчёт или напишите Александру.');return}
  modal.close();if(window.MDPCart.open)window.MDPCart.open();else toast('Комплект в корзине');
 };
 
  filter();
- const item=byId.get(new URLSearchParams(location.search).get('vfdoor'));
+ // Previous links carried only the product ID. If this SKU has a retired quote
+ // in the basket, ask before starting over. Never mutate or migrate the saved row.
+ function review(item,inCart){
+  $('[data-retired-name]',legacy).textContent=item.p.fullName.replace(/\s*\|\s*/g,' · ');
+  const button=$('[data-old-cart]',legacy);
+  button.hidden=!inCart||!window.MDPCart?.open;
+  button.onclick=()=>{legacy.close();window.MDPCart.open()};
+  $('[data-restart]',legacy).onclick=()=>{legacy.close();openDoor(item)};
+  show(legacy);
+ }
+ const params=new URLSearchParams(location.search);
+ const item=byId.get(params.get('vfdoor'));
  if(item){
-  openDoor(item);
-  if(item.p.folding&&new URLSearchParams(location.search).get('vfmode')==='folding'){
-   mode.value='folding';update()
+  const requested=params.get('vfmode');
+  const fold=item.p.folding&&requested==='folding';
+  const unavailable=['vfmode','vfopening','opening'].some(k=>params.getAll(k).some(opening=>calc.retired({opening})));
+  const inCart=window.MDPCart?.getItems?.().some(i=>i.sku===calc.skuFor(item.p)&&calc.retired(i));
+  if(unavailable||(!fold&&inCart))review(item,inCart);
+  else{
+   openDoor(item);
+   if(fold){mode.value='folding';update()}
   }
  }
  else if(location.hash==='#mdp-interior-products')$('#mdp-interior-products').scrollIntoView();

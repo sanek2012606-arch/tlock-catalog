@@ -159,3 +159,8 @@
 @media (hover:hover){#vfd6 .vf-choice[aria-pressed=false]:hover,#vfd6 #vf-like[aria-pressed=false]:hover{border-color:#ad8039;background:#fff0d3}}
 @media(max-width:500px){#vfd6 .vf-choice[data-pick=color]{flex:1 1 43%;padding-right:7px}#vfd6 .vf-choice{font-size:12px}#vfd6 .vf-choices{gap:6px}}
 @media(prefers-reduced-motion:reduce){#vfd6 .vf-choice{transition:none}}
+
+#vfd6 #vf-legacy{width:min(440px,94%);padding:0 clamp(16px,5vw,32px) 24px;scroll-padding-top:72px}
+#vfd6 #vf-legacy h3{margin:0;font-size:clamp(22px,6.7vw,28px)}
+#vfd6 #vf-legacy .vf6-sub{margin:12px 0 18px;font-size:15px;line-height:1.55}
+#vfd6 #vf-legacy :is(.vf6-btn,.vf6-quiet){width:100%}

@@ -123,7 +123,7 @@ test('Серый Эмалекс 32 · отдельные позиции, доб�
     assert.equal(calculate(door, {doors: [{wall}]}).total, 12420 + 3 * cost);
   }
   onRequest(calculate(door, {doors:[{wall:281}]}));
-  for(const o of m.openings.filter(o=>o.isSliding)) onRequest(calculate(door, {doors:[{opening:o.value}]}));
+  for(const opening of ["1:0","1:1"]) onRequest(calculate(door, {doors:[{opening}]}));
   const reflex = products.get('emalex-32-emalex-steel-reflex');
   assert.equal(reflex.price, 10740);
   assert.equal(calculate(reflex, {doors: [{noDobor: true}]}).total, 15690);
@@ -276,4 +276,59 @@ test('Все размеры · сумма в корзине равна расч�
     }
   }
   assert.equal(tested, rows.reduce((sum, p) => sum + p.priceBySize.length, 0));
+});
+
+test('ВФД · сохранены только распашные системы, прежние раздвижные расчёты не превращаются в новые', () => {
+  const hardware = /раздвиж|track\b|направляющ|set\s*4\b|ролик/i;
+  for (const p of rows) {
+    assert.ok(p.doorTypes.every(type => /^распаш/i.test(type.name)), p.id);
+    assert.ok(p.accessories.every(x => !hardware.test(x.name)), p.id);
+    const m = info(p);
+    assert.equal(m.defaultOpening, '0:0', p.id);
+    assert.ok(m.openings.every(o => o.value === '' || /^0:[01]$/.test(o.value)), p.id);
+    for (const o of m.openings) {
+      const result = calculate(p, {doors: [{opening: o.value, noDobor: true}]});
+      if (result.ok) {
+        assert.doesNotMatch(result.summary + result.short, hardware);
+        assert.equal(result.cartItem.price, result.total);
+        assert.equal(result.leafCount, o.leaves);
+        if (m.hasKit) {
+          const base = m.kitPrice + m.price - m.reference;
+          const single = p.doorTypes[0].options[0].setPrice;
+          const extra = o.leaves === 2 ? (o.price - single > 2 ? o.price - single : 0) : 0;
+          assert.equal(result.total, base + (o.leaves - 1) * m.price + extra, p.id);
+        }
+      }
+    }
+    for (const opening of ['1:0','1:1']) {
+      const r = calculate(p, {doors: [{opening: '0:0'}, {opening}]});
+      onRequest(r);
+      assert.equal(r.partial, null);
+      assert.doesNotMatch(r.summary + r.short, /распаш/i);
+    }
+  }
+});
+
+test('ВФД · защита сохранённой комплектации, даже если пришли старые данные', () => {
+  const p = products.get('atum-5-cappuccino-white-cloud');
+  // Simulate an old payload without relying on or publishing its retired prices.
+  const mixed = {...p, doorTypes:[...p.doorTypes, {name:'Раздвижные', options:p.doorTypes[0].options}],
+    accessories:[...p.accessories, {name:'TRACK 2M Верхний направляющий профиль'}, {name:'Ручка для раздвижной двери'}]};
+  const m = info(mixed);
+  assert.equal(m.openings.length, info(p).openings.length);
+  assert.equal(m.extras.length, info(p).extras.length);
+  const old = {sku: env.window.VFDCalc.skuFor(p), options:{'Проём':'стена 100 мм, Раздвижные · 1 полотно', 'Состав':'Раздвижная система × 1'}};
+  const source = JSON.stringify(old);
+  for (const state of [old, {mode:'sliding'}, {sliding:true}, {doors:[{opening:'1:0'}]},
+    {extras:[{index:p.accessories.length,qty:1}]}]) {
+    const r = calculate(mixed,state);
+    onRequest(r);
+    assert.equal(r.partial,null);
+    assert.equal(r.lines.length,0);
+    assert.doesNotMatch(r.summary,/распаш/i);
+  }
+  assert.equal(JSON.stringify(old),source);
+  const fresh = calculate(p, {doors:[{opening:'0:0'}]});
+  assert.equal(fresh.ok,true);
+  assert.equal(env.window.VFDCalc.retired(fresh.cartItem),false);
 });
