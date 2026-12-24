@@ -292,3 +292,16 @@ body:has(dialog[open], [data-mdp-cart-modal].open, .t-popup_show) #albero-left-u
  #albero #al-door-calc{padding-right:66px;scroll-padding-top:62px}
  #albero #al-door-calc h3{padding-right:0}
 }
+
+/* Как в UTDOORS и ВФД, у кнопки связи своя область нажатия. */
+#albero .ax-cta{width:calc(100% - 53px);margin-top:12px}
+#albero .ax-chat{position:absolute;right:0;bottom:0;height:46px;width:46px;border:1px solid #c8ae81;border-radius:50%;display:grid;place-items:center}
+#albero .ax-chat:hover{background:#ffe5a7}
+@media(max-width:720px){
+ #albero .ax-cta{width:calc(100% - 48px);margin-top:9px;min-height:44px}
+ #albero .ax-chat{width:42px;height:44px}
+ #albero .ax-chat:hover{background:#ffdf9a}
+ #albero .ax-chat svg{width:17px}
+}
+@media(max-width:420px){#albero .ax-cta svg{display:none}}
+@media(max-width:375px){#albero .ax-cta{font-size:12px}}

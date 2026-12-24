@@ -170,6 +170,14 @@
                 const i = a("span", "ax-stock" + ("В наличии" === e.s ? " ax-now" : ""), e.s);
                 r.append(i), n.append(r, a("span", "ax-series", e.c), a("span", "ax-name", e.n), a("span", "ax-price", k(e.p)));
                 const s = a("span", "ax-cta");
+                const chat = a("button", "ax-chat");
+                chat.type = "button";
+                chat.title = "Написать";
+                chat.setAttribute("aria-label", "Написать о модели ALBERO · " + e.c + " · " + e.n);
+                chat.setAttribute("aria-haspopup", "dialog");
+                chat.setAttribute("aria-controls", "ax-contact");
+                chat.innerHTML = o("chat");
+                chat.onclick = () => openInquiry(e);
                 return s.innerHTML = ("hidden" === e.profile ? "Подробнее" : "Рассчитать") + o("next"), 
                 n.append(s), n.setAttribute("aria-label", e.c + " · " + e.n + " · " + e.s + " · " + k(e.p) + " за полотно. Открыть карточку"), 
                 n.onclick = () => Y(e), c.dataset.key = e.key, c.innerHTML = o("heart"), c.setAttribute("aria-label", "В избранное · " + e.c + " · " + e.n), 
@@ -181,7 +189,7 @@
                         B("Избранное доступно до перезагрузки страницы.");
                     }
                     _ ? F() : q();
-                }, t.append(n, c), t;
+                }, t.append(n, c, chat), t;
             }(t)), D++;
         }), f.append(e), w.hidden = D >= P.length, w.nextElementSibling.textContent = "Показано " + D + " из " + P.length, 
         w.parentElement.hidden = P.length <= 16, q();
@@ -323,7 +331,7 @@
         t("#al-modal-desc").textContent = N(e), J(d, A.box), J(u, A.casing), t(".ax-trim").hidden = A.hidden, 
         s.value = "", t(".ax-comment").open = !1, p.replaceChildren(), V(), H(c), r.scrollTop = t(".ax-summary").scrollTop = 0; updatePeek();
     }
-    const Z = () => "https://magazin-dveri-i-pola.ru/albero?aldoor=" + L.key;
+    const Z = (product = L) => "https://magazin-dveri-i-pola.ru/albero?aldoor=" + product.key;
     async function G(e, n) {
         try {
             return await navigator.clipboard.writeText(e), void B("Скопировано", n);
@@ -338,10 +346,24 @@
         o.remove(), c ? B("Скопировано", n) : (t("textarea", i).value = e, t("details", i).open = !0, 
         H(i), t("textarea", i).select(), B("Выделенный текст можно скопировать вручную.", i));
     }
+    function prepareContact(product, summary) {
+        const brief = "Здравствуйте, Александр! Меня интересует дверь ALBERO · " + product.c + " · " + product.n + ".\n" + Z(product);
+        const message = brief + (summary ? "\n\n" + summary : "\nПодскажите, пожалуйста, цену и срок поставки.");
+        const base = "https://t.me/Van_Aleksandr_Z?text=";
+        const draft = base + encodeURIComponent(message);
+        const full = draft.length < 1950;
+        t("#ax-tg").href = full ? draft : base + encodeURIComponent(brief);
+        const hint = summary ? "В Telegram откроется черновик с расчётом." : "В Telegram откроется черновик сообщения.";
+        t(".ax-sub", i).textContent = full ? hint + " Для MAX и ВКонтакте скопируйте текст и вставьте в чат." : "Скопируйте полный расчёт и вставьте в чат. В Telegram откроется краткий черновик с моделью.";
+        t("textarea", i).value = message;
+        t("details", i).open = false;
+    }
+    function openInquiry(product) {
+        prepareContact(product);
+        H(i);
+    }
     function K() {
-        const e = "Здравствуйте, Александр! Меня интересует дверь ALBERO · " + L.c + " · " + L.n + ".\n" + Z(), n = e + "\n\n" + R.summary, a = t("#ax-tg"), o = "https://t.me/Van_Aleksandr_Z?text=", c = (o + encodeURIComponent(n)).length < 1950;
-        a.href = o + encodeURIComponent(c ? n : e), t(".ax-sub", i).textContent = c ? "В Telegram откроется черновик с расчётом. Для MAX и ВКонтакте скопируйте текст и вставьте в чат." : "Скопируйте полный расчёт и вставьте в чат. В Telegram откроется краткий черновик с моделью.", 
-        t("textarea", i).value = n, t("details", i).open = !1;
+        prepareContact(L, R.summary);
     }
     function Q() {
         K(), H(i);
