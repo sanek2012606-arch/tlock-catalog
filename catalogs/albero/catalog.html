@@ -11,28 +11,31 @@
 <div class="ax-tools">
 <label class="ax-search"><svg aria-hidden="true"><use href="#axi-search"></use></svg><input id="al-search" aria-label="Поиск по названию, цвету или покрытию" type="search" placeholder="Модель или цвет" autocomplete="off"></label>
 <select id="al-filters" aria-label="Коллекция"><option value="">Коллекция</option></select>
+<select id="al-model" aria-label="Модель"><option value="">Модель</option></select>
+<select id="al-finish" aria-label="Исполнение"><option value="">Исполнение</option></select>
 <select id="al-status" aria-label="Наличие"><option value="">Наличие</option><option>В наличии</option><option>Под заказ</option></select>
-<select id="al-sort" aria-label="Сортировка"><option value="">Рекомендуем</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option><option value="name">По названию</option></select>
-<button class="ax-saved" aria-pressed="false" aria-label="Показать избранное" title="Избранное"><svg aria-hidden="true"><use href="#axi-heart"></use></svg><span>0</span></button>
+<button class="ax-saved" aria-pressed="false" aria-label="Избранное" title="Избранное"><svg aria-hidden="true"><use href="#axi-heart"></use></svg><span>0</span></button>
 </div>
-<div class="ax-meta"><div><span id="al-count" role="status">Загружаем каталог…</span><span class="ax-basis">Цена за полотно 80 × 200 см</span></div><button class="ax-quiet ax-reset" hidden>Сбросить всё <svg aria-hidden="true"><use href="#axi-close"></use></svg></button></div>
-<div id="al-grid"></div>
-<div class="ax-tail"><button id="al-load-more" class="ax-btn ax-dark" hidden>Показать ещё <svg aria-hidden="true"><use href="#axi-down"></use></svg></button><span></span><a class="ax-quiet" href="#al-catalog">К фильтрам <svg aria-hidden="true"><use href="#axi-down"></use></svg></a></div>
+<div class="ax-meta"><div><span id="al-count" role="status">Загружаем каталог…</span></div>
+<button class="ax-quiet ax-reset" hidden>Сбросить <svg aria-hidden="true"><use href="#axi-close"></use></svg></button>
+<select id="al-sort" aria-label="Сортировка"><option value="">Рекомендуем</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option><option value="name">По названию</option></select></div>
+<p id="al-applied" hidden></p><div id="al-grid"></div>
+<div class="ax-tail" hidden><div class="al-page"><button class="ax-btn ax-dark" id="al-prev" aria-label="Предыдущая страница"><svg aria-hidden="true"><use href="#axi-next"></use></svg></button><select aria-label="Страница каталога" id="al-page"></select><button class="ax-btn ax-dark" id="al-next" aria-label="Следующая страница"><svg aria-hidden="true"><use href="#axi-next"></use></svg></button></div><a class="ax-quiet" href="#al-catalog">К фильтрам <svg aria-hidden="true"><use href="#axi-down"></use></svg></a></div>
 <noscript>Для просмотра каталога включите JavaScript или <a href="tel:+79168371959">позвоните Александру</a>.</noscript>
 </section>
 <dialog id="al-modal" aria-labelledby="al-modal-name">
 <button class="ax-x" aria-label="Закрыть карточку" autofocus data-exit><svg aria-hidden="true"><use href="#axi-close"></use></svg></button>
-<div class="al-pin"><button type="button" class="al-peek" aria-label="Увеличить фотографию" hidden><img alt=""><b></b><svg aria-hidden="true"><use href="#axi-zoom"></use></svg></button></div>
+<div class="al-pin"><button type="button" class="al-peek" aria-label="Увеличить фотографию" hidden><img alt=""><span><b></b><small></small></span><svg aria-hidden="true"><use href="#axi-zoom"></use></svg></button></div>
 <div class="ax-sheet"><div class="ax-summary">
 <button class="ax-photo" aria-label="Увеличить фотографию"><img id="al-modal-img" alt=""><i><svg aria-hidden="true"><use href="#axi-zoom"></use></svg></i></button>
 <div class="ax-info"><p id="al-modal-cat" class="ax-k"></p><h2 id="al-modal-name"></h2>
 <p id="al-modal-status"></p><div class="ax-cost"><b></b> <span>за полотно</span></div><p id="al-modal-desc"></p>
-<div class="ax-inline"><button class="ax-quiet" data-share><svg aria-hidden="true"><use href="#axi-link"></use></svg> Ссылка на дверь</button><button class="ax-quiet" data-talk><svg aria-hidden="true"><use href="#axi-chat"></use></svg> Написать</button></div></div>
+<div class="ax-inline"><button class="ax-quiet" data-share><svg aria-hidden="true"><use href="#axi-link"></use></svg> Ссылка</button><a class="ax-quiet" href="tel:+79168371959"><svg aria-hidden="true"><use href="#axi-phone"></use></svg> Позвонить</a><button class="ax-quiet" data-talk><svg aria-hidden="true"><use href="#axi-chat"></use></svg> Написать</button></div></div>
 </div>
 <section id="al-door-calc"><h3>Расчёт комплекта</h3>
 <p class="ax-guide">Выберите ширину полотна и укажите толщину стены для каждого проёма. Высота полотна — 200 см.</p>
 <div id="ax-doors"></div>
-<button class="ax-btn ax-more" data-add><svg aria-hidden="true"><use href="#axi-plus"></use></svg> Добавить дверь</button>
+<button class="ax-btn ax-more" data-add><svg aria-hidden="true"><use href="#axi-plus"></use></svg> Добавить проём</button>
 <div class="ax-trim">
 <label>Коробка<select id="ax-box"></select><small></small></label>
 <label>Наличник<select id="ax-case"></select><small></small></label>
@@ -40,7 +43,7 @@
 <div class="ax-lines"></div><p class="ax-warning" role="status" hidden></p>
 <details class="ax-comment"><summary>Комментарий к расчёту</summary><textarea id="ax-note" placeholder="Размеры, цвет или пожелания по заказу" aria-label="Комментарий к расчёту" maxlength="500"></textarea></details>
 <p class="ax-sub">Фурнитуру, доставку и монтаж рассчитаем отдельно.</p>
-<div class="ax-inline"><button class="ax-quiet" data-copy><svg aria-hidden="true"><use href="#axi-copy"></use></svg> Скопировать</button><button class="ax-quiet" data-talk><svg aria-hidden="true"><use href="#axi-chat"></use></svg> Обсудить расчёт</button></div>
+<div class="ax-inline"><button class="ax-quiet" data-copy><svg aria-hidden="true"><use href="#axi-copy"></use></svg> Скопировать</button><button class="ax-quiet" data-talk><svg aria-hidden="true"><use href="#axi-chat"></use></svg> Обсудить</button><button class="ax-quiet" data-cart><svg aria-hidden="true"><use href="#axi-bag"></use></svg> Корзина</button></div>
 <div class="ax-buy"><div aria-live="polite"><small>Итого</small><strong></strong></div><button class="ax-btn ax-gold" data-buy><svg aria-hidden="true"><use href="#axi-bag"></use></svg> В корзину</button></div>
 </section></div></dialog>
 <template id="ax-row"><fieldset>
@@ -53,8 +56,8 @@
 <div class="ax-check"><label><input type="checkbox" data-field="custom">Нестандартный размер</label><label><input type="checkbox" data-field="noDobor">Без добора</label></div>
 <div class="ax-hint"></div></fieldset></template>
 <dialog id="ax-view" aria-label="Увеличенное фото двери"><button class="ax-x" data-exit aria-label="Закрыть фото" autofocus><svg aria-hidden="true"><use href="#axi-close"></use></svg></button><img alt=""></dialog>
-<dialog id="ax-contact" aria-labelledby="ax-contact-name">
-<button class="ax-x" data-exit aria-label="Закрыть контакты" autofocus><svg aria-hidden="true"><use href="#axi-close"></use></svg></button><p class="ax-k">Личный чат</p><h3 id="ax-contact-name">Связаться с Александром</h3><p class="ax-sub"></p>
+<dialog class="al-dialog" id="ax-contact" aria-labelledby="ax-contact-name"><div class="al-cap">
+<button class="ax-x" data-exit aria-label="Закрыть контакты" autofocus><svg aria-hidden="true"><use href="#axi-close"></use></svg></button><h3 id="ax-contact-name">Чат с Александром</h3></div><p class="ax-sub"></p>
 <a id="ax-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/Van_Aleksandr_Z">Telegram <svg aria-hidden="true"><use href="#axi-go"></use></svg></a>
 <a id="ax-max" target="_blank" rel="noopener noreferrer" href="https://max.ru/u/f9LHodD0cOJnULMDpP8cQ94MxKoKKh0OWurhBWiEcGwXCg6Bmn4XB3pjXRQ">MAX <svg aria-hidden="true"><use href="#axi-go"></use></svg></a>
 <a id="ax-vk" target="_blank" rel="noopener noreferrer" href="https://vk.ru/van.aleksandr">ВКонтакте <svg aria-hidden="true"><use href="#axi-go"></use></svg></a>

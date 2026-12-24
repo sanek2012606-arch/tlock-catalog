@@ -133,6 +133,7 @@ function decodeCatalog(col){
    try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
    if(only)filter(false);else syncFav();
   };
+  chat.type='button';chat.title='Написать';chat.setAttribute('aria-haspopup','dialog');chat.setAttribute('aria-controls','vf6-contact');
   chat.innerHTML=icon('chat');chat.setAttribute('aria-label','Написать о модели '+p.fullName);
   chat.onclick=()=>talk(item,false);
   wrap.append(tile,star,chat);return wrap

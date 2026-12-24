@@ -108,7 +108,9 @@
   im.loading='lazy';im.decoding='async';stage.append(im);picture(im,p);
   if(p.s==="В наличии")stage.append(make('span','ut6-stock',p.s));
   action.innerHTML=(calc.info(p).manual?'Подробнее':'Рассчитать')+icon('next');
-  tile.append(stage,make('span','ut6-series',item.series),make('span','ut6-name',model),make('span','ut-tone',detail),make('span','ut6-price',rub(price)),action);
+  const reverse=model==='Скрытая дверь Reverse';
+  const displaySeries=item.series.length>20?item.series.replace(/^Серия /,''):item.series;
+  tile.append(stage,make('span','ut6-series',displaySeries),make('span','ut6-name',reverse?'Скрытая дверь':model),make('span','ut-tone',reverse?'Reverse · '+detail:detail),make('span','ut6-price',rub(price)),action);
   tile.dataset.id=id;tile.setAttribute('aria-label',p.n+' · '+rub(price)+' за полотно. Открыть карточку');
   tile.onclick=()=>openDoor(item);
   star.dataset.id=id;star.innerHTML=icon('heart');star.setAttribute('aria-label','Избранное · '+p.n);
@@ -117,6 +119,7 @@
    try{localStorage.setItem(storage,JSON.stringify([...fav]))}catch{toast('Избранное доступно до обновления страницы.')}
    if(only)filter(false);else syncFav();
   };
+  chat.type='button';chat.title='Написать';chat.setAttribute('aria-haspopup','dialog');chat.setAttribute('aria-controls','ut6-contact');
   chat.innerHTML=icon('chat');chat.setAttribute('aria-label','Написать о модели '+p.n);
   chat.onclick=()=>talk(item,false);
   wrap.append(tile,star,chat);return wrap

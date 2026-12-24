@@ -70,7 +70,6 @@
        const mini=peek.querySelector('img');
        mini.src=image.src;
        const name=root.querySelector('#al-modal-name').textContent;
-       peek.querySelector('b').textContent=name;
        peek.setAttribute('aria-label','Увеличить фото · '+name);
      }
      if(peek.hidden===visible)peek.hidden=!visible;
@@ -104,7 +103,7 @@
     const t = (t, n = e) => n.querySelector(t), n = (t, n = e) => Array.from(n.querySelectorAll(t)), a = (e, t, n) => {
         const a = document.createElement(e);
         return t && (a.className = t), null != n && (a.textContent = n), a;
-    }, o = e => '<svg aria-hidden="true"><use href="#axi-' + e + '"></use></svg>', c = t("#al-modal"), r = t("#al-door-calc"), l = t("#ax-view"), i = t("#ax-contact"), s = t("#ax-note"), d = t("#ax-box"), u = t("#ax-case"), p = t("#ax-doors"), f = t("#al-grid"), m = t("#al-filters"), h = t("#al-search"), x = t("#al-status"), g = t("#al-sort"), b = t("#al-count"), w = t("#al-load-more"), v = t(".ax-saved"), y = new Intl.NumberFormat("ru-RU", {
+    }, o = e => '<svg aria-hidden="true"><use href="#axi-' + e + '"></use></svg>', c = t("#al-modal"), r = t("#al-door-calc"), l = t("#ax-view"), i = t("#ax-contact"), s = t("#ax-note"), d = t("#ax-box"), u = t("#ax-case"), p = t("#ax-doors"), f = t("#al-grid"), m = t("#al-filters"), h = t("#al-search"), x = t("#al-status"), g = t("#al-sort"), b = t("#al-count"), v = t(".ax-saved"), y = new Intl.NumberFormat("ru-RU", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     }), k = e => null == e ? "По запросу" : y.format(e).replace(/,00$/, "") + " ₽", C = e => e.toLowerCase().replace(/ё/g, "е").replace(/цпл/g, "cpl").replace(/винил/g, "vinyl").replace(/альберо/g, "albero").replace(/[^a-zа-я0-9]+/g, " ").trim(), E = "mdp-albero-fav-1", S = () => {
@@ -161,58 +160,99 @@
     function q() {
         v.setAttribute("aria-pressed", String(_)), t("span", v).textContent = T.size, n(".ax-fav").forEach(e => e.setAttribute("aria-pressed", String(T.has(e.dataset.key))));
     }
-    function z() {
-        const e = document.createDocumentFragment(), t = D;
-        P.slice(t, t + 16).forEach(t => {
-            e.append(function(e) {
-                const t = a("article"), n = a("button", "ax-tile"), c = a("button", "ax-fav"), r = a("span", "ax-stage"), l = a("img");
-                l.loading = "lazy", l.decoding = "async", r.append(l), U(l, e);
-                const i = a("span", "ax-stock" + ("В наличии" === e.s ? " ax-now" : ""), e.s);
-                r.append(i), n.append(r, a("span", "ax-series", e.c), a("span", "ax-name", e.n), a("span", "ax-price", k(e.p)));
-                const s = a("span", "ax-cta");
-                const chat = a("button", "ax-chat");
-                chat.type = "button";
-                chat.title = "Написать";
-                chat.setAttribute("aria-label", "Написать о модели ALBERO · " + e.c + " · " + e.n);
-                chat.setAttribute("aria-haspopup", "dialog");
-                chat.setAttribute("aria-controls", "ax-contact");
-                chat.innerHTML = o("chat");
-                chat.onclick = () => openInquiry(e);
-                return s.innerHTML = ("hidden" === e.profile ? "Подробнее" : "Рассчитать") + o("next"), 
-                n.append(s), n.setAttribute("aria-label", e.c + " · " + e.n + " · " + e.s + " · " + k(e.p) + " за полотно. Открыть карточку"), 
-                n.onclick = () => Y(e), c.dataset.key = e.key, c.innerHTML = o("heart"), c.setAttribute("aria-label", "В избранное · " + e.c + " · " + e.n), 
-                c.onclick = () => {
-                    T.has(e.key) ? T.delete(e.key) : T.add(e.key);
-                    try {
-                        localStorage.setItem(E, JSON.stringify([ ...T ]));
-                    } catch {
-                        B("Избранное доступно до перезагрузки страницы.");
-                    }
-                    _ ? F() : q();
-                }, t.append(n, c, chat), t;
-            }(t)), D++;
-        }), f.append(e), w.hidden = D >= P.length, w.nextElementSibling.textContent = "Показано " + D + " из " + P.length, 
-        w.parentElement.hidden = P.length <= 16, q();
+    const alPage = t("#al-page"), alPrev = t("#al-prev"), alNext = t("#al-next");
+    const alModel = t("#al-model"), alFinish = t("#al-finish"), applied = t("#al-applied");
+    const perPage = 16;
+    const collator = new Intl.Collator("ru", {numeric: true});
+    function labelParts(name) {
+        const match = name.match(/^((?:Под покраску|Стиль Нео \d+|\S+(?: (?:\d+(?: Pro)?|[AGM]|Альфа|Бета))?)) (.+)$/);
+        return match ? {model:match[1], finish:match[2]} : {model:name, finish:""};
     }
-    function F() {
-        const e = C(h.value).split(" ");
-        P = M.filter(t => (!_ || T.has(t.key)) && (!m.value || t.c === m.value) && (!x.value || t.s === x.value) && e.every(e => t.q.includes(e)));
-        const n = {
-            cheap: (e, t) => e.p - t.p,
-            expensive: (e, t) => t.p - e.p,
-            name: (e, t) => e.n.localeCompare(t.n, "ru", {
-                numeric: !0
-            })
-        }[g.value];
-        n && P.sort(n), f.replaceChildren(), D = 0;
-        const o = !!(_ || h.value || x.value || m.value || g.value);
-        t(".ax-reset").hidden = !o, b.textContent = (_ ? "В избранном" : "Найдено") + " " + P.length, 
-        P.length || f.append(a("div", "ax-empty", _ && !T.size ? "Нажмите на сердечко, чтобы сохранить дверь." : "Нет совпадений. Попробуйте снять фильтры.")), 
-        z();
+    function fillOptions(control, values) {
+        const selected = control.value;
+        const choices = [...new Set(values.filter(Boolean))].sort(collator.compare);
+        control.replaceChildren(control.options[0], ...choices.map(v=>new Option(v,v)));
+        control.value = choices.includes(selected) ? selected : "";
+    }
+    function syncFilters() {
+        const series = M.filter(p=>!m.value || p.c === m.value);
+        fillOptions(alModel, series.map(p=>p.model));
+        fillOptions(alFinish, series.filter(p=>!alModel.value || p.model === alModel.value).map(p=>p.finish));
+    }
+    function makeCard(product) {
+        const wrap=a("article"), tile=a("button","ax-tile"), star=a("button","ax-fav"), chat=a("button","ax-chat al-chat");
+        const stage=a("span","ax-stage"), image=a("img"), action=a("span","ax-cta");
+        image.loading="lazy";
+        image.decoding="async";
+        stage.append(image);
+        U(image,product);
+        stage.append(a("span", "ax-stock"+(product.s==="В наличии" ? " ax-now" : ""), product.s));
+        action.innerHTML=(product.profile==="hidden"?"Подробнее":"Рассчитать")+o("next");
+        tile.append(stage, a("span","ax-series",product.c), a("span","ax-name",product.model),
+            a("span","al-tone",product.finish), a("span","ax-price",k(product.p)), action);
+        const title=product.c+" · "+product.n;
+        tile.dataset.id=product.key;
+        tile.setAttribute("aria-label", title+" · "+product.s+" · "+k(product.p)+" за полотно. Открыть карточку");
+        tile.onclick=()=>Y(product);
+        star.dataset.key=product.key;
+        star.innerHTML=o("heart");
+        star.setAttribute("aria-label","В избранное · "+title);
+        star.onclick=()=>{
+            if(T.has(product.key)) T.delete(product.key); else T.add(product.key);
+            try {localStorage.setItem(E,JSON.stringify([...T]));}
+            catch {B("Избранное доступно до перезагрузки страницы.");}
+            if(_) F(false); else q();
+        };
+        chat.type="button";
+        chat.title="Написать";
+        chat.setAttribute("aria-label","Написать о модели ALBERO · "+title);
+        chat.setAttribute("aria-haspopup","dialog");
+        chat.setAttribute("aria-controls","ax-contact");
+        chat.innerHTML=o("chat");
+        chat.onclick=()=>openInquiry(product);
+        wrap.append(tile,star,chat);
+        return wrap;
+    }
+    function renderPage() {
+        const pages=Math.max(1,Math.ceil(P.length/perPage));
+        D=Math.max(0,Math.min(D,pages-1));
+        f.replaceChildren(...P.slice(D*perPage,(D+1)*perPage).map(makeCard));
+        if(!P.length) f.append(a("div","ax-empty",_ && !T.size ? "Нажмите на сердечко, чтобы сохранить дверь." : "Нет совпадений. Попробуйте снять фильтры."));
+        t(".ax-tail").hidden=pages===1;
+        alPage.replaceChildren(...Array.from({length:pages},(_,i)=>new Option((i+1)+" из "+pages,i)));
+        alPage.value=String(D);
+        alPrev.disabled=D===0;
+        alNext.disabled=D===pages-1;
+        q();
+    }
+    function movePage(page) {
+        D=page;
+        renderPage();
+        t("#al-catalog").scrollIntoView({block:"start"});
+        t(".ax-tile")?.focus({preventScroll:true});
+    }
+    function F(restart=true) {
+        if(restart!==false) D=0;
+        const words=C(h.value).split(" ");
+        const active=[m,alModel,alFinish,x].map(select=>select.value).filter(Boolean);
+        applied.textContent=active.join(" · ");
+        applied.hidden=!active.length;
+        P=M.filter(p=>(!_ || T.has(p.key)) && (!m.value || p.c===m.value)
+            && (!alModel.value || p.model===alModel.value) && (!alFinish.value || p.finish===alFinish.value)
+            && (!x.value || p.s===x.value) && words.every(word=>p.q.includes(word)));
+        const compare={cheap:(a,b)=>a.p-b.p, expensive:(a,b)=>b.p-a.p, name:(a,b)=>collator.compare(a.n,b.n)}[g.value];
+        if(compare) P.sort(compare);
+        t(".ax-reset").hidden=!(_ || h.value || active.length || g.value);
+        b.textContent=(_?"В избранном ":"Найдено ")+P.length;
+        renderPage();
     }
     function j() {
-        [ h, x, m, g ].forEach(e => e.value = ""), _ = !1, F();
+        [h,x,m,alModel,alFinish,g].forEach(select=>select.value="");
+        _=false;
+        syncFilters();
+        F();
     }
+
     function H(e) {
         e.open || e.showModal(), e.scrollTop = 0; syncHeader();
     }
@@ -238,6 +278,7 @@
                 p: o.price,
                 profile: o.profile
             }, i = N(l);
+            Object.assign(l,labelParts(l.n));
             l.q = C([ "ALBERO", l.n, l.c, i, "Лайн" === l.c ? "Line" : "", "Стиль" === l.c ? "skin" : "", "Lava" === l.c ? "Статус Лава" : "", "Status" === l.c ? "Статус" : "", "Тренд" === l.c ? "trend" : "", "West" === l.c ? "вест" : "" ].join(" ")), 
             e.set(n, l), Object.assign(t, {
                 r: a,
@@ -252,7 +293,7 @@
         M = Array.from(e.values()), M.sort((e, n) => (t.indexOf(e.key) + 1 || 1e3) - (t.indexOf(n.key) + 1 || 1e3));
         const n = m.value;
         return m.length = 1, [ ...new Set(M.map(e => e.c)) ].sort((e, t) => e.localeCompare(t, "ru")).forEach(e => m.add(new Option(e, e))), 
-        m.value = n, F(), 853 !== M.length && (b.textContent = "Загрузилось " + M.length + " из 853. Проверьте блоки каталога."), 
+        m.value = n, syncFilters(), F(), 853 !== M.length && (b.textContent = "Загрузилось " + M.length + " из 853. Проверьте блоки каталога."), 
         e;
     }
     function X() {
@@ -264,16 +305,15 @@
                 const n = e.getBoundingClientRect();
                 (t.clientX < n.left || t.clientX > n.right || t.clientY < n.top || t.clientY > n.bottom) && e.close();
             });
-            w.onclick = () => {
-                const e = D;
-                z(), f.children[e] && t("button", f.children[e]).focus({
-                    preventScroll: !0
-                });
-            }, v.onclick = () => {
-                _ = !_, F();
-            }, h.oninput = F, x.onchange = g.onchange = m.onchange = F, t(".ax-reset").onclick = j, 
+            alPage.onchange=()=>movePage(Number(alPage.value));
+            alPrev.onclick=()=>movePage(D-1);
+            alNext.onclick=()=>movePage(D+1);
+            v.onclick=()=>{_=!_;F();};
+            h.oninput=x.onchange=g.onchange=alFinish.onchange=F;
+            m.onchange=alModel.onchange=()=>{syncFilters();F();};
+            t(".ax-reset").onclick=j;
             window.addEventListener("storage", e => {
-                e.key === E && (T = S(), _ ? F() : q());
+                (e.key === E || e.key === null) && (T = S(), _ ? F(false) : q());
             }), window.addEventListener("pagehide", () => [ l, i, c ].forEach(e => {
                 e.open && e.close();
             })), window.ALBERO_REFRESH = $;
@@ -320,7 +360,7 @@
         r("Наличник", e.casingSticks, e.casingTotal), e.doborRows.forEach(e => r("Добор " + e.item.width + " мм", e.sticks, e.total));
         const l = t(".ax-warning");
         l.hidden = e.ok, l.textContent = e.error + (e.doors.some(e => e.custom) ? " Укажите ширину и высоту в комментарии." : ""), 
-        t(".ax-buy small").textContent = e.ok ? "Итого за комплект" : "Полный расчёт", t(".ax-buy strong").textContent = e.ok ? k(e.total) : "По запросу", 
+        t(".ax-buy small").textContent = e.ok ? "Итого за заказ" : "Стоимость комплекта", t(".ax-buy strong").textContent = e.ok ? k(e.total) : "По запросу", 
         t("[data-buy]").innerHTML = e.ok ? o("bag") + "В корзину" : "Уточнить";
         const i = e.doors[0], f = i.custom ? null : A.prices[i.w];
         t(".ax-cost b").textContent = k(f), t(".ax-cost span").textContent = f ? "за полотно " + i.w / 10 + " × 200 см" : "нестандартный размер";
@@ -329,7 +369,10 @@
         L = e, A = window.AlberoCalc.info(e), U(t("#al-modal-img"), e), t("#al-modal-name").textContent = e.n, 
         t("#al-modal-cat").textContent = "ALBERO · " + e.c, t("#al-modal-status").textContent = e.s + (e.lead ? " · ориентир " + e.lead : ""), 
         t("#al-modal-desc").textContent = N(e), J(d, A.box), J(u, A.casing), t(".ax-trim").hidden = A.hidden, 
-        s.value = "", t(".ax-comment").open = !1, p.replaceChildren(), V(), H(c), r.scrollTop = t(".ax-summary").scrollTop = 0; updatePeek();
+        s.value = "", t(".ax-comment").open = !1, p.replaceChildren(), V(), H(c), r.scrollTop = t(".ax-summary").scrollTop = 0;
+        peek.querySelector("b").textContent=e.model;
+        peek.querySelector("small").textContent=e.finish;
+        updatePeek();
     }
     const Z = (product = L) => "https://magazin-dveri-i-pola.ru/albero?aldoor=" + product.key;
     async function G(e, n) {
@@ -382,13 +425,17 @@
         W();
     }, n("[data-talk]").forEach(e => e.onclick = Q), t("[data-copy]", i).onclick = () => G(t("textarea", i).value, i), 
     t("[data-copy]", r).onclick = () => {
-        K(), G(R.summary, c);
+        K(), G(R.summary + "\n" + Z(), c);
     }, t("[data-share]").onclick = () => {
         K(), G(Z(), c);
+    }, t("[data-cart]").onclick = () => {
+        if (!window.MDPCart?.open) return B("Корзина недоступна. Напишите Александру.", c);
+        c.close();
+        window.MDPCart.open();
     }, t("[data-buy]").onclick = () => {
         if (W(), R.ok) if (window.MDPCart?.add) {
             try {
-                window.MDPCart.add(R.cartItem);
+                if(window.MDPCart.add(R.cartItem)===false) throw new Error("MDPCart");
             } catch {
                 return void B("Не удалось добавить. Скопируйте расчёт и напишите Александру.", c);
             }
