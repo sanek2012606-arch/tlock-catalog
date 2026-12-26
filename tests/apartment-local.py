@@ -1,5 +1,5 @@
 """Offline Playwright tests. Every URL is served by an exact local fixture or blocked."""
-import argparse, json, os, runpy
+import subprocess, argparse, json, os, runpy
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -152,6 +152,7 @@ def run(browser,w):
     pos=add('entry')
     select(pos,'source','vhodnye-dveri')
     pos.get_by_text('Повторить загрузку').wait_for()
+    assert L('#pd-txt').is_disabled() and L('#pd-pdf').is_disabled()
     assert counts['vhodnye-dveri/products.json']==2 and L('#pd-transfer').is_disabled()
     assert ready()==orig
     pos.get_by_text('Повторить загрузку').click()
@@ -175,6 +176,12 @@ def run(browser,w):
     select(pos,'hardware','handle-5')
     assert total()==ct+5840000
     pos.locator('[data-choice="apartment-extra-1"]').check()
+    assert total()==ct+6250000
+    other=pos.locator('[data-field=product]').evaluate("""s=>Array.from(s.options).find(o=>o.value.startsWith("apartment:")&&o.value!==s.value).value""")
+    select(pos,'product',other)
+    assert pos.locator('[data-field=hardware]').input_value()=='handle-5'
+    assert pos.locator('[data-field=panel]').input_value()=='vd-apartment-in-404eecfc93'
+    select(pos,'product','apartment:vd-apartment-out-44a70b13c1')
     assert total()==ct+6250000
     L('[data-service="entry"]').check()
     assert L('#pd-transfer').is_disabled()
@@ -221,10 +228,109 @@ def run(browser,w):
     L('[data-service=delivery]').check()
     assert total()==expected and L('#pd-transfer').is_enabled()
     assert_width()
+    # TLOCK. Ограничения берём по артикулу, стоимость не входит в итог.
+    assert 'От 35 мм' in hw.locator('.pd-details').inner_text()
+    hw.locator('[type="search"]').fill('61001')
+    select(hw,'product','61001')
+    assert 'Только SET1' in hw.locator('.pd-details').inner_text() and total()==expected
+    alt=add('furnitura')
+    alt.locator('[type="search"]').fill('38989')
+    select(alt,'product','38989')
+    assert 'Не объединяйте с 38989' in L('#pd-info').inner_text()
+    alt.locator('[type="search"]').fill('38987')
+    select(alt,'product','38987')
+    assert 'Не объединяйте' not in L('#pd-info').inner_text()
+    alt.locator('h3 button').click()
+    hw.locator('[type="search"]').fill('60713')
+    select(hw,'product','60713')
+    assert hw.locator('[data-field=qty]').input_value()=='3'
+    # Один и тот же проект у старого и нового JS. Проверяем миграцию в обе стороны.
+    p.goto(base+'before')
+    ready()
+    L('#pd-transfer:enabled').wait_for()
+    assert total()==expected
+    shot('before-budget','#pd-estimate')
+    p.goto(base+'after')
+    ready()
+    L('#pd-transfer:enabled').wait_for()
+    assert total()==expected
+    # Панель сметы работает с клавиатуры, в том числе для отдельной подложки.
+    assert L('.pd-review').count()==7
+    row=L('.pd-review').nth(3)
+    row.locator('summary').focus()
+    p.keyboard.press('Enter')
+    assert row.locator('.pd-spec').is_visible()
+    row.locator('button').click()
+    assert p.evaluate("document.activeElement.closest('.pd-extra').dataset.kind")=='laminat'
+    # Независимая копия, откладывание с восстановлением при обновлении страницы.
+    pos=L('.pd-extra[data-kind=laminat]').first
+    pos.get_by_text('Копировать',exact=True).click()
+    clone=L('.pd-extra[data-kind=laminat]').last
+    assert clone.locator('[data-field=area]').input_value()=='20'
+    assert clone.locator('[data-field=underlay]').input_value()=='solid-green-3'
+    assert total()==expected+2886021
+    fill(clone,'area','30')
+    assert pos.locator('[data-field=area]').input_value()=='20'
+    clone.get_by_text('Отложить',exact=True).click()
+    assert total()==expected
+    p.reload();ready();L('#pd-transfer:enabled').wait_for()
+    assert total()==expected and L('.pd-extra.is-away').count()==1
+    assert p.evaluate("JSON.parse(localStorage['mdp-apartment-picks-v1']).parts.length")==4
+    clone.get_by_text('Вернуть в смету',exact=True).click()
+    assert clone.locator('[data-field=area]').input_value()=='30' and total()>expected
+    clone.locator('h3 button').click()
+    assert total()==expected
+    # Ни один экспорт не модифицирует общую корзину. Читаем фактические файлы.
+    assert not p.evaluate('MDPCart.getItems().length')
+    p.evaluate('window.realOpen=window.open;window.open=()=>null; void 0')
+    L('#pd-pdf').click()
+    assert 'всплывающее' in L('#pd-result').inner_text()
+    p.evaluate('window.open=window.realOpen; void 0')
+    def export(bucket,number):
+        textfile=args.output/f'{bucket}-{w}.txt'
+        pdffile=args.output/f'{bucket}-{w}.pdf'
+        with p.expect_download() as downloaded:L('#pd-txt').click()
+        downloaded.value.save_as(textfile)
+        txt=textfile.read_text(encoding='utf-8-sig')
+        with p.expect_popup() as win:L('#pd-pdf').click()
+        preview=win.value
+        preview.locator('h2').first.wait_for()
+        assert preview.locator('h2').count()==number
+        preview.evaluate('window.print=()=>window.didPrint=true;void 0')
+        preview.get_by_role('button',name='Печать / Сохранить в PDF').click()
+        assert preview.evaluate('window.didPrint')
+        preview.pdf(path=pdffile,format='A4',prefer_css_page_size=True)
+        preview.close()
+        pdf=subprocess.check_output(['pdftotext','-raw',pdffile,'-'],text=True)
+        normalize=lambda s:''.join(s.split())
+        assert normalize(txt)==normalize(pdf), (txt[:220],pdf[:220],len(normalize(txt)),len(normalize(pdf)))
+        assert normalize(L('#pd-amount').inner_text()) in normalize(txt)
+        assert 'Цена по запросу' in txt and 'Доставка' in txt
+        assert '60713' in txt and 'От 35 мм' in txt and 'handle-5' in txt and 'Спальня' in txt
+        assert not p.evaluate('MDPCart.getItems().length')
+        return txt
+    txt=export('project',7)
+    assert '9 пач. × 2' not in txt and '22,8843 м²' in txt
+    assert '№3' in txt and '№4' not in txt
+    if w==1366:
+        for i in range(9):L('#pd-add').click()
+        big=export('project-12',7)
+        assert '№12' in big and 'Комната 12' in big
+        L('#pd-reset').click()
+        assert total()==expected
+    L('.pd-review').nth(1).locator('summary').click()
+    link=L('.pd-review').nth(1).locator('a')
+    assert 'hardware=handle-5' in link.get_attribute('href')
+    assert 'https://' not in L('.pd-review').nth(1).inner_text()
+    shot('details','#pd-estimate')
+    assert_width()
+    L('.pd-review').nth(1).locator('summary').click()
+    print('EXPORT PASS',w,'TXT = PDF, details, 2 pending, edit, copy, suspend/restore, no cart mutation')
     p.reload();ready()
     L('#pd-transfer:enabled').wait_for()
     assert total()==expected
     shot('estimate','#pd-estimate')
+    if w<860:shot('export','#pd-amount')
     assert_width()
     p.evaluate("MDPCart.add({id:'furn:60713', sku:'60713', title:'Тест', category:'Фурнитура', price:12.34, quantity:1, unit:'шт.'})")
     L('#pd-transfer').click()
@@ -253,6 +359,16 @@ def run(browser,w):
     assert L('#pd-transfer').is_disabled()
     p.reload();ready()
     p.wait_for_function("document.getElementById('pd-result').textContent.includes('уже')")
+    assert p.evaluate('MDPCart.getQuoteSnapshot()')==q
+    # Одни позиции по запросу, без ложного нуля даже при недоступности характеристик.
+    p.evaluate("localStorage.removeItem('mdp-apartment-picks-v1')")
+    fails['furnitura/specs.json']=[503,503]
+    p.reload();ready()
+    hw=add('furnitura')
+    hw.locator('[type="search"]').fill('61001')
+    select(hw,'product','61001')
+    assert L('#pd-amount').inner_text()=='По запросу'
+    assert 'Только SET1' in hw.locator('.pd-details').inner_text()
     assert p.evaluate('MDPCart.getQuoteSnapshot()')==q
     assert not errors,errors
     print('PASS',w, '12 rooms',t12,'project',expected,'with existing',q['knownCents'],'pending',q['pendingCount'])

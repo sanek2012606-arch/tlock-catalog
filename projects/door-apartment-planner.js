@@ -75,6 +75,30 @@ const styles=document.createElement('style');styles.textContent=String.raw`
 #mdp-project-doors .pd-line strong{flex-shrink:0;max-width:45%;text-align:right;color:#ffe0ac}
 #mdp-project-doors .pd-line small{display:block;color:var(--muted);font-size:13px}
 @media(max-width:850px){#mdp-project-doors .pd-layout{grid-template-columns:1fr}#mdp-project-doors #pd-estimate{position:static}#mdp-project-doors #pd-budget label input:not([type=checkbox]),#mdp-project-doors #pd-budget label select{font-size:16px}}
+#mdp-project-doors .pd-review{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#mdp-project-doors .pd-review .pd-line{border:0;cursor:pointer;min-height:44px}
+#mdp-project-doors .pd-review .pd-line:before{content:'›';font:22px/1 Georgia,serif;color:var(--gold)}
+#mdp-project-doors .pd-review[open] .pd-line:before{transform:rotate(90deg)}
+#mdp-project-doors .pd-review .pd-line span{flex:1}
+#mdp-project-doors .pd-review .pd-line:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#mdp-project-doors .pd-spec{white-space:pre-line;font-size:13px;color:#ebdecd}
+#mdp-project-doors #pd-estimate .pd-review .pd-btn{margin:10px 6px 12px 0;width:auto;padding-inline:14px}
+#mdp-project-doors #pd-exports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#mdp-project-doors #pd-exports .pd-btn{padding:10px 6px}
+#mdp-project-doors .pd-extra.is-away{border-style:dashed}
+#mdp-project-doors .pd-extra.is-away>:is(.pd-fields,.pd-details,.pd-choose){display:none}
+#mdp-project-doors .pd-extra .pd-actions .pd-btn{padding-inline:13px;width:auto;flex:1 0 auto}
+#mdp-project-doors .pd-extra .pd-saved{color:var(--gold);font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+#mdp-project-doors .pd-review .pd-link{font-size:13px;padding:8px 11px;margin:6px 6px 8px 0}
+#mdp-project-doors .pd-review .pd-line small{margin-top:3px}
+#mdp-project-doors #pd-tools{scroll-margin-top:135px}
+@media(min-width:851px) and (min-height:730px){
+ #mdp-project-doors #pd-estimate{display:flex;flex-direction:column;max-height:calc(100vh - 154px);overflow:auto;scrollbar-color:#956a47 #251c17}
+ #mdp-project-doors #pd-breakdown{overflow:auto;min-height:150px;scrollbar-color:#956a47 #251c17;padding:0 10px 0 3px}
+ #mdp-project-doors #pd-estimate .pd-actions{margin-top:0}
+ #mdp-project-doors #pd-estimate .pd-status:empty{display:none}
+}
+@media(min-width:851px) and (max-height:729px){#mdp-project-doors #pd-estimate{position:static}}
 #mdp-project-doors .pd-extra .pd-caption{margin-top:5px}
 #mdp-project-doors .pd-extra .pd-caption+.pd-btn{margin-top:8px}
 #mdp-project-doors #pd-estimate{scroll-margin-top:135px;top:135px}
@@ -140,11 +164,16 @@ const markup=el('template');markup.innerHTML=`
    <fieldset id="pd-services"><legend>Услуги по запросу</legend></fieldset>
    <div class="pd-note">Условия и стоимость зависят от города и объёма работ. Согласуйте их до оформления заказа.</div>
   </div>
-  <aside class="pd-panel pd-best" id="pd-estimate">
+  <aside class="pd-panel pd-best" id="pd-estimate" tabindex="-1" aria-label="Предварительный бюджет">
    <div class="pd-eyebrow">Предварительный бюджет</div>
-   <div id="pd-breakdown"></div>
+   <div class="pd-caption" id="pd-hint" hidden>Откройте позицию, чтобы увидеть состав или изменить выбор.</div>
+   <div id="pd-breakdown" tabindex="0" role="region" aria-label="Состав сметы"></div>
    <div class="pd-total" id="pd-amount" aria-live="polite">—</div>
    <div class="pd-note" id="pd-info"></div>
+   <div id="pd-exports">
+    <button class="pd-btn secondary" type="button" id="pd-pdf" disabled>Печать / PDF</button>
+    <button class="pd-btn secondary" type="button" id="pd-txt" disabled>Скачать TXT</button>
+   </div>
    <div class="pd-actions">
     <button class="pd-btn" type="button" id="pd-transfer" disabled>Весь проект в корзину</button>
     <button class="pd-btn secondary" type="button" id="pd-open">Открыть корзину</button>
@@ -179,8 +208,9 @@ function drawRows(){
  });
  $('#pd-count').textContent='Комнат: '+rows.length+' / 12';$('#pd-add').disabled=rows.length>=12;
 }
+function roomList(){return rows.map((r,i)=>'№'+(i+1)+' '+(r.name||'Комната')+' · '+(r.custom?'нестандартный размер':r.width+'×200 см')+' · стена '+(Number.isFinite(r.wall)?r.wall:'уточнить')+' мм · наличники '+r.sides+' стор.')}
 function projectText(){
- const parts=['Расчёт межкомнатных дверей на квартиру',...rows.map((r,i)=>'№'+(i+1)+' '+(r.name||'Комната')+' · '+(r.custom?'нестандартный размер':r.width+'×200 см')+' · стена '+(Number.isFinite(r.wall)?r.wall:'уточнить')+' мм · наличники '+r.sides+' стор.')];
+ const parts=['Расчёт межкомнатных дверей на квартиру',...roomList()];
  for(const b of cfg){const d=cardData.get(b.key);parts.push('\n'+b.title+': '+(d?.quote?d.quote.summary:'Расчёт не готов'));if(d?.approx)parts.push('Цена предварительная, согласовать с менеджером.')}
  parts.push('\nАкция UTDOORS: условия уточнить. Установка, доставка и фурнитура отдельно.');return parts.join('\n')
 }
@@ -317,11 +347,16 @@ function factory(key){
 function source(key){
  return once('catalog/'+key,async()=>{
   if(key==='furnitura'){
-   const [meta,last]=await Promise.all([json(key,'products-0'),json(key,'products-1')]);
+   const [meta,last,specs]=await Promise.all([json(key,'products-0'),json(key,'products-1'),json(key,'specs').catch(()=>null)]);
    const products=meta.rows.concat(last.rows).map(row=>{
     const p=Object.fromEntries(meta.columns.map((k,i)=>[k,row[i]]));
     // Как в furnitura/catalog.js, до сверки спорной ширины петли.
     if(p.id==='45463')p.name=p.name.replace(' 102х76х3','');
+    // Только монтажные ограничения. Не переносим спорные размеры петель, гарантии или нагрузку.
+    const allowed=['Совместимость','Тип дверей','Толщина двери','Тип крепления ручки','Размер сечения квадрата ручки'];
+    const known=(specs?.rows?.[p.id]||[]).map(i=>specs.dictionary?.[i]).filter(pair=>pair&&allowed.includes(pair[0]));
+    p.fit=Object.fromEntries(known);
+    if(p.id==='61001'&&!p.fit['Совместимость'])p.fit['Совместимость']='Только SET1';
     return p;
    });
    if(products.length!==meta.order.all.length||new Set(products.map(p=>p.id)).size!==products.length)throw Error('Фурнитура');
@@ -337,7 +372,12 @@ function source(key){
  });
 }
 function storePlan(){
- try{localStorage.setItem(projectKey,JSON.stringify(plan))}
+ try{
+  // В fbf6915 нет поддержки паузы. Даже при откате там появятся только активные позиции.
+  const parts=[],paused=[];
+  plan.parts.forEach((r,i)=>r.excluded===true?paused.push({i,r}):parts.push(r));
+  localStorage.setItem(projectKey,JSON.stringify({...plan,parts,paused}));
+ }
  catch{$('#pd-storage').textContent='Не удалось сохранить выбор в браузере. Оставьте страницу открытой.'}
 }
 function check(title,checked,change){
@@ -356,15 +396,30 @@ function display(kind,p){
 function attachPart(r){
  const {kind}=r,entry=kind==='entry',hardware=kind==='furnitura';
  const box=el('article','pd-extra'),heading=el('h3','',sections[kind]),top=el('div','pd-fields');
- const choose=el('div'),fields=el('div','pd-fields'),details=el('div','pd-details');
- const state={lines:[],error:'Выберите товар.'};editors.set(r,state);
+ const choose=el('div','pd-choose'),fields=el('div','pd-fields'),details=el('div','pd-details');
+ const state={lines:[],error:'Выберите товар.',focus:()=>box.querySelector('[data-field=product]')||room};editors.set(r,state);
  box.dataset.kind=kind;
  const remove=action('Убрать',()=>{
   plan.parts.splice(plan.parts.indexOf(r),1);editors.delete(r);box.remove();
   storePlan();renderBudget();$('#pd-tools [data-kind="'+kind+'"]').focus();
  });
  remove.setAttribute('aria-label','Убрать · '+sections[kind]);heading.append(remove);
- box.append(heading,top,choose,fields,details);$('#pd-lines').append(box);
+ const tools=el('div','pd-actions'),away=el('div','pd-saved');
+ const pause=action('',()=>{r.excluded=!r.excluded;storePlan();showPart();renderBudget()});
+ const duplicate=action('Копировать',()=>{
+  const next=JSON.parse(JSON.stringify(r));next.excluded=false;
+  plan.parts.push(next);storePlan();goTo(attachPart(next));
+ });
+ duplicate.title='Скопировать комплект для другой комнаты';
+ tools.append(pause,duplicate,action('К смете ↓',()=>goTo($('#pd-estimate'))));
+ box.append(heading,away,top,choose,fields,details,tools);$('#pd-lines').append(box);
+ function showPart(){
+  const off=r.excluded===true;
+  box.classList.toggle('is-away',off);away.hidden=!off;
+  away.textContent=off?['Отложено',r.room,state.lines[0]?.title||state.error].filter(Boolean).join(' · '):'';
+  pause.textContent=off?'Вернуть в смету':'Отложить';
+  duplicate.hidden=off||!state.lines.length;
+ }
  const room=el('input');room.value=r.room||'';room.maxLength=48;room.placeholder='Например, кухня';
  room.oninput=()=>{r.room=room.value;storePlan();renderBudget()};
  if(entry){
@@ -375,8 +430,8 @@ function attachPart(r){
  }
  top.append(makeLabel('Помещение, если нужно',room));
  let model,db,revision=0;
- function set(lines=[],error='',text='',url=''){
-  Object.assign(state,{lines,error});details.textContent=error||text;
+ function set(lines=[],error='',text='',url='',extra=''){
+  Object.assign(state,{lines,error,extra});showPart();details.textContent=error||text;
   if(url){
    const a=el('a','','Открыть товар →');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
    details.append(el('br'),a);
@@ -429,10 +484,10 @@ function attachPart(r){
    r.id=model?id(model):'';r.section=model?.section||'';
    if(kind==='laminat'){
     r.values.underlay=r.values.underlay||'';
-    if(model)r.values.reserve=db.api.partner(model,db.products)?'0.07':'0.05';
+    if(model&&!r.values.fixedReserve)r.values.reserve=db.api.partner(model,db.products)?'0.07':'0.05';
    }
-   if(kind==='linoleum')r.values.roll='auto';
-   if(entry&&r.key==='vandraft')r.values={};
+   if(kind==='linoleum'&&!model?.widths.some(x=>String(x)===r.values.roll))r.values.roll='auto';
+   // Конструктор сам проверяет допустимые панели, ручку, опции и молдинг новой модели.
    if(entry&&!model)r.values={};
    populatePicker();draw('product');
   };
@@ -447,7 +502,7 @@ function attachPart(r){
   function field(key,title,options,initial,inputMode='decimal'){
    if(v[key]==null)v[key]=initial;
    const input=options?select(options,v[key]):el('input');input.dataset.field=key;
-   const recalc=()=>{v[key]=input.value;storePlan();calculate()};
+   const recalc=()=>{v[key]=input.value;if(key==='reserve')v.fixedReserve=true;storePlan();calculate()};
    if(options)input.onchange=recalc;
    else{input.inputMode=inputMode;input.value=v[key];input.maxLength=14;input.oninput=recalc}
    fields.append(makeLabel(title,input));return input;
@@ -505,15 +560,22 @@ function attachPart(r){
      return prod?{...x,productUrl:origins+r.key+'?floor='+encodeURIComponent(prod.key)}:x;
     });
     const details=[q.summary,q.warning&&!q.summary.includes(q.warning)?q.warning:'',q.underlay?.compatibility].filter(Boolean).join('\n');
-    return set(lines,'',details,url.href);
+    const extra=[q.warning,q.underlay?.compatibility,
+     q.coverage?'Покрытие '+q.coverage.toLocaleString('ru-RU',{maximumFractionDigits:6})+' м² · остаток '+q.leftover.toLocaleString('ru-RU',{maximumFractionDigits:6})+' м²':'',
+     kind==='linoleum'?'Подбор ширины — '+(v.roll==='auto'?'экономичный':'вручную'):''
+    ].filter(Boolean).join('\n');
+    return set(lines,'',details,url.href,extra);
    }
    if(!/^\d+$/.test(v.qty)||!(+v.qty>=1&&+v.qty<=1e8))return set([],'Введите целое количество от 1 до 100 000 000.');
    url.searchParams.set('item',p.id);
    const line={sku:p.id,quantity:+v.qty,unit:'шт.',quantityStep:1};
    if(hardware){
     const options={'Артикул':p.id,'Производитель':p.brand,'Раздел':db.categories[p.categories[0]],'Цвет':p.color};
+    const note='Уточнить у менеджера по выбранной двери и креплениям';
+    Object.assign(options,p.fit,{'Проверка комплекта':note});
+    const limits=Object.entries(p.fit).map(([k,v])=>k+' — '+v).join(' · ');
     const image=p.photos[0]?'https://tlock.ru/photo_bank/'+p.id+'_'+p.photos[0]+'.jpg':'';
-    return set([{...line,id:'furn:'+p.id,title:p.name,price:0,pricePending:true,category:'Фурнитура',options,image,productUrl:url.href}],'',display(kind,p)+' · Цена и совместимость по запросу.',url.href);
+    return set([{...line,id:'furn:'+p.id,title:p.name,price:0,pricePending:true,category:'Фурнитура',options,image,productUrl:url.href}],'',[display(kind,p),limits,'Цена по запросу. '+note+'.'].filter(Boolean).join('\n'),url.href);
    }
    if(config.error)return set([],config.error);
    url.searchParams.set('section',r.section);
@@ -530,7 +592,7 @@ function attachPart(r){
  load();return top.querySelector('select,input');
 }
 function compose(){
- const lines=[],api=window.MDPCart;
+ const lines=[],owners=[],api=window.MDPCart;
  if(!api?.previewMany||!api?.addMany)throw Error('Для переноса проекта нужна общая корзина. Проверьте подключение и повторите.');
  if(plan.brand){
   const d=cardData.get(plan.brand),q=d?.quote;
@@ -538,40 +600,130 @@ function compose(){
   const roomNames=rows.map((r,i)=>(i+1)+'. '+(r.name||'Комната')).join(' · ');
   const query={utdoors:'utdoor',vfd:'vfdoor',albero:'aldoor'}[plan.brand];
   const productUrl=origins+plan.brand+'?'+query+'='+encodeURIComponent(d.selected);
+  owners.push({focus:()=>d.select,rooms:true,extra:[...roomList(),q.summary].join('\n')});
   lines.push({...q.cartItem,productUrl,options:{...q.cartItem.options,'Помещения':roomNames,...(d.approx?{'Расчёт':'Предварительная цена'}:{})}});
  }
  for(const r of plan.parts){
+  if(r.excluded===true)continue;
   const part=editors.get(r);
   if(!part?.lines.length)throw Error(sections[r.kind]+' · '+(part?.error||'Ожидаем данные…'));
   for(const x of part.lines){
+   owners.push({focus:part.focus,extra:x===part.lines[0]?part.extra:''});
    const room=String(r.room||'').trim();
-   lines.push(room?{...x,options:{...x.options,'Помещение':room}}:x);
+   lines.push(room?{...x,options:{...x.options,'Помещение':room}}:{...x});
   }
  }
  if(!lines.length)throw Error('Выберите комплект или добавьте товар в проект.');
  for(const key of plan.services){
   if(key==='entry'&&lines.some(x=>/монтаж входной двери/i.test(x.options?.['Дополнительные опции']||'')))throw Error('Монтаж входной двери уже включён в комплектацию. Снимите его в блоке услуг или в конструкторе.');
+  owners.push({focus:()=>$('#pd-services [data-service="'+key+'"]')});
   lines.push({id:'service-'+key,title:services[key],category:'Услуги',quantity:1,unit:'усл.',pricePending:true,options:{'Условия':'Согласовать объём и стоимость по проекту'}});
+ }
+ // Две позиции в проекте могут относиться к разным дверям. Уточняем только явные ограничения.
+ const otherSets=lines.filter(x=>x.category==='Фурнитура'&&/Comfort-PRO\.SET[2-5]\./i.test(x.title));
+ const track=lines.find(x=>x.category==='Фурнитура'&&x.sku==='61001');
+ if(track){
+  const pair=otherSets.filter(x=>!x.options['Помещение']||!track.options['Помещение']||
+    norm(x.options['Помещение'])===norm(track.options['Помещение']));
+  if(pair.length){
+   const msg='Направляющая 61001 подходит только к SET1. Не объединяйте с '+pair.map(x=>x.sku).join(', ')+'. Уточните комплектацию.';
+   track.options={...track.options,'Важно':msg};
+  }
  }
  // Защита от слияния двух отдельных отрезов, комплектов и одинаковых артикулов для разных комнат.
  const batch=lines.map((x,i)=>({...x,id:'project-'+plan.token+'-'+(i+1),projectId:plan.token,catalogId:x.id}));
- return {batch,quote:api.previewMany(batch)};
+ return {batch,quote:api.previewMany(batch),owners};
+}
+// Карточка сметы, TXT и печать используют одну и ту же проверенную корзиной выборку.
+// Не переносим в неё отложенные товары, другие фабрики из сравнения или прежнюю корзину.
+function goTo(node){
+ if(!node)return;
+ node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
+}
+function overview(){
+ const {batch,quote:q,owners}=compose();
+ const from=batch.some(x=>/стоимость от /i.test(x.options?.['Расчёт']||''));
+ const total=q.knownCents?(from?'от ':'')+budgetMoney(q.knownCents/100):'По запросу';
+ const count=plan.parts.filter(r=>r.excluded).length;
+ const alert=batch.find(x=>x.sku==='61001')?.options?.['Важно'];
+ const note=(alert?alert+' ':'')+(q.pendingCount?'По запросу '+q.pendingCount+' поз. Их стоимость не входит в сумму. ':'')+
+   (count?'Отложено и исключено из сметы: '+count+'. ':'')+'Итог, наличие и сроки подтвердит менеджер.';
+ const items=q.items.map((x,i)=>{
+  const raw=batch[i],o=raw.options||{},owner=owners[i];
+  const qty=x.quantity.toLocaleString('ru-RU',{maximumFractionDigits:6})+' '+x.unit;
+  const amount=(/стоимость от /i.test(o['Расчёт']||'')?'от ':'')+budgetMoney(x.lineTotal);
+  const repeated=owner.rooms?['Проём','Проёмы','Помещения','Погонаж','Состав']:['Помещение'];
+  const fields=Object.entries(o).filter(([k,v])=>v!=null&&v!==''&&!repeated.includes(k)).map(([k,v])=>k+' — '+v);
+  const body=[
+   x.sku&&!o['Артикул']?'Код позиции — '+x.sku:'',
+   x.dimensions&&!owner.rooms&&!o['Размер']?'Размер — '+x.dimensions:'',
+   // Стоимость пачки может содержать доли копейки. Не умножаем отображаемую округлённую цену.
+   x.pricePending?'Цена по запросу':x.quantity!==1&&!raw.pricePerM2?qty+' × '+budgetMoney(x.price):'',
+   ...fields,owner.extra
+  ].filter(Boolean).join('\n');
+  return {title:x.title,subtitle:[o['Помещение'],qty].filter(Boolean).join(' · '),amount,body,owner,url:raw.productUrl};
+ });
+ return {items,total,note};
+}
+function showReview(list,row){
+ const details=el('details','pd-review'),summary=el('summary','pd-line');
+ const name=el('span','',row.title);
+ name.append(el('small','',row.subtitle));
+ summary.append(name,el('strong','',row.amount));
+ const edit=action('Изменить',()=>goTo(row.owner.focus()));
+ edit.setAttribute('aria-label','Изменить · '+row.title);
+ details.append(summary,el('div','pd-spec',row.body),edit);
+ if(row.url){
+  const link=el('a','pd-link secondary','Открыть товар ↗');
+  link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';
+  details.append(link);
+ }
+ if(row.owner.rooms)details.append(action('Замеры',()=>goTo($('#pd-rows input'))));
+ list.append(details);
+}
+function exportPlan(pdf){
+ try{
+  const {items,total,note}=overview();
+  const heading='Проект квартиры · '+new Date().toLocaleDateString('ru-RU');
+  const label='Предварительная сумма · '+total;
+  const shop='Магазин дверей и пола · +7 916 837-19-59';
+  const lines=items.map((r,i)=>({name:(i+1)+'. '+r.title,details:[r.subtitle+' · '+r.amount,r.body,r.url].filter(Boolean).join('\n')}));
+  if(!pdf){
+   const text=[heading,shop,label,note,...lines.map(x=>x.name+'\n'+x.details)].join('\n\n');
+   const a=el('a');a.download='Проект квартиры.txt';
+   a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return;
+  }
+  const win=window.open('','_blank');
+  if(!win)throw Error('Разрешите всплывающее окно для печати или сохраните TXT.');
+  win.opener=null;
+  const doc=win.document;doc.documentElement.lang='ru';doc.title='Проект квартиры';
+  const meta=el('meta');meta.name='viewport';meta.content='width=device-width, initial-scale=1';
+  const css=el('style');css.textContent=`
+   body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#271d13;overflow-wrap:anywhere}
+   button{padding:14px 20px;border:0;border-radius:28px;background:#302319;color:#fce0ac;cursor:pointer;font:inherit}
+   h1{font:30px Georgia,serif}h2{font-size:17px;border-top:1px solid #bc9456;padding-top:12px;break-after:avoid}
+   p{white-space:pre-wrap}strong{font-size:20px}@page{size:A4;margin:16mm}
+   @media print{body{margin:0;padding:0;font:10pt/1.42 Arial,sans-serif}button{display:none}h2{font-size:12pt}}
+  `;doc.head.append(meta,css);
+  const print=el('button','','Печать / Сохранить в PDF');print.onclick=()=>win.print();
+  doc.body.append(print,el('h1','',heading),el('p','',shop),el('strong','',label),el('p','',note));
+  for(const item of lines)doc.body.append(el('h2','',item.name),el('p','',item.details));
+ }catch(e){result.textContent=e.message||'Не удалось открыть документ. Сохраните TXT.'}
 }
 function transferred(){return window.MDPCart?.getItems?.().some(x=>x.projectId===plan.token)}
 function renderBudget(){
  const sum=$('#pd-amount'),list=$('#pd-breakdown'),info=$('#pd-info');
- submit.disabled=true;list.replaceChildren();sum.textContent='—';result.textContent='';
+ const pdf=$('#pd-pdf'),txt=$('#pd-txt'),hint=$('#pd-hint');
+ pdf.disabled=txt.disabled=hint.hidden=submit.disabled=true;
+ list.replaceChildren();sum.textContent='—';result.textContent='';
  try{
-  const {quote:q,batch}=compose();
-  for(const [i,x] of q.items.entries()){
-   const line=el('div','pd-line'),name=el('span','',x.title);
-   name.append(el('small','',(batch[i].options?.['Помещение']?batch[i].options['Помещение']+' · ':'')+x.quantity.toLocaleString('ru-RU',{maximumFractionDigits:6})+' '+x.unit));
-   line.append(name,el('strong','',budgetMoney(x.lineTotal)));list.append(line);
-  }
-  const from=batch.some(x=>/стоимость от /i.test(x.options?.['Расчёт']||''));
-  sum.textContent=q.knownCents?(from?'от ':'')+budgetMoney(q.knownCents/100):'По запросу';
-  info.textContent=(q.pendingCount?'По запросу '+q.pendingCount+' поз. Их стоимость не входит в сумму. ':'')+
-    'Итог, наличие и сроки подтвердит менеджер. В корзине сохранятся и ранее добавленные товары.';
+  const {items,total,note}=overview();
+  hint.textContent='Позиций в смете — '+items.length+'. Откройте нужную строку для просмотра или изменения.';
+  for(const row of items)showReview(list,row);
+  sum.textContent=total;
+  info.textContent=note+' В корзине сохранятся и ранее добавленные товары.';
+  pdf.disabled=txt.disabled=hint.hidden=false;
   if(transferred())result.textContent='Проект уже в корзине. Для повторного переноса сначала уберите его прежние позиции из корзины.';
   else submit.disabled=false;
  }catch(e){info.textContent=e.message}
@@ -592,6 +744,11 @@ function transfer(){
 function initBudget(){
  try{
   const saved=JSON.parse(localStorage.getItem(projectKey));
+  if(Array.isArray(saved?.parts)&&Array.isArray(saved.paused)){
+   for(const parked of saved.paused){
+    if(parked?.r?.excluded===true&&Number.isInteger(parked.i)&&parked.i>=0&&parked.i<=saved.parts.length)saved.parts.splice(parked.i,0,parked.r);
+   }
+  }
   if(saved&&/^[a-z0-9]+-[a-z0-9]+$/.test(saved.token)&&Array.isArray(saved.parts)&&Array.isArray(saved.services)
    &&saved.parts.every(r=>r&&Object.hasOwn(sections,r.kind)&&(r.kind==='entry'?(!r.key||Object.hasOwn(entrances,r.key)):r.kind===r.key)&&r.values&&typeof r.values==='object')){
    plan.token=saved.token;plan.parts=saved.parts;
@@ -616,6 +773,8 @@ function initBudget(){
   });
   label.firstChild.dataset.service=key;$('#pd-services').append(label);
  }
+ $('#pd-pdf').onclick=()=>exportPlan(true);
+ $('#pd-txt').onclick=()=>exportPlan(false);
  submit.onclick=transfer;
  $('#pd-open').onclick=()=>{if(window.MDPCart?.open)window.MDPCart.open();else renderBudget()};
  for(const r of plan.parts)attachPart(r);
