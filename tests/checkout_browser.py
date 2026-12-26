@@ -27,6 +27,8 @@ PAGE = """<!doctype html><html lang="ru"><meta charset="UTF-8">
 <script defer src="/checkout.js"></script><script defer src="/checkout.js"></script>
 <main id="mdp-checkout-root"></main>
 <section id="rec7277798101"><form class="js-form-proccess" method="post">
+<div class="t-form__successbox js-successbox" style="display:none">Тестовый ответ формы</div>
+<div class="t-form__inputsbox">
 <input type="hidden" name="formservices[]" value="test-only">
 <input type="hidden" name="mdp_kind" value="quote">
 <input type="hidden" name="mdp_ref">
@@ -51,6 +53,7 @@ PAGE = """<!doctype html><html lang="ru"><meta charset="UTF-8">
 Даю согласие на обработку данных для расчёта</label></div>
 <div class="t-form__submit"><button type="submit" class="t-submit">Отправить расчёт на уточнение</button></div>
 <div role="status" id="mock"></div>
+</div>
 </form></section>
 <script>
 window.received=[];window.updates=0;
@@ -98,7 +101,7 @@ def exercise(browser,width,out):
     q=p.locator
     submit=q('.t-submit')
     consent=q('[name=mdp_consent]')
-    carry=q('[value=Занос]')
+    carry=q('[type=checkbox][value=Занос]')
     assert submit.is_disabled() and not consent.is_checked()
     assert ev('MDPCart.previewMany([{id:"test",title:"test",price:0.1,quantity:3}]).knownCents')==30
     assert ev('localStorage.getItem("mdp_cart_v1")') is None
@@ -153,8 +156,8 @@ def exercise(browser,width,out):
     q('#how').select_option('Доставка')
     assert carry.is_visible() and q('#where').is_visible() and not q('#floor').is_visible()
     carry.check()
-    q('[value=Замер]').check()
-    q('[value=Монтаж]').check()
+    q('[type=checkbox][value=Замер]').check()
+    q('[type=checkbox][value=Монтаж]').check()
     submit.click()
     assert ev('document.activeElement.id')=='floor'
     q('#where').fill('Район 1')
@@ -253,7 +256,7 @@ def large(browser,out):
     assert not p.evaluate('received.length')
     q('#city').fill('Москва')
     q('#how').select_option('Доставка')
-    q('[value=Монтаж]').check()
+    q('[type=checkbox][value=Монтаж]').check()
     with p.expect_download() as down:q('[data-mcx=txt]').click()
     dest=out/'large.txt'
     down.value.save_as(dest)
@@ -368,7 +371,7 @@ def receipt(browser):
         q('#phone').fill('000 000-00-00')
         q('#city').fill('Коломна')
         q('#how').select_option('Доставка')
-        q('[value=Занос]').check()
+        q('[type=checkbox][value=Занос]').check()
         q('#floor').fill('5')
         q('#lift').select_option('Пассажирский')
         q('[name=mdp_consent]').check()
@@ -438,6 +441,182 @@ def receipt(browser):
     print('PASS missing submit runtime blocks fallback POST, stale response ignored for modified cart')
     print('PASS mock form: duplicate after 4s blocked, error, same payload on explicit retry, timeout 45s, refresh lock, intake signal only, no order')
 
+def new_inquiry(browser,width,out):
+    """Same cart, two real user intents. Only the local form fixture receives events."""
+    p,errors=open_page(browser,width)
+    ev,q=p.evaluate,p.locator
+    ev('a=>MDPCart.addMany(a)',ROWS)
+    original=ev('localStorage.mdp_cart_v1')
+    consent=q('[name=mdp_consent]')
+    code=q('[name=mdp_ref]')
+    calc=q('[name=mdp_calc]')
+    submit=q('.t-submit')
+    new=q('[data-mcx=new]')
+    retry=q('[data-mcx=retry]')
+    first=code.input_value()
+
+    def signal(name):
+        ev("name=>document.forms[0].dispatchEvent(new CustomEvent('tildaform:after'+name,{bubbles:true}))",name)
+
+    def basket():
+        assert ev('localStorage.mdp_cart_v1')==original
+        assert ev('MDPCart.getQuoteSnapshot().knownCents')==491591
+        assert ev('MDPCart.getPendingCount()')==1 and q('.mcx-row').count()==3
+
+    def blocked(count):
+        ev("document.querySelector('.t-submit').click();document.forms[0].requestSubmit()")
+        assert ev('received.length')==count
+        basket()
+
+    def details(city,delivery):
+        q('#who').fill('SampleOnly')
+        q('#phone').fill('000 000-00-00')
+        q('#city').fill(city)
+        q('#how').select_option(delivery)
+
+    details('Коломна','Доставка')
+    q('[type=checkbox][value=Занос]').check()
+    q('#where').fill('Район 31')
+    q('#floor').fill('5')
+    q('#lift').select_option('Грузовой')
+    consent.check()
+    submit.click()
+    assert ev('received.length')==1
+    assert new.count()==1 and (new.is_disabled() or not new.is_visible())
+    new.evaluate('b=>b.click()')
+    assert code.input_value()==first
+    blocked(1)
+    signal('error')
+    retry.click()
+    submit.click()
+    assert ev('received.length')==2 and ev('received[0]')==ev('received[1]')
+    signal('success')
+    signal('error')
+    assert new.is_visible() and new.is_enabled() and new.inner_text().strip()=='Начать новый расчёт'
+    assert submit.is_disabled() and not retry.is_visible()
+    blocked(2)
+    # An edit or native reset must never unlock an already accepted calculation.
+    ev("""()=>{const f=document.forms[0]; f.reset();
+       f.elements.mdp_city.value='Москва'; f.elements.mdp_delivery.value='По согласованию';
+       f.querySelector('[type=checkbox][value=Монтаж]').checked=true;
+       f.dispatchEvent(new Event('change',{bubbles:true}));}""")
+    assert code.input_value()==first and submit.is_disabled()
+    blocked(2)
+    p.reload()
+    assert code.input_value()==first and submit.is_disabled() and not retry.is_visible()
+    blocked(0)
+    assert new.is_visible() and new.is_enabled()
+    narrow(p)
+    if width in (390,1366):p.screenshot(path=out/f'accepted-{width}.png',full_page=True)
+    # Start deliberately, without editing the saved basket or accepting on the customer's behalf.
+    new.focus()
+    p.keyboard.press('Enter')
+    second=code.input_value()
+    assert re.fullmatch('MDP-[0-9A-F]{16}',second) and second!=first
+    assert second in q('.mcx-ref').inner_text() and second in calc.input_value() and first not in calc.input_value()
+    assert not consent.is_checked() and not retry.is_visible()
+    assert ev('received.length')==0
+    basket()
+    signal('success')
+    assert code.input_value()==second and submit.is_enabled()
+    p.reload()
+    assert code.input_value()==second and not consent.is_checked()
+    details('Коломна','Доставка')
+    q('[type=checkbox][value=Занос]').check()
+    q('#where').fill('Район 31')
+    q('#floor').fill('5')
+    q('#lift').select_option('Грузовой')
+    q('#city').fill('Москва')
+    assert all(not q('#'+x).input_value() for x in ('floor','lift','where'))
+    q('#how').select_option('По согласованию')
+    assert not q('[type=checkbox][value=Занос]').is_checked()
+    q('[type=checkbox][value=Монтаж]').check()
+    assert not consent.is_checked() and code.input_value()==second
+    blocked(0)
+    consent.check()
+    submit.click()
+    sent=ev('received')
+    assert len(sent)==1 and sent[0]['mdp_ref']==second and second in sent[0]['mdp_calc']
+    assert sent[0]['mdp_city']=='Москва' and sent[0]['mdp_delivery']=='По согласованию'
+    assert sent[0]['mdp_services']=='Монтаж' and sent[0]['mdp_consent']=='yes'
+    assert all(k not in sent[0] for k in ('mdp_address','mdp_floor','mdp_elevator'))
+    assert '4915,91' in re.sub(r'\s','',sent[0]['mdp_calc'])
+    ev("""()=>{const f=document.forms[0]; f.classList.add('js-send-form-success');
+        f.querySelector('.t-form__inputsbox').style.display='none';
+        f.querySelector('.t-form__successbox').style.display='block';}""")
+    signal('success')
+    blocked(1)
+    assert not submit.is_visible() and q('.t-form__successbox').is_visible()
+    assert new.is_visible() and not retry.is_visible()
+    assert ev('![JSON.stringify(localStorage),JSON.stringify(sessionStorage)].some(x=>["SampleOnly","Район 31","Коломна","Москва","+70000000000"].some(v=>x.includes(v)))')
+    # A new request after success must reset a currently checked box, even without reload.
+    new.click()
+    assert code.input_value() not in (first,second) and not consent.is_checked()
+    assert submit.is_enabled() and submit.is_visible() and not q('.t-form__successbox').is_visible()
+    assert q('#city').is_visible() and ev('document.activeElement.id')=='city'
+    assert not q('form.js-send-form-success').count()
+    assert ev('received.length')==1
+    basket()
+    narrow(p)
+    assert not errors,errors
+    p.context.close()
+    print('PASS',width,'new calculation, two cities, independent consent, delivery cleanup, error retry, locked success across reset and reload, cart unchanged',flush=True)
+
+
+def changed_retry(browser,width):
+    p,errors=open_page(browser,width)
+    ev,q=p.evaluate,p.locator
+    ev('a=>MDPCart.addMany(a)',ROWS)
+    before=ev('localStorage.mdp_cart_v1')
+    code=q('[name=mdp_ref]')
+    first=code.input_value()
+    submit=q('.t-submit')
+    consent=q('[name=mdp_consent]')
+    new=q('[data-mcx=new]')
+    q('#who').fill('SampleOnly')
+    q('#phone').fill('000 000-00-00')
+    q('#city').fill('Коломна')
+    q('#how').select_option('По согласованию')
+    consent.check()
+    submit.click()
+    ev("document.forms[0].dispatchEvent(new CustomEvent('tildaform:aftererror',{bubbles:true}))")
+    assert new.is_visible() and new.is_enabled()
+    q('[data-mcx=retry]').click()
+    assert new.is_visible() and submit.is_enabled()
+    def reject_modified():
+        consent.check()
+        ev('document.forms[0].requestSubmit()')
+        assert ev('received.length')==1 and code.input_value()==first and new.is_enabled()
+    q('#city').fill('Москва')
+    reject_modified()
+    q('#city').fill('Коломна')
+    q('#how').select_option('Доставка')
+    reject_modified()
+    q('#how').select_option('По согласованию')
+    q('[type=checkbox][value=Замер]').check()
+    reject_modified()
+    q('[type=checkbox][value=Замер]').uncheck()
+    consent.check()
+    assert submit.is_enabled()
+    # A refresh must not make the old code usable for a different delivery.
+    p.reload()
+    assert code.input_value()==first
+    if q('[data-mcx=retry]').is_visible():q('[data-mcx=retry]').click()
+    q('#who').fill('SampleOnly')
+    q('#phone').fill('000 000-00-00')
+    q('#city').fill('Москва')
+    q('#how').select_option('Доставка')
+    consent.check()
+    ev('document.forms[0].requestSubmit()')
+    assert ev('received.length')==0 and code.input_value()==first
+    new.click()
+    assert not consent.is_checked() and code.input_value()!=first
+    assert ev('localStorage.mdp_cart_v1')==before and ev('received.length')==0
+    assert not errors,errors
+    p.context.close()
+    print('PASS',width,'retry rejects changed city, delivery or services; refresh retains retry protection',flush=True)
+
+
 def navigation(browser):
     p,errors=open_page(browser,390,markup=PAGE.replace('src="/cart.js"','src="/no.js"'))
     p.evaluate("history.replaceState(null,'','/catalog')")
@@ -460,7 +639,8 @@ if __name__=='__main__':
     args=parser.parse_args()
     args.out.mkdir(exist_ok=True,parents=True)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'))
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),
+            args=['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'])
         print('Chromium',browser.version,flush=True)
         batch(browser)
         large(browser,args.out)
@@ -474,5 +654,7 @@ if __name__=='__main__':
                 p.screenshot(path=args.out/f'before-{width}.png',full_page=True)
                 p.context.close()
             exercise(browser,width,args.out)
+            new_inquiry(browser,width,args.out)
+            if width in (390,1366):changed_retry(browser,width)
         receipt(browser)
         browser.close()

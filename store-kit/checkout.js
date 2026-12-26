@@ -1,4 +1,4 @@
-/* MDP Checkout — preliminary calculation intake, v1.2.
+/* MDP Checkout — preliminary calculation intake, v1.3.
  * Binds an explicitly configured native Tilda form. No direct endpoint,
  * payment, stock claims, or frontend-generated order confirmation.
  */
@@ -48,7 +48,7 @@
       'Позиций с ценой по запросу: '+s.pendingCount,
       'Не является заказом. Наличие, доставка, занос и монтаж согласовываются отдельно.'].join('\n');
   }
-  function reference(s) {
+  function reference(s,replaceRef) {
     // Keep the same identifier for retries/refreshes of the same selection.
     // Only a non-personal reference and short fingerprint are kept in sessionStorage.
     const input=JSON.stringify(s); let h=2166136261;
@@ -56,12 +56,23 @@
     const key=(h>>>0).toString(16)+'-'+input.length;
     try {
       const previous=JSON.parse(sessionStorage.getItem('mdp_checkout_ref_v1')||'null');
-      if(previous && previous.fingerprint===key && /^MDP-[A-F0-9]{16}$/.test(previous.ref))return previous.ref;
+      if(!replaceRef && previous && previous.fingerprint===key && /^MDP-[A-F0-9]{16}$/.test(previous.ref))return previous.ref;
     }catch{}
     if(!window.crypto || typeof crypto.getRandomValues!=='function')throw Error('Не удалось создать номер расчёта.');
     const ref='MDP-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+    if(ref===replaceRef)throw Error('Не удалось создать новый номер. Повторите попытку.');
     try{sessionStorage.setItem('mdp_checkout_ref_v1',JSON.stringify({fingerprint:key,ref}));}catch{}
     return ref;
+  }
+  // Compare the actual native fields. Do not write form values to browser storage.
+  function requestTerms(form){
+    syncNativeFields(form);
+    return JSON.stringify(['name','phone','city','delivery','address','floor','elevator']
+      .map(k=>control(form,k).disabled?'':value(form,k)).concat(checked(form).sort()));
+  }
+  async function termsDigest(ref,terms){
+    const data=new TextEncoder().encode(ref+'\n'+terms);
+    return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',data))));
   }
   const buttons='button[type="submit"],input[type="submit"],button:not([type])';
   const fields=['ref','calc','kind','name','phone','city','delivery','address','floor','elevator','services','consent'];
@@ -187,6 +198,8 @@ form[data-mdp-quote-bound] [data-mcx=retry]:not([hidden]){display:block;width:10
 #mdp-checkout-root .mcx-button:first-child,form[data-mdp-quote-bound] .t-submit{background:#20221f!important;color:#edce9b!important}
 #mdp-checkout-root .mcx-button:hover:not(:disabled),form[data-mdp-quote-bound] .t-submit:hover:not(:disabled){background:#edce9b!important;color:#20221f!important}
 #mdp-checkout-root .mcx-button:disabled,form[data-mdp-quote-bound] .t-submit:disabled{opacity:.55;cursor:default}
+#mdp-checkout-root [data-mcx=new]{width:100%;grid-column:1/-1;background:#f9f0de;color:#52391b}
+#mdp-checkout-root [data-mcx=new][hidden]{display:none!important}
 #mdp-checkout-root .mcx-talk{display:inline-flex;align-items:center;min-height:46px;margin:2px 30px 18px;color:#79532b!important;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #mdp-checkout-root .mcx-status,form[data-mdp-quote-bound] .mcx-status{font:15px/1.5 Arial,sans-serif;color:#55554d;margin:16px 30px 0}
 form[data-mdp-quote-bound] .mcx-status{margin:0 0 14px}
@@ -245,6 +258,9 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
       const b=e('button','mcx-button',label);b.type='button';b.dataset.mcx=name;action.append(b);return b;
     };
     const edit=button('Открыть корзину','cart'),copy=button('Скопировать','copy'),download=button('Скачать TXT','txt'),pdf=button('Печать / PDF','pdf');
+    // Outside the native form: the success screen can hide its entire input area.
+    const startNew=button('Начать новый расчёт','new');
+    startNew.hidden=true;
     edit.onclick=()=>window.MDPCart?.open();
     const message=e('p','mcx-status');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
     const talk=e('a','mcx-talk','Написать Александру');talk.href='https://t.me/Van_Aleksandr_Z';talk.target='_blank';talk.rel='noopener noreferrer';
@@ -261,6 +277,7 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
     // A session marker protects a repeated click or refresh. No contact data or order status.
     const receiptKey='mdp_checkout_attempt_v1';
     let attempt=null,timer=0,awaitingSignal=false;
+    let retryRef='',sentTerms='',checkedTerms='',match=false;
     try{
       const a=JSON.parse(sessionStorage.getItem(receiptKey));
       if(a&&/^MDP-[0-9A-F]{16}$/.test(a.ref)&&['sending','unknown','accepted'].includes(a.state)){
@@ -273,30 +290,91 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
       attempt=a;
       try{if(a)sessionStorage.setItem(receiptKey,JSON.stringify(a));else sessionStorage.removeItem(receiptKey);}catch{}
     }
+    function sameRequest(){
+      const terms=requestTerms(form);
+      if(sentTerms)return terms===sentTerms;
+      // On refresh, verify a retyped request against the saved digest. Fail closed if
+      // unavailable (old versions, unavailable session storage or Web Crypto).
+      if(!attempt?.digest)return false;
+      if(checkedTerms!==terms){
+        checkedTerms=terms;
+        match=false;
+        const saved=attempt;
+        termsDigest(saved.ref,terms).then(digest=>{
+          if(saved!==attempt||checkedTerms!==terms||retryRef!==saved.ref)return;
+          match=digest===saved.digest;
+          checkSize();
+        }).catch(()=>{});
+      }
+      return match;
+    }
     function receipt(){
       const busy=attempt?.state==='sending';
       const state=busy||attempt?.ref===currentRef?attempt?.state:'';
-      retry.hidden=state!=='unknown';
+      const retrying=state==='unknown'&&retryRef===currentRef;
+      startNew.hidden=!state||!snapshotText;
+      startNew.disabled=busy;
+      retry.hidden=state!=='unknown'||retrying;
       form.setAttribute('aria-busy',String(busy));
       if(!state)return false;
+      if(retrying){
+        if(!sameRequest()){
+          setStatus('Для повтора нужны прежние данные и условия. Для другого города или услуг нажмите «Начать новый расчёт».',true);
+          return true;
+        }
+        setStatus('Проверьте условия и отправьте расчёт с прежним кодом ещё раз.');
+        return false;
+      }
       if(state==='sending')setStatus('Ждём ответ формы по расчёту '+attempt.ref+'. Корзина сохранена.');
-      if(state==='accepted')setStatus('Форма подтвердила приём расчёта '+attempt.ref+'. Заказ ещё не оформлен. Для уточнений напишите Александру и укажите код.');
+      if(state==='accepted')setStatus('Форма подтвердила приём расчёта '+attempt.ref+'. Заказ ещё не оформлен. Для другого города или услуг нажмите «Начать новый расчёт».');
       if(state==='unknown')setStatus('Нет подтверждения приёма '+attempt.ref+'. Корзина сохранена. Перед повтором уточните у Александра, получен ли расчёт.',true);
       return true;
     }
     function resolveAttempt(state){
       if(!awaitingSignal||!attempt||attempt.state==='accepted')return;
-      if(state==='accepted')awaitingSignal=false;
+      if(state==='accepted'){
+        awaitingSignal=false;retryRef=sentTerms=checkedTerms='';
+        match=false;
+        delete attempt.digest;
+      }
       const previous=attempt.ref;
-      remember({ref:previous,state});
+      remember({...attempt,state});
       form.removeAttribute('aria-busy');
       if(previous!==currentRef&&snapshotText)setStatus('Корзина изменилась. Проверьте новый расчёт.');
       checkSize();
     }
     retry.onclick=()=>{
       if(attempt?.ref!==currentRef||attempt.state!=='unknown'||!fresh())return;
-      awaitingSignal=false;remember(null);clickAt=submitAt=0;checkSize();setStatus('Проверьте условия и отправьте расчёт с прежним кодом ещё раз.');
-      form.querySelector(buttons)?.focus();
+      retryRef=currentRef;clickAt=submitAt=0;
+      checkSize();
+      if(ready)form.querySelector(buttons)?.focus();
+      else control(form,'city').focus();
+    };
+    startNew.onclick=()=>{
+      if(!form||!form.isConnected||!attempt||attempt.ref!==currentRef||
+         !['unknown','accepted'].includes(attempt.state)||!fresh())return;
+      let next;
+      try{next=reference(getSnapshot(),currentRef);}
+      catch(err){setStatus(err.message,true);return;}
+      awaitingSignal=false;
+      retryRef=sentTerms=checkedTerms='';
+      match=false;clickAt=submitAt=0;
+      remember(null);
+      currentRef=next;
+      clearNative();
+      // BF204N may have collapsed the fields after success. Keep its original
+      // controls and handlers; never submit or accept consent on this click.
+      form.classList.remove('js-send-form-success');
+      for(const node of form.querySelectorAll('.t-form__successbox,.js-successbox'))node.style.display='none';
+      for(const node of form.querySelectorAll('.t-form__inputsbox')){
+        node.style.removeProperty('display');
+        node.hidden=false;
+      }
+      for(const b of form.querySelectorAll(buttons))b.dataset.mdpDisabled='1';
+      dependent(form);
+      render();
+      if(ready)setStatus('Новый расчёт '+currentRef+'. Корзина сохранена. Проверьте город и услуги и подтвердите согласие заново.');
+      control(form,'city').focus();
     };
     const setStatus=(msg,bad=false)=>{
       for(const node of [message,formNote])if(node){
@@ -367,7 +445,7 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
           checkSize();
         }else setStatus('Приём расчётов на сайте пока недоступен. Скачайте расчёт и передайте его Александру.');
       }catch(err){
-        retry.hidden=true;clearNative();enable(false);list.replaceChildren();sum.textContent=ref.textContent='';
+        startNew.hidden=retry.hidden=true;clearNative();enable(false);list.replaceChildren();sum.textContent=ref.textContent='';
         lastFingerprint=currentRef='';
         if(waitForCart&&!window.MDPCart?.getQuoteSnapshot)setStatus('Загружаем товары из корзины…');
         else setStatus(err?.message||'Не удалось подготовить расчёт.',true);
@@ -388,7 +466,8 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
     function guard(event){
       const cancel=()=>{event.preventDefault();event.stopImmediatePropagation();};
       if(!form||!form.isConnected||!fresh()){cancel();return;}
-      if(attempt?.state==='sending'||attempt?.ref===currentRef){cancel();checkSize();return;}
+      if(attempt?.state==='sending'||(attempt?.ref===currentRef&&
+         !(attempt.state==='unknown'&&retryRef===currentRef))){cancel();checkSize();return;}
       if(form.method!=='post'||!form.querySelector('input[name="formservices[]"]:not([disabled])')?.value){
         cancel();enable(false);setStatus('Приём расчётов недоступен. Сохраните TXT или PDF и свяжитесь с Александром.',true);return;
       }
@@ -409,7 +488,17 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
       }
       if(event.type==='click'){clickAt=now;return;}
       submitAt=now;awaitingSignal=true;
-      remember({ref:currentRef,state:'sending'});
+      retryRef=checkedTerms='';match=false;
+      sentTerms=requestTerms(form);
+      const id=currentRef;
+      const digest=attempt?.ref===id?attempt.digest:undefined;
+      remember({ref:id,state:'sending',digest});
+      if(!digest)termsDigest(id,sentTerms).then(result=>{
+        if(attempt?.ref!==id||attempt.state==='accepted')return;
+        attempt.digest=result;
+        try{sessionStorage.setItem(receiptKey,JSON.stringify(attempt));}catch{}
+      }).catch(()=>{});
+
       // Let the native form finish serializing before disabling its submit button.
       timer=setTimeout(()=>resolveAttempt('unknown'),45000);
       receipt();
@@ -483,10 +572,10 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
       const actions=b.closest('.t-form__submit')||b;
       actions.before(formNote,retry);
       form.addEventListener('tildaform:aftersuccess',ev=>{
-        if(ev.target===form)resolveAttempt('accepted');
+        if(ev.target===form&&(!ev.detail?.mdp_ref||ev.detail.mdp_ref===attempt?.ref))resolveAttempt('accepted');
       });
       form.addEventListener('tildaform:aftererror',ev=>{
-        if(ev.target===form)resolveAttempt('unknown');
+        if(ev.target===form&&(!ev.detail?.mdp_ref||ev.detail.mdp_ref===attempt?.ref))resolveAttempt('unknown');
       });
       form.addEventListener('input',update,true);
       form.addEventListener('change',update,true);
@@ -535,6 +624,6 @@ form[data-mdp-quote-bound] .t-input-phonemask__select{white-space:nowrap;flex:no
     }
   }
   function init(){const root=document.getElementById('mdp-checkout-root');if(root)display(root);}
-  window.MDPCheckout={version:'1.2.0',validSnapshot,payload,syncNativeFields,lengthOfForm,validateContact,init};
+  window.MDPCheckout={version:'1.3.0',validSnapshot,payload,syncNativeFields,lengthOfForm,validateContact,init};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
