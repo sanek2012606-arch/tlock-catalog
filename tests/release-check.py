@@ -1,10 +1,11 @@
-"""python tests/release-check.py path/to/t123 <runtime SHA> <checkout SHA> <project SHA> [unchanged cart SHA]"""
+"""python tests/release-check.py path/to/t123 <runtime SHA> <checkout SHA> <project SHA> [unchanged cart SHA [home SHA]]"""
 import sys, re, json, hashlib,base64
 from pathlib import Path
 from bs4 import BeautifulSoup
 root, runtime, quote, plan = sys.argv[1:5]
 cart = sys.argv[5] if len(sys.argv)>5 else quote
-assert all(re.fullmatch('[a-f0-9]{40}',sha) for sha in [runtime,quote,plan,cart])
+home = sys.argv[6] if len(sys.argv)>6 else runtime
+assert all(re.fullmatch('[a-f0-9]{40}',sha) for sha in [runtime,quote,plan,cart,home])
 src=Path(__file__).resolve().parents[1]
 blocks={file.stem:file.read_text() for file in Path(root).glob('*.html')}
 assert len(blocks)==19
@@ -26,12 +27,26 @@ for k in catalogs+['home','checkout','dveri-na-kvartiru']:
     if k=='dveri-na-kvartiru':
         assert plan in body
         continue
-    assert runtime in body and body.count('MDP2.page(')==1
+    assert (home if k=='home' else runtime) in body and body.count('MDP2.page(')==1
     assert len(doc.select('link[rel=preload][as=image][media]'))==2
     for node in doc.select('script[type="application/ld+json"]'):
         ld=json.loads(node.string)
         assert not any(term in node.string for term in ('AggregateRating','Review','Offer','InStock'))
     if k=='home':
+        path='/mezhkomnatnye-dveri'
+        absolute='https://magazin-dveri-i-pola.ru'+path
+        assert doc.select_one('a[data-pin]')['href']==absolute
+        assert doc.select_one('a[data-picker="doors"]')['href']==path
+        assert "b.dataset.picker==='doors'?'/mezhkomnatnye-dveri'" in body
+        assert '["'+home+'","resilient/home.js",' in body
+        js=(src/'resilient/home.js').read_text()
+        markup=json.JSONDecoder().raw_decode(js.split('const markup=',1)[1])[0]
+        cards=BeautifulSoup(markup,'html.parser')
+        assert cards.select_one('#mdp-interior-picker a.hp-category')['href']==absolute
+        assert re.search(r"const scenes=\[\s*\['interior','mezhkomnatnye-dveri','Межкомнатные двери',",js)
+        for part in (doc,cards):
+            assert [a.get_text(strip=True) for a in part.select('a[href$="/albero"]')]==['ALBERO']
+        assert "['albero','ALBERO'," in js
         navs=doc.select('#mdp-quick nav')
         assert len(navs)==2
         expected=[
@@ -66,4 +81,4 @@ for value in blocks.values():
         assert base64.b64encode(hashlib.sha256((src/path).read_bytes()).digest()).decode()==digest,path
         checks.add((sha,path))
 assert len(checks)>=30
-print('PASS 19 blocks, 13 static H1, 7 quick links + 3 direct factory links, shared loader, inactive intake, hashes',len(checks))
+print('PASS 19 blocks, 13 static H1, home pin, CTA, fallback, category, scene, 7 quick links + 3 direct factory links, shared loader, inactive intake, hashes',len(checks))

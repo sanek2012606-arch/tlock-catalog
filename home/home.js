@@ -44,7 +44,7 @@
  }).catch(e=>{
    root.dataset.ready='error';
    console.error('Главная страница',e);
-   root.innerHTML='<section style="padding:140px 6% 80px;background:#fffbf4"><h1>Магазин дверей и пола</h1><p>Не удалось загрузить витрину. <a href="'+site+'albero">Межкомнатные двери</a> · <a href="'+site+'vhodnye-dveri">Входные двери</a> · <a href="'+site+'laminat">Ламинат</a> · <a href="'+site+'linoleum">Линолеум</a> · <a href="'+site+'furnitura">Фурнитура</a></p><p><a href="tel:+79168371959">8 916 837-19-59</a></p><button type="button" style="padding:12px">Повторить загрузку</button></section>';
+   root.innerHTML='<section style="padding:140px 6% 80px;background:#fffbf4"><h1>Магазин дверей и пола</h1><p>Не удалось загрузить витрину. <a href="'+site+'mezhkomnatnye-dveri">Межкомнатные двери</a> · <a href="'+site+'vhodnye-dveri">Входные двери</a> · <a href="'+site+'laminat">Ламинат</a> · <a href="'+site+'linoleum">Линолеум</a> · <a href="'+site+'furnitura">Фурнитура</a></p><p><a href="tel:+79168371959">8 916 837-19-59</a></p><button type="button" style="padding:12px">Повторить загрузку</button></section>';
    $('button').onclick=()=>location.reload();
  });
  function start(){
@@ -109,7 +109,7 @@
      return im;
    }
    const scenes=[
-     ['interior','albero','Межкомнатные двери','living','Светлая дверь в гостиной с панорамными окнами'],
+     ['interior','mezhkomnatnye-dveri','Межкомнатные двери','living','Светлая дверь в гостиной с панорамными окнами'],
      ['entrance','vhodnye-dveri','Входные двери','entrance','Входная дверь в загородном доме'],
      ['','laminat','Ламинат','laminate','Дубовый оттенок ламината в гостиной']
    ];
@@ -180,7 +180,10 @@
      }));
      choose(initial);show(select);
    }
-   for(const el of all('[data-picker]'))el.onclick=()=>openSelect(el.dataset.picker);
+   for(const el of all('[data-picker]'))el.onclick=e=>{
+     if(el.href&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;
+     e.preventDefault();openSelect(el.dataset.picker);
+   };
    for(const kind of ['interior','entrance']){
      const card=$('#mdp-'+kind+'-picker .hp-category');
      card.setAttribute('aria-haspopup','dialog');

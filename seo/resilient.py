@@ -1,5 +1,5 @@
 """Build the isolated stage-3 runtime and T123 release. No access to Tilda.
-Run from repo root: python seo/resilient.py OUTPUT [runtime-commit] [checkout-commit checkout-tree [unchanged-cart-commit]]
+Run from repo root: python seo/resilient.py OUTPUT [runtime-commit] [checkout-commit checkout-tree [unchanged-cart-commit [home-commit]]]
 Python 3.11+, beautifulsoup4, tinycss2, Node and terser on PATH.
 """
 import base64, gzip, hashlib, subprocess, sys, json, re, tempfile
@@ -14,7 +14,8 @@ OUT=Path(sys.argv[1]).absolute()
 RELEASE=sys.argv[2] if len(sys.argv)>2 else '0'*40
 QUOTE=sys.argv[3] if len(sys.argv)>3 else ''
 CART=sys.argv[5] if len(sys.argv)>5 else QUOTE
-assert re.fullmatch('[a-f0-9]{40}',RELEASE)
+HOME=sys.argv[6] if len(sys.argv)>6 else RELEASE
+assert all(re.fullmatch('[a-f0-9]{40}',s) for s in (RELEASE,HOME))
 JS=ROOT/'resilient'
 OUT.mkdir(exist_ok=True,parents=True)
 def J(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'))
@@ -40,7 +41,7 @@ def module(k,s):
     assert '.mdp-first' not in s and 'location.reload()' not in s
     subprocess.run(['node','--check'],input=s,text=True,check=True)
     (JS/(k+'.js')).write_text(s)
-    return spec('resilient/'+k+'.js',RELEASE)
+    return spec('resilient/'+k+'.js',HOME if k=='home' else RELEASE)
 
 def build(k):
     entrance=k in ENTRY
@@ -210,6 +211,6 @@ def main():
             statuses=''.join('<div data-mdp-'+t+' data-mdp-recovery hidden role="status"></div>' for t in ('photo','status'))
             fn='MDP2.page('+J([name,root,entry,*pics])[1:-1]+');'
             if k=='home':
-                fn="""(()=>{const root=document.getElementById('mdp-front');root.addEventListener('click',e=>{if(root.dataset.ready==='1')return;const b=e.target.closest('[data-picker],[data-chat]');if(!b)return;location.href=b.dataset.picker==='doors'?'/albero':b.dataset.chat==='gift'?'/utdoors':'/#mdp-personal-contacts';});})();"""+fn
+                fn="""(()=>{const root=document.getElementById('mdp-front');root.addEventListener('click',e=>{if(root.dataset.ready==='1')return;const b=e.target.closest('[data-picker],[data-chat]');if(!b||e.defaultPrevented)return;if(b.href&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return;e.preventDefault();location.href=b.dataset.picker==='doors'?'/mezhkomnatnye-dveri':b.dataset.chat==='gift'?'/utdoors':'/#mdp-personal-contacts';});})();"""+fn
             out(k,head+'<div id="'+root+'"'+attrs+'>'+heroHTML+statuses+'</div>'+tail+script(fn))
 if __name__=='__main__':main()
