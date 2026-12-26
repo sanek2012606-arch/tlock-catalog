@@ -1,9 +1,10 @@
-/* МДП. Общая корзина 4.0 с реквизитами в печатном расчёте.
+/* МДП. Общая корзина 4.1 с реквизитами в печатном расчёте.
    HEADER, один T123 вместо блока корзины. Скрипт подключается с defer. */
 (function(){
 'use strict';
 const ROOT='mdp-floating-cart-root',KEY='mdp_cart_v1',CONTACT='Van_Aleksandr_Z';
-if(document.getElementById(ROOT))return;
+if(document.getElementById(ROOT)||window.__mdpCartInitV41)return;
+window.__mdpCartInitV41=true;
 const template=document.createElement('template');
 template.innerHTML=`<style>
 #mdp-floating-cart-root{font:400 15px/1.5 Arial,Helvetica,sans-serif;color:#20221f;--bronze:#79532b;--line:#dedbd2;--ink:#20221f;--muted:#65665f;--paper:#f8f6f1;--gold:#e2c28b}
@@ -252,7 +253,7 @@ function details(x){
   return {dimensions:dim,details:out.join(' · ')};
 }
 function line(x){
-  return Object.assign({title:x.title,sku:text(x.sku||x.id),category:text(x.category),unit:x.unit,quantity:x.quantity,price:pending(x)?null:x.price,pricePending:pending(x),lineTotal:pending(x)?null:amount(x)/100,hardware:isHardware(x)},details(x));
+  return Object.assign({title:x.title,sku:text(x.sku||(x.projectId?'':x.id)),variantId:text(x.variantId),category:text(x.category),unit:x.unit,quantity:x.quantity,price:pending(x)?null:x.price,pricePending:pending(x),lineTotal:pending(x)?null:amount(x)/100,hardware:isHardware(x)},details(x));
 }
 function normalize(input,adding){
   if(!input||typeof input!=='object'||!text(input.title)||!(text(input.id)||text(input.sku)))throw Error('Для товара нужны название и код.');
@@ -285,17 +286,22 @@ function readItems(){
     if(blocked)status('');blocked=false;return copy(cache);
   }catch(e){blocked=true;status('Не удалось прочитать сохранённую корзину. Данные не перезаписаны. Свяжитесь с Александром по телефону.');return copy(cache||[])}
 }
-function save(items){
+function save(items,durable=false){
   if(blocked)throw Error('Корзина не прочитана. Данные не изменены.');
-  cache=copy(items);
+  if(durable&&localOnly)throw Error('Сохранение недоступно. Проект не добавлен.');
+  const next=copy(items);
   if(!localOnly){
     try{localStorage.setItem(KEY,JSON.stringify({version:1,items,updatedAt:new Date().toISOString()}))}
-    catch(e){fallback()}
+    catch(e){
+      if(durable)throw Error('Недостаточно места в браузере или запись недоступна. Проект не добавлен.');
+      fallback();
+    }
   }
+  cache=next;
   document.dispatchEvent(new CustomEvent('mdp:cart:updated',{detail:{items:copy(items)}}));
   return items;
 }
-const signature=x=>JSON.stringify([x.id,x.sku,x.title,x.category,x.unit,x.quantityStep,opts(x)||{},x.size,x.dimension,x.dimensions,x.measurement,x.pricePending,x.price,x.variantId,x.image,x.image2,packSize(x)]);
+const signature=x=>JSON.stringify([x.mdpSourceId||x.id,x.sku||x.mdpSourceId||x.id,x.title,x.category,x.unit,x.quantityStep,opts(x)||{},x.size,x.dimension,x.dimensions,x.measurement,x.pricePending,x.price,x.variantId,x.image,x.image2,packSize(x)]);
 function step(x){return kind(x)==='pack'?1:(finitePos(num(x.quantityStep))?num(x.quantityStep):1)}
 function setQty(x,val){
   const n=num(val),s=step(x);
@@ -308,24 +314,54 @@ function change(id,op){
   if(i<0)return items;
   op(items[i],items,i);return save(items);
 }
+function snapshot(items){
+  const rows=items.map(x=>Object.assign({id:x.id,variantId:text(x.variantId)},line(x)));
+  const knownCents=items.reduce((sum,x)=>sum+amount(x),0);
+  if(!Number.isSafeInteger(knownCents))throw Error('Сумма расчёта слишком велика.');
+  return {version:1,items:rows,knownCents,pendingCount:rows.filter(x=>x.pricePending).length};
+}
+function append(items,input){
+  const x=normalize(input,true);
+  const found=kind(x)==='piece'?items.find(y=>signature(y)===signature(x)):null;
+  if(found){setQty(found,round(found.quantity+x.quantity));return;}
+  if(items.some(y=>y.id===x.id)){
+    const id=x.id;
+    x.mdpSourceId=x.mdpSourceId||id;
+    if(!x.projectId)x.sku=x.sku||x.mdpSourceId;
+    let suffix=2;
+    do{x.id=id+'~'+suffix++;}while(items.some(y=>y.id===x.id));
+  }
+  items.push(x);
+}
+function prepareBatch(input,items){
+  if(!Array.isArray(input)||!input.length)throw Error('Выберите товары для проекта.');
+  for(const item of input){
+    if(!item||['price','quantity','unitPrice','retailPrice'].some(k=>typeof item[k]==='number'&&!Number.isFinite(item[k])))throw Error('Проверьте цену и количество.');
+    append(items,item);
+  }
+  return snapshot(items);
+}
 const api={
   getItems:readItems,getCount:()=>readItems().length,getTotal:()=>total(readItems()),
   getPendingCount:()=>readItems().filter(pending).length,hasPendingPrice:()=>readItems().some(pending),
-  // Read-only receipt snapshot; use the same rounding and options as the existing cart.
   getQuoteSnapshot(){
     const items=readItems();
     if(blocked)throw Error('Не удалось прочитать корзину. Данные не изменены.');
-    const rows=items.map(x=>Object.assign({id:x.id,variantId:text(x.variantId)},line(x)));
-    const knownCents=rows.reduce((sum,row)=>sum+(row.pricePending?0:Math.round(row.lineTotal*100)),0);
-    if(!Number.isSafeInteger(knownCents))throw Error('Сумма расчёта слишком велика.');
-    return {version:1,items:rows,knownCents,pendingCount:rows.filter(x=>x.pricePending).length};
+    return snapshot(items);
+  },
+  previewMany(input){return prepareBatch(input,[])},
+  // All validations happen on a copy. A single storage write precedes both cache and DOM updates.
+  addMany(input){
+    const items=readItems();
+    prepareBatch(input,items);
+    return save(items,true);
   },
   add(input){
-    const x=normalize(input,true),items=readItems();
-    const found=kind(x)==='piece'?items.find(y=>signature(y)===signature(x)):null;
-    if(found)setQty(found,round(found.quantity+x.quantity));else items.push(x);
+    const items=readItems();
+    append(items,input);
     return save(items);
   },
+  printQuote(ref,services){return printQuote(null,ref,services)},
   setPrice:(id,v)=>change(id,x=>{const p=num(v);cents(p,x.quantity);x.price=p;x.pricePending=false}),
   updateQuantity:(id,q)=>change(id,x=>setQty(x,q)),
   remove:id=>save(readItems().filter(x=>x.id!==String(id))),
@@ -335,28 +371,29 @@ if(!window.MDPCart)window.MDPCart=api;
 else Object.keys(api).forEach(k=>{if(typeof window.MDPCart[k]!=='function')window.MDPCart[k]=api[k]});
 
 
-function printQuote(){
-  const a=current();if(!a||!a.length)return;
-  const w=window.open('','_blank');if(!w){notice('Разрешите новое окно для печати или скопируйте расчёт.');return}
+function printQuote(event,ref,services){
+  const a=event?current():readItems();if(blocked||!a||!a.length)return false;
+  const heading=/^MDP-[0-9A-F]{16}$/.test(ref)?' · '+esc(ref):'';
+  const w=window.open('','_blank');if(!w){notice('Разрешите новое окно для печати или скопируйте расчёт.');return false}
   const n=a.filter(pending).length,rows=a.map(line);
   const title='Предварительный расчёт',date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
   const renderGroup=(name,group)=>{
     if(!group.length)return '';
     return '<h2>'+name+'</h2><table><thead><tr><th>Товар и параметры</th><th>Количество</th><th>Цена, ₽</th><th>Сумма, ₽</th></tr></thead><tbody>'+
-      group.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+esc(x.title)+'</b><small>'+[x.sku,x.dimensions,x.details].filter(Boolean).map(esc).join(' · ')+'</small></td><td>'+fmt(x.quantity)+' '+esc(x.unit)+'</td>'+
-      (x.pricePending?'<td colspan="2">По запросу</td>':'<td>'+fmt(x.price,4)+'</td><td>'+fmt(x.lineTotal,2)+'</td>')+'</tr>').join('')+'</tbody></table>';
+      group.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+esc(x.title)+'</b><small>'+[x.sku,x.variantId,x.dimensions,x.details].filter(Boolean).map(esc).join(' · ')+'</small></td><td>'+fmt(x.quantity,6)+' '+esc(x.unit)+'</td>'+
+      (x.pricePending?'<td colspan="2">По запросу</td>':'<td>'+fmt(x.price,6)+'</td><td>'+fmt(x.lineTotal,2)+'</td>')+'</tr>').join('')+'</tbody></table>';
   };
   const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+
     '@page{size:A4;margin:13mm}body{max-width:900px;margin:26px auto;padding:0 12px;color:#232420;font:15px/1.5 Arial,sans-serif;overflow-wrap:anywhere}button{border:none;background:#242421;color:#fff;padding:13px;font:inherit;border-radius:8px;cursor:pointer;margin:4px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #999;padding-bottom:12px;margin:14px 0}header b{font-size:17px}h1{font:30px Georgia,serif}h2{font-size:17px;break-after:avoid}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:right;border-bottom:1px solid #b2b2ad;padding:9px 4px;vertical-align:top}th:first-child,td:first-child{width:50%;text-align:left}small{display:block;color:#444;white-space:pre-line}tfoot,tr,footer{break-inside:avoid}footer{margin-top:24px}strong{font-size:18px}p{margin:8px 0} @media screen and (max-width:620px){body{font-size:14px}table,tbody,tr,td{display:block;width:auto!important;text-align:left}thead{display:none}tr{padding:10px 0;border-bottom:1px solid #ddd}td{border:none;padding:2px}td:nth-child(3):not([colspan]):before{content:"Цена, ₽ · "}td:nth-child(4):before{content:"Сумма, ₽ · "}}@media print{body{padding:0;margin:0;font-size:10pt}nav{display:none}small{font-size:9pt}thead{display:table-header-group}}</style></head>'+
     '<body><nav><button id="pdf">Печать / сохранить PDF</button><button id="close">Закрыть</button></nav><header><b>Магазин дверей и пола</b><span>+7 916 837-19-59</span></header>'+
-    '<h1>'+title+'</h1><p>'+date+' · '+lines(a.length)+'</p>'+
+    '<h1>'+title+'</h1><p>'+date+' · '+lines(a.length)+heading+'</p>'+(services?'<p>'+esc(services)+'</p>':'')+
     renderGroup('Товары',rows.filter(y=>!y.hardware))+renderGroup('Фурнитура',rows.filter(y=>y.hardware))+
     '<footer><strong>'+(n===a.length?'Стоимость по запросу':(n?'Сумма позиций с ценой':'Сумма товаров')+' — '+money(total(a)))+'</strong>'+
     (n?'<p>Уточнить стоимость · '+lines(n)+'</p>':'')+'<p>Александр подтвердит наличие, цену и комплектацию. Замер, доставка и установка рассчитываются отдельно, если не входят в комплект.</p><p>Печать расчёта не отправляет заявку. Для связи откройте чат из корзины.</p><small>ИП Шалимов Александр Алексеевич · ИНН 503406879600 · ОГРНИП 326508100218236</small><small>VanAleksandrr@yandex.ru · magazin-dveri-i-pola.ru</small></footer></body></html>';
   w.document.open();w.document.write(doc);w.document.close();
   w.document.getElementById('pdf').onclick=()=>w.print();
   w.document.getElementById('close').onclick=()=>w.close();
-  w.focus();
+  w.focus();return true;
 }
 
 const icon={"door": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 21h18M6 21V3h12v18M9 21V6h6v15m-2-7h1\"/></svg>", "handle": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 12a6 6 0 1 1-5-6 6 6 0 0 1 5 6ZM9 11h12v2H9z\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m2 8 10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5M6 10l10-5M11 12l10-5\"/></svg>", "trash": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7\"/></svg>", "arrow": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>"};
@@ -375,12 +412,12 @@ function makeCard(x,i){
     }
   }
   const cost=a.pricePending?'<div class="mc-price mc-pending">Цена по запросу</div>':
-    '<div class="mc-price">'+money(a.lineTotal)+'<small>'+(k==='pack'?fmt(x.price,4)+' ₽':money(x.price))+' / '+esc(x.unit)+'</small></div>';
+    '<div class="mc-price">'+money(a.lineTotal)+'<small>'+(k==='pack'?fmt(x.price,6)+' ₽':money(x.price))+' / '+esc(x.unit)+'</small></div>';
   const label=esc(x.title);
   const controls=editable(x)?'<div class="mc-counter"><button type="button" data-action="minus" aria-label="Уменьшить количество · '+label+'" '+(x.quantity<=step(x)?'disabled':'')+'>−</button>'+
     '<input type="number" inputmode="'+(step(x)%1?'decimal':'numeric')+'" step="'+step(x)+'" min="'+step(x)+'" data-action="quantity" aria-label="Количество · '+label+'" value="'+x.quantity+'">'+
     '<button type="button" data-action="plus" aria-label="Увеличить количество · '+label+'">+</button></div><span class="mc-unit">'+esc(x.unit)+'</span>':
-    '<span class="mc-fixed"><b>'+fmt(x.quantity)+' '+esc(x.unit)+'</b> · По расчёту</span>'+
+    '<span class="mc-fixed"><b>'+fmt(x.quantity,6)+' '+esc(x.unit)+'</b> · По расчёту</span>'+
     '<a class="mc-cut" title="Добавьте новый вариант в каталоге и удалите предыдущий из корзины" href="https://magazin-dveri-i-pola.ru/'+(k==='roll'?'linoleum':'laminat')+'">'+(k==='roll'?'Рассчитать другой отрез':'Пересчитать в каталоге')+' '+icon.arrow+'</a>';
   return '<article class="mdp-cart-item" data-index="'+i+'">'+photo+'<div class="mc-info"><div class="mc-meta">'+meta+'</div><h3>'+label+'</h3>'+spec+'</div>'+cost+
     '<div class="mc-controls">'+controls+'<button type="button" data-action="remove" class="mc-remove" aria-label="Удалить · '+label+'">'+icon.trash+'</button></div></article>';
@@ -511,10 +548,16 @@ function init(){
   if(ready)return;ready=true;
   document.body.appendChild(root);attach();document.addEventListener('mdp:header:ready',attach);
   const checkout=window.MDPCheckoutConfig;
-  if(checkout&&checkout.enableCartLink===true&&checkout.path==='/checkout'){
+  if(location.pathname.replace(/\/+$/,'')!=='/checkout'&&checkout&&checkout.enableCartLink===true&&checkout.path==='/checkout'){
     const btn=document.createElement('a');btn.className='mc-main';btn.href='/checkout';btn.dataset.mdpCheckoutOpen='1';
     btn.textContent='Отправить расчёт на сайте';btn.style.marginBottom='8px';
     const tg=$('[data-review]');tg.before(btn);
+    btn.addEventListener('click',ev=>{
+      if(!current()||blocked||localOnly){
+        ev.preventDefault();
+        if(localOnly)notice('Корзина доступна только на этой странице. Скопируйте расчёт или сохраните PDF.');
+      }
+    });
   }
   trigger.addEventListener('click',show);
   modal.addEventListener('click',e=>{if(e.target===modal)hide()});
@@ -549,6 +592,7 @@ function init(){
   document.addEventListener('mdp:cart:updated',render);
   window.addEventListener('storage',e=>{if(!e.key||e.key===KEY){removed=null;undo.hidden=true;render()}});
   window.addEventListener('pageshow',render);window.addEventListener('pagehide',hide);render();
+  document.dispatchEvent(new CustomEvent('mdp:cart:ready'));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
