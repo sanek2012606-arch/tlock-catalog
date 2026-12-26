@@ -9,6 +9,10 @@ document.addEventListener('mdp:catalog',()=>{
  button.style.cssText='display:block;grid-column:1/-1;min-height:44px;padding:8px 18px;margin:6px 0 14px auto;background:#fffaf0;color:#422f1b;border:1px solid #b59765;border-radius:22px;font:600 14px Arial;cursor:pointer';
  slot.id='mdp-compare-notice';slot.hidden=true;slot.setAttribute('role','status');slot.dataset.mdpRecovery='';
  grid.before(button,slot);
+ // Retry disables its own button. Keep the requested comparison as the focus target.
+ slot.addEventListener('click',event=>{
+   if(event.target.closest('button'))button.focus({preventScroll:true});
+ },true);
  function sync(){button.hidden=grid.querySelectorAll('article').length<2;button.style.display=button.hidden?'none':'block'}
  sync();
  new MutationObserver(sync).observe(grid,{childList:true});
