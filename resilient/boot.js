@@ -168,6 +168,7 @@ function page(id,root,spec,small,large){
    if(!render)throw Error('MDP entry');
    await render({mount,rows,get,text,execute},target);
    target.dataset.mdpLoaded='1';
+   if(id!=='home')document.dispatchEvent(new Event('mdp:catalog'));
  },id==='home'?'Разделы пока недоступны.':'Не удалось загрузить список товаров.');
 }
 // T972 scans existing links only once, after its delayed initialization.

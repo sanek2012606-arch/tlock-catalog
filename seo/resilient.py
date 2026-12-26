@@ -1,9 +1,10 @@
-"""Build the isolated stage-2 runtime and T123 release. No access to Tilda.
+"""Build the isolated stage-3 runtime and T123 release. No access to Tilda.
 Run from repo root: python seo/resilient.py OUTPUT [full-commit] [checkout-commit]
 Python 3.11+, beautifulsoup4, tinycss2, Node and terser on PATH.
 """
 import base64, gzip, hashlib, subprocess, sys, json, re, tempfile
 from pathlib import Path
+from release_links import quick, summary, quote_head
 from hero import hero, ASSETS, FLOORS
 from covers import CATALOGS, ENTRY, INTERIOR, ROOT, image
 
@@ -126,11 +127,11 @@ def home():
     app+='const markup='+J(rest)+';\n'+lines(raw,30,31)+lines(raw,33,41).replace("if(node.tagName!=='IMG')","if(node.tagName!=='IMG'||node.id==='hp-first')")
     app+='const svg=document.createElement("template");svg.innerHTML='+J(block)+';\n'
     app+='for(const sym of svg.content.querySelectorAll("symbol"))if(!document.getElementById(sym.id))$(".hp-defs").append(sym);\n'
-    app+="root.append(template.content);start();root.dataset.ready='1';\n"+template(lines(raw,50))
+    app+="root.querySelector('[data-contact-start]')?.remove();root.append(template.content);start();root.dataset.ready='1';\n"+template(lines(raw,50))
     asset=module('home',"'use strict';\nMDP2.register('home',async(api,root)=>{\n"+app+'\n});\n')
     pics=[spec('home/media/'+f+'.webp') for f in ('living-mobile','living')]
     pre=''.join('<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="'+query+'" href="'+ASSETS+p[1]+'">' for p,query in zip(pics,['(max-width:700px)','not all and (max-width:700px)']))
-    return pre+'<style>@media(min-width:980px){#allrecords.t-records{opacity:1}}'+critical+'</style>',icons+first,asset,pics
+    return pre+'<style>@media(min-width:980px){#allrecords.t-records{opacity:1}}'+critical+'</style>',icons+first+quick(),asset,pics
 
 def footer():
     raw=src('legal/footer.js')
@@ -159,7 +160,9 @@ def globals_():
     a=header[:4900];b=header[4900:]
     out('header','<style>'+css+'</style>'+script(runtime+'\nwindow.MDP2Header='+J(a)+';'))
     head="MDP2.shared('header','mdp-h-status',"+J(headerFile)+",(window.MDP2Header||'')+"+J(b)+",()=>document.getElementById('mdp-global-header-root'),'Меню временно недоступно.');"
-    out('header-menu',slot('mdp-h-status')+script(head))
+    trigger=src('resilient/compare-trigger.js').replace('MDP_COMPARE_SPEC',J(spec('resilient/compare.js',RELEASE)))
+    head+='\n'+mini(trigger)
+    out('header-menu',directory_css.replace('</style>','.mdp-about{width:min(90%,1216px);margin:18px auto 0;color:#50483c;font:15px/1.6 Arial,sans-serif}</style>')+slot('mdp-h-status')+script(head))
     def cart(ref,name,tag):
         code="MDP2.shared('cart','mdp-cart-status',"+J(tag)+",null,()=>window.MDPCart?.add,'Корзина временно недоступна.');"
         out(name,slot('mdp-cart-status')+script(code))
@@ -169,20 +172,25 @@ def globals_():
         checkout=Path(sys.argv[4])/'store-kit/cart.js'
         cart(QUOTE,'header-cart-quote',[QUOTE,'store-kit/cart.js',digest(checkout.read_bytes())])
         checkoutSpec=J([QUOTE,'store-kit/checkout.js',digest(checkout.with_name('checkout.js').read_bytes())])
-        pre='<style>.t-rec:has(form [name=mdp_calc]):not([data-mdp-quote-visible]){display:none!important}</style><main id="mdp-checkout-root"></main>'+slot('mdp-q-status')
-        opts="window.MDPCheckoutConfig=Object.assign(window.MDPCheckoutConfig||{},{formSelector:'',enableNativeQuote:false});"
+        pre=quote_head(checkout.with_name('checkout.js').read_text())+slot('mdp-q-status')
+        opts="window.MDPCheckoutConfig=Object.assign(window.MDPCheckoutConfig||{},{formSelector:'#rec7277798101',enableNativeQuote:false,enableCartLink:false});"
         call="MDP2.shared('quote','mdp-q-status',"+checkoutSpec+",null,()=>window.MDPCheckout?.init,'Расчёт пока недоступен.');"
         out('checkout',pre+script(opts+call))
     file,payload=footer()
     out('footer','<div id="mdp-footer-slot"></div>'+slot('mdp-f-status')+script("MDP2.shared('footer','mdp-f-status',"+J(file)+","+J(payload)+",()=>document.querySelector('#mdp-global-footer-root[data-fg-ready]'),'Подвал временно недоступен.');"))
 
 def main():
-    globals_()
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable,'-B',str(ROOT/'seo/build.py'),PIN,tmp],check=True)
+        # Move the common directory rules into the shared menu slot.
+        global directory_css
+        directory_css=re.search(r'<style>\s*#mdp-directory\{.*?</style>',(Path(tmp)/'t123/laminat.html').read_text(),re.S)[0]
+        globals_()
         for k in sorted(CATALOGS|{'home'}):
             tail=(Path(tmp)/'t123'/(k+'.html')).read_text().split('</script>',1)[1]
             tail=re.sub(r'<script defer src="[^"]+/seo/nav.js"></script>','',tail).strip()
+            tail=tail.replace(directory_css,'').strip()
+            if k!='home':tail=summary(k)+tail
             root='mdp-'+('front' if k=='home' else 'entrance' if k in ENTRY else k)
             name='entrance' if k in ENTRY else k
             attrs=' class="mhp"' if k=='home' else (' data-page="'+k+'"' if k in ENTRY else '')
@@ -198,5 +206,7 @@ def main():
                 pics=[spec(image(k,b,ASSETS)[0].split(ASSETS)[1]) for b in (True,False)]
             statuses=''.join('<div data-mdp-'+t+' data-mdp-recovery hidden role="status"></div>' for t in ('photo','status'))
             fn='MDP2.page('+J([name,root,entry,*pics])[1:-1]+');'
+            if k=='home':
+                fn="""(()=>{const root=document.getElementById('mdp-front');root.addEventListener('click',e=>{if(root.dataset.ready==='1')return;const b=e.target.closest('[data-picker],[data-chat]');if(!b)return;location.href=b.dataset.picker==='doors'?'/albero':b.dataset.chat==='gift'?'/utdoors':'/#mdp-personal-contacts';});})();"""+fn
             out(k,head+'<div id="'+root+'"'+attrs+'>'+heroHTML+statuses+'</div>'+tail+script(fn))
 if __name__=='__main__':main()
