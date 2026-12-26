@@ -63,10 +63,38 @@
     try{sessionStorage.setItem('mdp_checkout_ref_v1',JSON.stringify({fingerprint:key,ref}));}catch{}
     return ref;
   }
+  // Tilda BF204N renders the phone and multiple-choice values in hidden
+  // inputs. Synchronize from the visible, selected native controls before the
+  // capture-phase guard; do not send stale hidden values after an edit.
+  function syncNativeFields(form) {
+    const phone=form.elements.namedItem('mdp_phone');
+    if(phone?.type==='hidden'){
+      const wrap=phone.closest('.t-input-phonemask__wrap');
+      const input=wrap?.querySelector('input[type="tel"]');
+      const prefix=norm(wrap?.querySelector('.t-input-phonemask__select')?.textContent).match(/^\+(\d{1,4})$/)?.[1];
+      if(input && prefix){
+        const raw=norm(input.value),digits=raw.replace(/\D/g,'');
+        let full='';
+        if(raw.startsWith('+'))full=digits;
+        else if(prefix==='7' && digits.length===11 && digits[0]==='8')full='7'+digits.slice(1);
+        else if(prefix==='7' && digits.length===11 && digits[0]==='7')full=digits;
+        else if(digits)full=prefix+digits;
+        phone.value=full?'+'+full:'';
+      }
+    }
+    const services=form.elements.namedItem('mdp_services');
+    if(services?.type==='hidden'){
+      const group=services.closest('.t-input-group');
+      const checks=group?[...group.querySelectorAll('input[type="checkbox"]')]:[];
+      if(checks.length)services.value=checks.filter(x=>x.checked).map(x=>x.value).join(', ');
+    }
+  }
   function lengthOfForm(form) {
+    syncNativeFields(form);
     return [...new FormData(form)].reduce((n,[k,v])=>n+String(k).length+(typeof v==='string'?v.length:0)+2,0);
   }
   function validateContact(form) {
+    syncNativeFields(form);
     const fd=new FormData(form), val=k=>norm(fd.get(k));
     if(!val('mdp_name'))return 'Укажите имя.';
     const p=val('mdp_phone').replace(/\D/g,'');
@@ -194,6 +222,6 @@
     render();
   }
   function init(){const root=document.getElementById('mdp-checkout-root');if(root)display(root);}
-  window.MDPCheckout={version:'1.0.0',validSnapshot,payload,lengthOfForm,validateContact,init};
+  window.MDPCheckout={version:'1.0.1',validSnapshot,payload,syncNativeFields,lengthOfForm,validateContact,init};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
