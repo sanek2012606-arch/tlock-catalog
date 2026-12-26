@@ -1,5 +1,5 @@
 """Build the isolated stage-3 runtime and T123 release. No access to Tilda.
-Run from repo root: python seo/resilient.py OUTPUT [full-commit] [checkout-commit]
+Run from repo root: python seo/resilient.py OUTPUT [runtime-commit] [checkout-commit checkout-tree [unchanged-cart-commit]]
 Python 3.11+, beautifulsoup4, tinycss2, Node and terser on PATH.
 """
 import base64, gzip, hashlib, subprocess, sys, json, re, tempfile
@@ -13,6 +13,7 @@ ORIGINAL='6c317b47f793ed8dc011592c3eb853bb9b1edbfb'
 OUT=Path(sys.argv[1]).absolute()
 RELEASE=sys.argv[2] if len(sys.argv)>2 else '0'*40
 QUOTE=sys.argv[3] if len(sys.argv)>3 else ''
+CART=sys.argv[5] if len(sys.argv)>5 else QUOTE
 assert re.fullmatch('[a-f0-9]{40}',RELEASE)
 JS=ROOT/'resilient'
 OUT.mkdir(exist_ok=True,parents=True)
@@ -170,7 +171,9 @@ def globals_():
     if QUOTE:
         assert re.fullmatch('[a-f0-9]{40}',QUOTE)
         checkout=Path(sys.argv[4])/'store-kit/cart.js'
-        cart(QUOTE,'header-cart-quote',[QUOTE,'store-kit/cart.js',digest(checkout.read_bytes())])
+        # Keep the installed cart pin when only the checkout module has changed.
+        assert re.fullmatch('[a-f0-9]{40}',CART)
+        cart(CART,'header-cart-quote',[CART,'store-kit/cart.js',digest(checkout.read_bytes())])
         checkoutSpec=J([QUOTE,'store-kit/checkout.js',digest(checkout.with_name('checkout.js').read_bytes())])
         pre=quote_head(checkout.with_name('checkout.js').read_text())+slot('mdp-q-status')
         opts="window.MDPCheckoutConfig=Object.assign(window.MDPCheckoutConfig||{},{formSelector:'#rec7277798101',enableNativeQuote:false,enableCartLink:false});"
