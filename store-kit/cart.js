@@ -311,6 +311,15 @@ function change(id,op){
 const api={
   getItems:readItems,getCount:()=>readItems().length,getTotal:()=>total(readItems()),
   getPendingCount:()=>readItems().filter(pending).length,hasPendingPrice:()=>readItems().some(pending),
+  // Read-only receipt snapshot; use the same rounding and options as the existing cart.
+  getQuoteSnapshot(){
+    const items=readItems();
+    if(blocked)throw Error('Не удалось прочитать корзину. Данные не изменены.');
+    const rows=items.map(x=>Object.assign({id:x.id,variantId:text(x.variantId)},line(x)));
+    const knownCents=rows.reduce((sum,row)=>sum+(row.pricePending?0:Math.round(row.lineTotal*100)),0);
+    if(!Number.isSafeInteger(knownCents))throw Error('Сумма расчёта слишком велика.');
+    return {version:1,items:rows,knownCents,pendingCount:rows.filter(x=>x.pricePending).length};
+  },
   add(input){
     const x=normalize(input,true),items=readItems();
     const found=kind(x)==='piece'?items.find(y=>signature(y)===signature(x)):null;
@@ -501,6 +510,12 @@ function exportData(){
 function init(){
   if(ready)return;ready=true;
   document.body.appendChild(root);attach();document.addEventListener('mdp:header:ready',attach);
+  const checkout=window.MDPCheckoutConfig;
+  if(checkout&&checkout.enableCartLink===true&&checkout.path==='/checkout'){
+    const btn=document.createElement('a');btn.className='mc-main';btn.href='/checkout';btn.dataset.mdpCheckoutOpen='1';
+    btn.textContent='Отправить расчёт на сайте';btn.style.marginBottom='8px';
+    const tg=$('[data-review]');tg.before(btn);
+  }
   trigger.addEventListener('click',show);
   modal.addEventListener('click',e=>{if(e.target===modal)hide()});
   const on=(sel,fn)=>root.querySelectorAll(sel).forEach(b=>b.addEventListener('click',fn));
