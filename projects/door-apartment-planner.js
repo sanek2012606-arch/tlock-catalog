@@ -293,6 +293,8 @@ $('#pd-reset').onclick=()=>{rows=[{name:'Спальня',width:80,wall:100,sides
 // Проект хранит только выбор. Цены и состав заново берутся из закреплённых каталогов.
 const projectKey='mdp-apartment-picks-v1';
 const entrances={'vhodnye-dveri':'Готовые двери','vh-utdoors':'UTDOORS',cmdoors:'COMMAND DOORS',vandraft:'VANDRAFT'};
+// Только явно помеченные в 18fc1bf направляющие. При отказе словаря ограничение остаётся в смете.
+const onlySET1=new Set(['60997','61001','61005','61009']);
 const sections={entry:'Входная дверь',laminat:'Ламинат',linoleum:'Линолеум',furnitura:'Фурнитура'};
 const services={measure:'Замер',delivery:'Доставка',carry:'Занос',doors:'Монтаж межкомнатных дверей',entry:'Монтаж входной двери',floor:'Укладка пола'};
 const budgetMoney=value=>Number.isFinite(value)?value.toLocaleString('ru-RU',{minimumFractionDigits:Number.isInteger(value)?0:2,maximumFractionDigits:2})+' ₽':'По запросу';
@@ -356,7 +358,7 @@ function source(key){
     const allowed=['Совместимость','Тип дверей','Толщина двери','Тип крепления ручки','Размер сечения квадрата ручки'];
     const known=(specs?.rows?.[p.id]||[]).map(i=>specs.dictionary?.[i]).filter(pair=>pair&&allowed.includes(pair[0]));
     p.fit=Object.fromEntries(known);
-    if(p.id==='61001'&&!p.fit['Совместимость'])p.fit['Совместимость']='Только SET1';
+    if(onlySET1.has(p.id)&&!p.fit['Совместимость'])p.fit['Совместимость']='Только SET1';
     return p;
    });
    if(products.length!==meta.order.all.length||new Set(products.map(p=>p.id)).size!==products.length)throw Error('Фурнитура');
@@ -621,12 +623,12 @@ function compose(){
  }
  // Две позиции в проекте могут относиться к разным дверям. Уточняем только явные ограничения.
  const otherSets=lines.filter(x=>x.category==='Фурнитура'&&/Comfort-PRO\.SET[2-5]\./i.test(x.title));
- const track=lines.find(x=>x.category==='Фурнитура'&&x.sku==='61001');
- if(track){
+ for(const track of lines){
+  if(track.category!=='Фурнитура'||track.options['Совместимость']!=='Только SET1')continue;
   const pair=otherSets.filter(x=>!x.options['Помещение']||!track.options['Помещение']||
     norm(x.options['Помещение'])===norm(track.options['Помещение']));
   if(pair.length){
-   const msg='Направляющая 61001 подходит только к SET1. Не объединяйте с '+pair.map(x=>x.sku).join(', ')+'. Уточните комплектацию.';
+   const msg='Направляющая '+track.sku+' подходит только к SET1. Не объединяйте с '+pair.map(x=>x.sku).join(', ')+'. Уточните комплектацию.';
    track.options={...track.options,'Важно':msg};
   }
  }
@@ -645,7 +647,7 @@ function overview(){
  const from=batch.some(x=>/стоимость от /i.test(x.options?.['Расчёт']||''));
  const total=q.knownCents?(from?'от ':'')+budgetMoney(q.knownCents/100):'По запросу';
  const count=plan.parts.filter(r=>r.excluded).length;
- const alert=batch.find(x=>x.sku==='61001')?.options?.['Важно'];
+ const alert=[...new Set(batch.filter(x=>x.category==='Фурнитура').map(x=>x.options?.['Важно']).filter(Boolean))].join(' ');
  const note=(alert?alert+' ':'')+(q.pendingCount?'По запросу '+q.pendingCount+' поз. Их стоимость не входит в сумму. ':'')+
    (count?'Отложено и исключено из сметы: '+count+'. ':'')+'Итог, наличие и сроки подтвердит менеджер.';
  const items=q.items.map((x,i)=>{

@@ -22,6 +22,9 @@ snippet=runpy.run_path(str(args.planner.with_name('build-planner.py')))['t123'](
 media=json.loads(args.media.read_text()) if args.media else {}
 def data(key):
     return json.loads((db/key/'products.json').read_text())
+specs=json.loads((db/'furnitura'/'specs.json').read_text())
+only_set1=sorted(sku for sku,ids in specs['rows'].items() if ['Совместимость','Только SET1'] in [specs['dictionary'][idx] for idx in ids])
+assert only_set1==['60997','61001','61005','61009']
 def duplicates():
     a={p['key']:p for p in data('albero')}
     u={p['id']:p for p in data('utdoors')}
@@ -236,6 +239,15 @@ def run(browser,w):
     alt=add('furnitura')
     alt.locator('[type="search"]').fill('38989')
     select(alt,'product','38989')
+    track=L('.pd-extra[data-kind=furnitura]').first
+    for code in only_set1:
+        track.locator('[type="search"]').fill(code)
+        select(track,'product',code)
+        assert f'Направляющая {code} подходит только к SET1. Не объединяйте с 38989' in L('#pd-info').inner_text()
+    track.locator('input[placeholder="Например, кухня"]').fill('Зал')
+    alt.locator('input[placeholder="Например, кухня"]').fill('Спальня')
+    assert 'Не объединяйте' not in L('#pd-info').inner_text()
+    track.locator('input[placeholder="Например, кухня"]').fill('')
     assert 'Не объединяйте с 38989' in L('#pd-info').inner_text()
     alt.locator('[type="search"]').fill('38987')
     select(alt,'product','38987')
@@ -367,8 +379,12 @@ def run(browser,w):
     hw=add('furnitura')
     hw.locator('[type="search"]').fill('61001')
     select(hw,'product','61001')
-    assert L('#pd-amount').inner_text()=='По запросу'
-    assert 'Только SET1' in hw.locator('.pd-details').inner_text()
+    for code in only_set1:
+        hw.locator('[type="search"]').fill(code)
+        select(hw,'product',code)
+        assert L('#pd-amount').inner_text()=='По запросу'
+        assert 'Только SET1' in hw.locator('.pd-details').inner_text()
+    print('SET1 PASS',w,'with and without specs',only_set1)
     assert p.evaluate('MDPCart.getQuoteSnapshot()')==q
     assert not errors,errors
     print('PASS',w, '12 rooms',t12,'project',expected,'with existing',q['knownCents'],'pending',q['pendingCount'])
