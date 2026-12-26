@@ -18,15 +18,15 @@ ROWS = [
 PAGE = """<!doctype html><html lang="ru"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0;font:16px/1.5 Arial,sans-serif}
-#rec42{max-width:910px;margin:auto}.t-input-group{margin:16px 0}
+#rec7277798101{max-width:910px;margin:auto}.t-input-group{margin:16px 0}
 .t-input,.t-select,.t-submit{padding:10px;width:100%;box-sizing:border-box}
 .t-input-phonemask__wrap{display:flex;align-items:center;gap:8px}
-#rec42:not([data-mdp-quote-visible]){display:none!important}</style>
-<script>window.MDPCheckoutConfig={path:'/checkout',enableCartLink:true,enableNativeQuote:true,formSelector:'#rec42'}</script>
+#rec7277798101:not([data-mdp-quote-visible]){display:none!important}</style>
+<script>window.MDPCheckoutConfig={path:'/checkout',enableCartLink:true,enableNativeQuote:true,formSelector:'#rec7277798101'}</script>
 <script defer src="/header.js"></script><script defer src="/cart.js"></script><script defer src="/cart.js"></script>
 <script defer src="/checkout.js"></script><script defer src="/checkout.js"></script>
 <main id="mdp-checkout-root"></main>
-<section id="rec42"><form class="js-form-proccess" method="post">
+<section id="rec7277798101"><form class="js-form-proccess" method="post">
 <input type="hidden" name="formservices[]" value="test-only">
 <input type="hidden" name="mdp_kind" value="quote">
 <input type="hidden" name="mdp_ref">
@@ -65,7 +65,7 @@ def open_page(browser,width,source=KIT,old=False,markup=PAGE):
     ctx=browser.new_context(viewport={'width':width,'height':852},locale='ru-RU',
                             is_mobile=width<768,has_touch=width<768,service_workers='block')
     if old:
-        markup=markup.replace('#rec42:not([data-mdp-quote-visible]){display:none!important}','')
+        markup=markup.replace('#rec7277798101:not([data-mdp-quote-visible]){display:none!important}','')
     issues=[]
     def route(r):
         url=r.request.url
@@ -74,6 +74,7 @@ def open_page(browser,width,source=KIT,old=False,markup=PAGE):
         if url==ORIGIN+'checkout':return r.fulfill(body=markup,content_type='text/html')
         for script in ('cart.js','checkout.js','header.js'):
             path=source/script
+            if script=="header.js" and not path.exists():path=KIT.parents[1]/"src"/"store-kit"/script
             if url==ORIGIN+script:
                 if not path.exists():return r.fulfill(body='',content_type='application/javascript')
                 return r.fulfill(path=path,content_type='application/javascript')
@@ -104,6 +105,8 @@ def exercise(browser,width,out):
     ev('a=>MDPCart.addMany(a)',ROWS)
     assert ev('updates')==1
     assert q('#mdp-floating-cart-root').count()==q('h1').count()==q('[data-mdp-cart-open]').count()==1
+    if q('#mdp-global-header-root').count():
+        assert q('#mdp-global-header-root').count()==1 and q('[data-mdp-cart-slot] [data-mdp-cart-open]').count()==1
     assert q('[data-mdp-checkout-open]').count()==0
     assert ev('MDPCart.getQuoteSnapshot().knownCents')==491591 and ev('MDPCart.getPendingCount()')==1
     assert q('.mcx-row').count()==3 and 'По запросу' in q('.mcx-list').inner_text()
@@ -114,12 +117,33 @@ def exercise(browser,width,out):
     assert q('[name=mdp_ref]').input_value()==ref
     narrow(p)
     p.screenshot(path=out/f'after-{width}.png',full_page=True)
+    assert q('.mcx-flow [aria-current=step] strong').all_text_contents()==['Предварительный расчёт']
+    assert q('.mcx-flow strong').all_text_contents()==['Предварительный расчёт','Подтверждённый заказ','Ожидание оплаты','Оплата подтверждена','Выполнен']
+    q('.mcx-flow summary').focus()
+    p.keyboard.press('Enter')
+    assert q('.mcx-flow ol').is_visible()
+    narrow(p)
+    q('.mcx-flow summary').blur()
+    p.screenshot(path=out/f'stages-{width}.png',full_page=True)
+    q('.mcx-flow summary').focus()
+    p.keyboard.press('Enter')
+    if width in (390,1366):
+        q('#how').select_option('Доставка')
+        carry.check()
+        q('#lift').select_option('Грузовой')
+        q('#lift').blur()
+        p.evaluate('scrollTo(0,0)')
+        p.wait_for_timeout(350)
+        p.screenshot(path=out/f'delivery-{width}.png',full_page=True)
+        q('#how').select_option('По согласованию')
     q('[data-mcx=cart]').click()
     assert q('.mdp-cart-modal.open').count()==1
     p.keyboard.press('Escape')
     assert not q('.mdp-cart-modal.open').count()
     submit.click()
     assert ev('document.activeElement.id')=='who'
+    assert q('form.ym-disable-keys.ym-hide-content').count()==1
+    assert q('form :is(input,textarea,select):not(.ym-disable-keys)').count()==0
     q('#who').fill('SampleOnly')
     q('#phone').fill('0')
     submit.click()
@@ -136,6 +160,10 @@ def exercise(browser,width,out):
     q('#where').fill('Район 1')
     q('#floor').fill('8')
     q('#lift').select_option('Есть')
+    q('#lift').select_option('Грузовой')
+    assert ev('new FormData(document.forms[0]).get("mdp_elevator")')=='Грузовой'
+    q('#lift').select_option('Пассажирский')
+    assert ev('new FormData(document.forms[0]).get("mdp_elevator")')=='Пассажирский'
     q('#city').fill('Москва')
     assert all(not q('#'+x).input_value() for x in ('floor','lift','where'))
     q('#floor').fill('3')
@@ -148,7 +176,7 @@ def exercise(browser,width,out):
     before=ev('localStorage.mdp_cart_v1')
     submit.focus()
     p.keyboard.press('Enter')
-    submit.click()
+    ev('document.querySelector(".t-submit").click()')
     sent=ev('received')
     assert len(sent)==1 and sent[0]['mdp_ref']==ref and sent[0]['mdp_phone']=='+70000000000'
     assert sent[0]['mdp_services']=='Занос, Замер, Монтаж' and sent[0]['mdp_kind']=='quote'
@@ -297,18 +325,118 @@ def delayed(browser,out):
     assert not errors,errors
     p.context.close()
     # Insert the native record in stages after the page and cart have loaded.
-    first,rest=PAGE.split('<section id="rec42">')
+    first,rest=PAGE.split('<section id="rec7277798101">')
     body=rest.split('</section>')[0]
-    p,errors=open_page(browser,768,markup=first+'<section id="rec42"></section></html>')
+    p,errors=open_page(browser,768,markup=first+'<section id="rec7277798101"></section></html>')
     p.evaluate('a=>MDPCart.addMany(a)',ROWS)
-    p.evaluate('document.querySelector("#rec42").innerHTML="<form method=post></form>"')
-    p.evaluate('html=>document.querySelector("#rec42").innerHTML=html',body)
+    p.evaluate('document.querySelector("#rec7277798101").innerHTML="<form method=post></form>"')
+    p.evaluate('html=>document.querySelector("#rec7277798101").innerHTML=html',body)
     p.locator('form[data-mdp-quote-bound]').wait_for()
     assert p.locator('.t-submit').is_enabled()
     assert not errors,errors
     p.context.close()
-    print('PASS delayed cart with saved basket, blocked empty submission, later native form')
+    markup=PAGE.replace('value="test-only"','value=""')
+    p,errors=open_page(browser,390,markup=markup)
+    p.evaluate('a=>MDPCart.addMany(a)',ROWS)
+    p.evaluate('document.forms[0].requestSubmit()')
+    assert not p.evaluate('received.length') and not p.locator('form').is_visible()
+    p.evaluate('document.forms[0].elements["formservices[]"].value="test-only"')
+    p.locator('form[data-mdp-quote-bound]').wait_for()
+    assert p.locator('.t-submit').is_enabled()
+    assert not errors,errors
+    p.context.close()
+    print('PASS delayed cart with saved basket, blocked empty submission, later native form and receiver')
 
+
+
+def receipt(browser):
+    p,errors=open_page(browser,390)
+    p.clock.install()
+    p.clock.pause_at(p.evaluate("new Date(Date.now()+1000).toISOString()"))
+    ev=p.evaluate
+    q=p.locator
+    ev('a=>MDPCart.addMany(a)',ROWS)
+    data=ev('localStorage.mdp_cart_v1')
+    ref=q('[name=mdp_ref]').input_value()
+    send=q('.t-submit')
+    status=q('form .mcx-status')
+    retry=q('[data-mcx=retry]')
+    def signal(state):
+        ev("name=>document.forms[0].dispatchEvent(new CustomEvent('tildaform:after'+name,{bubbles:true}))",state)
+    def fill():
+        q('#who').fill('SampleOnly')
+        q('#phone').fill('000 000-00-00')
+        q('#city').fill('Коломна')
+        q('#how').select_option('Доставка')
+        q('[value=Занос]').check()
+        q('#floor').fill('5')
+        q('#lift').select_option('Пассажирский')
+        q('[name=mdp_consent]').check()
+    signal('success')
+    assert send.is_enabled() and not retry.is_visible()
+    fill()
+    send.click()
+    ev('document.forms[0].requestSubmit()')
+    assert ev('received.length')==1
+    assert ev('received[0].mdp_elevator')=='Пассажирский' and q('form[aria-busy="true"]').count()==1
+    p.clock.fast_forward(4000)
+    assert send.is_disabled()
+    ev("document.forms[0].requestSubmit()")
+    assert ev('received.length')==1 and not retry.is_visible()
+    signal('error')
+    assert retry.is_visible() and 'Нет подтверждения' in status.inner_text()
+    assert ev('localStorage.mdp_cart_v1')==data and q('#who').input_value()=='SampleOnly'
+    retry.click()
+    assert send.is_enabled() and ev('received.length')==1
+    send.click()
+    assert ev('received.length')==2 and ev('JSON.stringify(received[0])===JSON.stringify(received[1])')
+    p.clock.fast_forward(46000)
+    assert retry.is_visible() and send.is_disabled() and ev('received.length')==2
+    p.reload()
+    assert retry.is_visible() and send.is_disabled() and q('[name=mdp_ref]').input_value()==ref
+    signal('success')
+    assert retry.is_visible() and 'Нет подтверждения' in status.inner_text()
+    retry.click()
+    fill()
+    send.click()
+    signal('success')
+    assert send.is_disabled() and not retry.is_visible()
+    assert 'Форма подтвердила приём' in status.inner_text() and ref in status.inner_text()
+    assert q('[aria-current=step] strong').all_text_contents()==['Предварительный расчёт']
+    assert ev('localStorage.mdp_cart_v1')==data
+    p.reload()
+    assert send.is_disabled() and ref in status.inner_text()
+    ev('document.forms[0].requestSubmit()')
+    assert ev('received.length')==0
+    ev('MDPCart.updateQuantity("sample-a",4)')
+    assert send.is_enabled() and q('[name=mdp_ref]').input_value()!=ref and not q('[name=mdp_consent]').is_checked()
+    assert not errors,errors
+    p.context.close()
+    # A missing submit runtime must not fall through to a raw browser POST.
+    p,errors=open_page(browser,390,markup=PAGE.replace("ev.preventDefault();received.push","return;received.push"))
+    q=p.locator
+    ev=p.evaluate
+    ev('a=>MDPCart.addMany(a)',ROWS)
+    fill()
+    q('.t-submit').click()
+    assert q('[data-mcx=retry]').is_visible() and ev('received.length')==0
+    assert ev('MDPCart.getQuoteSnapshot().knownCents')==491591 and not errors,errors
+    p.context.close()
+    # Changing cart during a slow request must not confirm the new composition.
+    p,errors=open_page(browser,390)
+    q=p.locator
+    ev=p.evaluate
+    ev('a=>MDPCart.addMany(a)',ROWS)
+    fill()
+    q('.t-submit').click()
+    ev('MDPCart.updateQuantity("sample-a",4)')
+    signal('success')
+    assert ev('received.length')==1 and ev('MDPCart.getQuoteSnapshot().knownCents')==611636
+    assert q('.t-submit').is_enabled() and not q('[name=mdp_consent]').is_checked()
+    assert 'Форма подтвердила' not in q('form .mcx-status').inner_text() and not errors,errors
+    p.context.close()
+    print('PASS missing submit runtime blocks fallback POST, stale response ignored for modified cart')
+    print('PASS mock form: duplicate after 4s blocked, error, same payload on explicit retry, timeout 45s, refresh lock, intake signal only, no order')
 
 def navigation(browser):
     p,errors=open_page(browser,390,markup=PAGE.replace('src="/cart.js"','src="/no.js"'))
@@ -316,7 +444,8 @@ def navigation(browser):
     p.add_script_tag(url='/cart.js')
     p.evaluate('x=>{MDPCart.add(x);MDPCart.open()}',ROWS[0])
     q=p.locator('[data-mdp-checkout-open]')
-    assert q.count()==1 and q.get_attribute('href')=='/checkout'
+    assert q.count()==1 and q.get_attribute('href')=='/checkout' and 'без оплаты' in q.inner_text()
+    narrow(p)
     assert p.locator('[data-review]').count()>=1
     assert p.evaluate("document.querySelector('[data-mdp-cart-print]')!==null")
     assert not errors,errors
@@ -345,4 +474,5 @@ if __name__=='__main__':
                 p.screenshot(path=args.out/f'before-{width}.png',full_page=True)
                 p.context.close()
             exercise(browser,width,args.out)
+        receipt(browser)
         browser.close()

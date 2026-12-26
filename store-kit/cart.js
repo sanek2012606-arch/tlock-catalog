@@ -550,7 +550,7 @@ function init(){
   const checkout=window.MDPCheckoutConfig;
   if(location.pathname.replace(/\/+$/,'')!=='/checkout'&&checkout&&checkout.enableCartLink===true&&checkout.path==='/checkout'){
     const btn=document.createElement('a');btn.className='mc-main';btn.href='/checkout';btn.dataset.mdpCheckoutOpen='1';
-    btn.textContent='Отправить расчёт на сайте';btn.style.marginBottom='8px';
+    btn.textContent='Оформить расчёт без оплаты';btn.style.marginBottom='8px';
     const tg=$('[data-review]');tg.before(btn);
     btn.addEventListener('click',ev=>{
       if(!current()||blocked||localOnly){
