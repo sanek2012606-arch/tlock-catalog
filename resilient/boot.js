@@ -170,5 +170,32 @@ function page(id,root,spec,small,large){
    target.dataset.mdpLoaded='1';
  },id==='home'?'Разделы пока недоступны.':'Не удалось загрузить список товаров.');
 }
+// T972 scans existing links only once, after its delayed initialization.
+// Forward only an explicit click that T972 has not handled yet. Never set consent.
+const cookieLink=document.createElement('a');
+cookieLink.hidden=true;
+cookieLink.href='#opencookiebanner';
+cookieLink.tabIndex=-1;
+document.body.append(cookieLink);
+let opening=false;
+document.addEventListener('click',e=>{
+ const link=e.target.closest?.('a[href="#opencookiebanner"]');
+ if(!link||e.defaultPrevented)return;
+ e.preventDefault();
+ if(link===cookieLink||opening||!document.querySelector('.t972'))return;
+ opening=true;
+ let left=20;
+ function open(){
+   if(!document.querySelector('.t972__banner_show'))cookieLink.click();
+   if(document.querySelector('.t972__banner_show')){opening=false;return}
+   if(--left){setTimeout(open,200);return}
+   opening=false;
+   const note=document.createElement('span');
+   note.setAttribute('role','status');
+   note.textContent='Не удалось открыть настройки. Повторите позже.';
+   link.after(note);setTimeout(()=>note.remove(),5000);
+ }
+ open();
+});
 window.MDP2=Object.freeze({shared,page,register:(id,fn)=>{if(!modules.has(id))modules.set(id,fn)}});
 })();
