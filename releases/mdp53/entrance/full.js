@@ -65,9 +65,9 @@ MDP2.register('entryFull53',async(api,host)=>{
   })().catch(e=>{loaded.delete(slug);throw e}));
   return loaded.get(slug);
  }
- const jobs=onHub?Promise.allSettled(groups.map(g=>acquire(g))):null;
+ const jobs=onHub?groups.map(g=>acquire(g).catch(()=>null)):null;
  const hostFactory=await acquire(page);
- if(jobs)await jobs;
+
  const existingUp=document.getElementById('utdoors-left-up');
  const style=document.createElement('style');style.textContent=skin;style.id='mdp-entry-original';
  const target=document.createElement('div');target.id='mdp-entrance';target.dataset.page=page;
@@ -87,7 +87,7 @@ MDP2.register('entryFull53',async(api,host)=>{
  host.before(style);host.after(target);
  const extra=host.querySelector('.mdp53-extra');if(extra)target.after(extra);
  host.querySelector('#edit')?.remove();
- $('#fp-title').textContent=onHub?'Готовые двери':'Модели фабрики';
+ $('#fp-title').textContent=onHub?'Базовые модели':'Модели фабрики';
  $('.fp-top nav').remove();
  normalURL();
  if(onHub||page==='cmdoors'){(function(){function loadDocs(){
@@ -215,13 +215,46 @@ const slug=page;
     filters.forEach(f=>fillSelect(f,f.dataset.filter,items));
     sort.querySelector('[value=color]').hidden=items.every(p=>!p.color);
   }
+  const defaultCategory=selected;
+  let budget=null;
+  function setListing(group,order='',jump=false){
+    selected=group;onlySaved=false;page=1;
+    search.value='';sort.value=order;if(budget&&jump)budget.value='';
+    resetSelectors();render();
+    const u=new URL(location.href);
+    ['q','section','collection','sort','item','size','opening','panel','lock','hardware','molding','quantity','extras'].forEach(k=>u.searchParams.delete(k));
+    if(group!==defaultCategory)u.searchParams.set('collection',group);
+    if(order==='price-asc')u.searchParams.set('sort',order);
+    if(jump)u.hash='entrance-catalog';
+    if(u.href!==location.href)history.replaceState(history.state,'',u.href);
+    if(jump){wrap.tabIndex=-1;wrap.focus({preventScroll:true});go()}
+  }
+  if(ready){
+    budget=document.createElement('input');budget.type='text';budget.id='fp-budget';
+    budget.inputMode='numeric';budget.autocomplete='off';budget.maxLength=14;
+    budget.placeholder='Цена до, ₽';budget.setAttribute('aria-label','Цена до, в рублях');
+    budget.oninput=()=>{page=1;render()};
+    budget.onkeydown=e=>{if(e.key==='Escape'){budget.value='';budget.oninput()}};
+    budget.onblur=()=>{const v=ceiling();if(v!==null&&Number.isFinite(v))budget.value=v.toLocaleString('ru-RU',{useGrouping:true})};
+    saved.before(budget);
+    art.querySelector('.budget')?.addEventListener('click',e=>{
+      const a=e.target.closest('a[data-stock]');
+      if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();e.stopPropagation();setListing(a.dataset.stock,'price-asc',true);
+    });
+  }
+  function ceiling(){
+    if(!budget)return null;
+    const s=budget.value.replace(/\s+/g,'').replace(/(?:₽|руб\.?)$/i,'');
+    if(!s&&!budget.value.trim())return null;
+    return /^\d+(?:[.,]\d{1,2})?$/.test(s)?Number(s.replace(',','.')):NaN;
+  }
   nav.hidden=categories.length<2;
   nav.innerHTML=[...(categories.length>1?[{id:"all",name:"Все"}]:[]),...categories].map(c=>'<button type="button" data-category="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('');
   nav.onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
-    selected=button.dataset.category;onlySaved=false;
-    search.value='';page=1;resetSelectors();render();
+    setListing(button.dataset.category,sort.value);
   };
   function filtered(items,query,mode,selects){
     const words=norm(query).split(' ').filter(Boolean);
@@ -239,10 +272,10 @@ const slug=page;
     return result;
   }
   function card(p,i){
-    const details='Рассчитать';
+    const details=ready?'Подробнее':'Рассчитать';
     const title=ready||cm?p.name:label(p);
     const context=ready||cm?cardContext(p):component;
-    const line=ready?'Готовая дверь':cm?'Базовая цена':p.color;
+    const line=ready?'Без смены отделки':cm?'Базовая цена':p.color;
     return '<article data-key="'+esc(p.id)+'"><button class="fp-tile" type="button" aria-label="'+details+' · '+esc(title)+'">'+
       '<span class="fp-stage"><span class="fp-cover">'+image(p.image,title,i>3,p.fallback)+'</span></span>'+
       '<span class="fp-series">'+esc(context)+'</span><span class="fp-name" title="'+esc(title)+'">'+esc(p.name)+'</span>'+
@@ -252,16 +285,21 @@ const slug=page;
       '<button class="fp-chat" type="button" title="Написать" aria-label="Написать · '+esc(title)+'">'+icon('chat')+'</button></article>';
   }
   function render(){
-    const items=filtered(scope().filter(p=>!onlySaved||fav.has(p.id)),search.value,sort.value,filters);
+    const max=ceiling();
+    const matches=filtered(scope().filter(p=>!onlySaved||fav.has(p.id)),search.value,sort.value,filters);
+    const items=max===null?matches:matches.filter(p=>p.price!=null&&p.price<=max);
+    budget?.setAttribute('aria-invalid',String(Number.isNaN(max)));
+    const from=Math.min(...matches.map(p=>p.price??Infinity));
+    const hint=Number.isNaN(max)?'Введите сумму в рублях, например 20 000':onlySaved&&!fav.size?'В избранном пока пусто':max!==null&&Number.isFinite(from)?'С такими параметрами есть двери от '+money(from):'Ничего не найдено';
     const pages=Math.ceil(items.length/limit);
     page=Math.max(1,Math.min(pages,page));
     for(const el of all('[data-category]'))el.setAttribute('aria-pressed',String(!onlySaved&&selected===el.dataset.category));
     saved.setAttribute('aria-pressed',String(onlySaved));
     saved.querySelector('span').textContent=fav.size;
     $('#fp-count').textContent=(onlySaved?'Избранное':'Найдено')+' · '+items.length+' из '+scope().length;
-    $('.fp-reset').hidden=!(onlySaved||search.value||sort.value||filters.some(f=>f.value));
+    $('.fp-reset').hidden=!(selected!==defaultCategory||max!==null||onlySaved||search.value||sort.value||filters.some(f=>f.value));
     const rows=items.slice((page-1)*limit,page*limit);
-    grid.innerHTML=rows.map(card).join('') || '<div class="fp-empty">'+(onlySaved&&!fav.size?'В избранном пока пусто':'Ничего не найдено')+'<br><button class="fp-quiet" data-clear>Показать все товары</button></div>';
+    grid.innerHTML=rows.map(card).join('') || '<div class="fp-empty">' +esc(hint)+'<br><button class="fp-quiet" data-clear>Показать все товары</button></div>';
     loadPhotos(grid);
     $('.fp-tail').hidden=pages<2;
     pager.replaceChildren();
@@ -270,13 +308,12 @@ const slug=page;
     $('#fp-prev').disabled=page===1;$('#fp-next').disabled=page>=pages;
   }
   function reset(){
-    search.value=sort.value='';onlySaved=false;
-    resetSelectors();page=1;render();
+    if(budget)budget.value='';setListing(defaultCategory);
   }
   $('.fp-reset').onclick=reset;
   search.oninput=()=>{page=1;render();};
   for(const el of filters.concat(sort))el.onchange=search.oninput;
-  saved.onclick=()=>{onlySaved=!onlySaved;search.value='';resetSelectors();page=1;render();};
+  saved.onclick=()=>{if(budget)budget.value='';onlySaved=!onlySaved;search.value='';resetSelectors();page=1;render();};
   function turn(n){page=n;render();go();}
   pager.onchange=()=>turn(+pager.value);
   $('#fp-prev').onclick=()=>turn(page-1);$('#fp-next').onclick=()=>turn(page+1);
@@ -313,7 +350,7 @@ const slug=page;
     current=p;category=cat;values={...initialValues};qty.value=String(values.quantity??1);delete values.quantity;
     modal.dataset.brand=g;modal.dataset.item=p.id;previousFocus=document.activeElement;
     $('.fp-specs').open=matchMedia('(min-width:821px)').matches;
-    $('#fp-order h3').textContent=g===hub?'Расчёт стоимости':'Комплектация';
+    $('#fp-order h3').textContent=g===hub?'Цена и количество':'Комплектация';
     $('.fp-compare-save').hidden=slot<0;
     $('.fp-project').hidden=false;
     refresh();show(modal);
@@ -402,6 +439,18 @@ const slug=page;
     panelEdit.innerHTML=panelEdit.hidden?'':'<span><small>Внутренняя панель</small><strong>'+esc(label(chosen))+'</strong></span><b>Заменить '+icon('next')+'</b>';
     guide.hidden=!editable;
     guide.textContent='';
+    if(active===hub){
+      guide.hidden=false;
+      guide.textContent='У этой модели фиксированная отделка. Нужна другая внутренняя панель? ';
+      const pickFactory=document.createElement('button');
+      pickFactory.type='button';pickFactory.textContent='Сравнить фабрики →';
+      pickFactory.onclick=()=>{
+        const t=art.querySelector('.bar');
+        modal.addEventListener('close',()=>{t.tabIndex=-1;t.focus({preventScroll:true});t.scrollIntoView({block:'start',behavior:motion()})},{once:true});
+        modal.close();
+      };
+      guide.appendChild(pickFactory);return;
+    }
     if(!editable)return;
     const items=[active==='vandraft'?'обе панели':'внутреннюю панель'];
     if(available('lock')?.choices.length>1)items.push('замки');
@@ -423,6 +472,17 @@ const slug=page;
       return '<button type="button" class="fp-side" data-side="'+i+'"><span>'+(choose?icon('plus'):image(url,name,false))+'</span><b>'+title+' '+icon(choose?'next':url?'zoom':'chat')+'</b></button>';
     }).join('');
     loadPhotos(area);
+    if(active==='cmdoors'){
+      for(const img of area.querySelectorAll('.fp-side img')){
+        if(img.naturalWidth)continue;
+        const wait=document.createElement('span');
+        wait.className='wait27';wait.hidden=true;
+        wait.textContent='Запросить фото';
+        img.after(wait);
+        img.addEventListener('load',()=>wait.remove(),{once:true});
+        setTimeout(()=>{if(img.isConnected&&!img.naturalWidth)wait.hidden=false},2500);
+      }
+    }
     const mini=$('.fp-mini');
     mini.innerHTML=photos.filter(p=>p.url).map(p=>image(p.url,p.name,false)).join('');
     loadPhotos(mini);
@@ -431,7 +491,7 @@ const slug=page;
     const button=e.target.closest('button');
     if(!button)return;
     if(button.dataset.side==='1'&&config.error)return pick('panel');
-    if(button.querySelector('.fp-missing'))return talk(current,true,true);
+    if(button.querySelector('.fp-missing')||(active==='cmdoors'&&!button.querySelector('img')?.naturalWidth))return talk(current,true,true);
     enlarge(doorPhotos(),Number(button.dataset.side));
   };
   $('.fp-peek').onclick=()=>enlarge(doorPhotos());
@@ -653,7 +713,7 @@ const slug=page;
   $('[data-cart]').onclick=()=>cart(false);
   $('[data-buy]').onclick=()=>cart(true);
   // Comparison uses the same constructors as the card, including exact extras.
-  const cards=[];let index=1;
+  const cards=[],pending=new Set(groups.map((g,i)=>i));let index=1;
   function getChoice(i,p,prior){
     const g=groups[i],fac=factories.get(g);
     if(!p||!fac)return;
@@ -698,22 +758,34 @@ const slug=page;
       return '<span class="plate '+(big?'large':'')+'" data-i="'+i+'"><span class="wall"><img class="finish" alt="" src="'+assets[scale[i]]+'"></span><span class="base"></span><span class="object">'+image(src,title(i),false)+'</span></span>';
     }
     const bar=art.querySelector('.bar'),stage=art.querySelector('.stage'),comp=art.querySelector('#comparison');
-    if(!cards[index])index=cards.findIndex(Boolean);
+    if(!cards[index]&&!pending.has(index))index=cards.findIndex(Boolean);
     let at=index;
-    if(at>=0){
+    if(cards[at]){
       const g=groups[at];
       stage.innerHTML='<button type="button" class="fp-feature-open" data-open="'+at+'" aria-label="Рассчитать '+esc(title(at))+'">'+plate(at,true)+'</button><button type="button" class="caption" data-open="'+at+'"><span><b>'+pages[g]+'</b><span>'+esc(title(at))+'</span></span>'+mark+'</button>';
       loadPhotos(stage);
-    }else stage.innerHTML='<a class="caption" href="#entrance-catalog">Готовые двери</a>';
+    }else if(!pending.size)stage.innerHTML='<a class="caption" href="#entrance-catalog">Готовые двери</a>';
     bar.innerHTML='<h2>Сравните фабрики</h2><div class="paging"><span>'+String(at+1).padStart(2,'0')+'</span><span class="div"></span><span>03</span><button type="button" data-by="-1" aria-label="Назад">'+next+'</button><button type="button" data-by="1" aria-label="Вперёд">'+next+'</button></div>';
+    bar.querySelector('.paging').hidden=cards.filter(Boolean).length<2;
+    if(bar.querySelector('.paging').hidden)bar.querySelector('.paging').style.display='none';
+    comp.setAttribute('aria-busy',String(!!pending.size));
+    const previous=Array.from(comp.querySelectorAll('.exhibit'));
+    const expanded=previous.map(v=>v.querySelector('details')?.open);
+    const focused=comp.contains(document.activeElement)?document.activeElement:null;
+    const focusIndex=previous.findIndex(el=>el.contains(focused));
+    const focusSelector=focused?.tagName==='A'?'a':focused?.tagName==='SUMMARY'?'summary':focused?.classList[0]?'.'+focused.classList[0]:null;
     comp.innerHTML='<div class="compare wrap">'+groups.map((g,i)=>{
       const m=cards[i],name='<a href="/'+g+'">'+pages[g]+' '+mark+'</a>';
+      if(!m&&pending.has(i))return '<article class="exhibit"><div class="hold27">Загружаем модели…</div><div class="signature">'+name+'</div></article>';
       if(!m)return '<article class="exhibit"><div class="signature">'+name+'</div><p>Нет связи с каталогом</p><button class="secondary" type="button" data-retry="'+i+'">Повторить</button></article>';
       const c=m.conf,price=c.error?'Нужна панель':(c.from?'от ':'')+money(c.price*m.n)+(c.pending?' + по запросу':'');
       const body=Object.entries(c.options).filter(([k,v])=>v&&!/Характеристики|Комментарий|Расчёт/.test(k)).map(([k,v])=>'<p>'+esc(k)+' · '+esc(v)+'</p>').join('');
       return '<article class="exhibit"><button class="exPhoto" data-open="'+i+'" data-hero="'+i+'" type="button" aria-pressed="'+(i===at)+'" aria-label="Рассчитать '+esc(title(i))+'">'+plate(i)+'<span class="rank">0'+(i+1)+'</span></button><div class="signature">'+name+'<button type="button" class="desc" data-open="'+i+'">'+esc(title(i))+'</button></div><div class="cmpSum" id="amount'+i+'"><strong>'+price+'</strong><details><summary>Состав и размеры</summary><p>'+m.n+' шт.</p>'+body+'</details></div><div class="cardLinks"><button type="button" class="secondary" data-open="'+i+'">Рассчитать</button><button type="button" class="simple" data-replace="'+i+'">Сменить модель</button></div></article>'
     }).join('')+'</div>';
     loadPhotos(comp);
+    const fresh=comp.querySelectorAll('.exhibit');
+    expanded.forEach((v,i)=>{const d=fresh[i]?.querySelector('details');if(v&&d)d.open=true});
+    if(focusIndex>=0&&focusSelector)fresh[focusIndex]?.querySelector(focusSelector)?.focus({preventScroll:true});
   }
   function mountComparison(){
     art.insertAdjacentHTML('beforeend','<div class="bar"></div><section id="comparison"></section><p class="wrap help">Цены показаны для примеров комплектации. Нажмите на фото, чтобы открыть расчёт, или на название фабрики, чтобы посмотреть все модели.</p>');
@@ -723,7 +795,14 @@ const slug=page;
       const prev=match?.key===match?.line?.key&&fac.products.find(p=>g+':'+p.id===match?.key);
       cards[i]=getChoice(i,prev||fac.products.find(p=>p.id===initial[i])||fac.products[0],prev?match.line:null);
     }
-    groups.forEach((g,i)=>{if(factories.has(g))chooseDefault(i,factories.get(g))});
+    groups.forEach((g,i)=>{
+      if(factories.has(g)){pending.delete(i);chooseDefault(i,factories.get(g));return}
+      jobs[i].then(fac=>{
+        pending.delete(i);if(fac)chooseDefault(i,fac);
+        if(index<0&&cards[i])index=i;
+        drawComparison();
+      });
+    });
     drawComparison();
     art.addEventListener('click',async e=>{
       const b=e.target.closest('button');if(!b)return;
@@ -740,6 +819,7 @@ const slug=page;
 
   const requested=byID.get(query.get('item')),collection=query.get('collection')||query.get('section');
   if(categories.some(x=>x.id===collection))selected=collection;
+  if(query.get('sort')==='price-asc')sort.value='price-asc';
   if(requested)selected=requested.categories.includes(query.get('section'))?query.get('section'):requested.categories[0];
   else if(query.has('q'))search.value=query.get('q').slice(0,180);
   resetSelectors();render();

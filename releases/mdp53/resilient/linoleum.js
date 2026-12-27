@@ -88,7 +88,7 @@ api.mount(target,"<div id=\"mdp-linoleum-store\">\n<div id=\"floor-linoleum\" cl
   const m=n=>num(n)+' м', sq=n=>num(n)+' м²', money=calc.money;
   const line=(k,v,sum=false)=>'<p'+(sum?' class="sum"':'')+'><span>'+esc(k)+'</span><b>'+esc(v)+'</b></p>';
   const order=(x,y)=>String(x).localeCompare(String(y),'ru',{numeric:true});
-  const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/,/g,'.').trim();
+  const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/,/g,'.').replace(/[‐‑–—-]+/g,' ').replace(/\s+/g,' ').trim();
   const name=p=>p.name.replace(/\s*\(выведен$/i,'');
   const collections=p=>lam?(p.collections?.length?p.collections:[p.collection]):[p.specs['Коллекция']||''];
   const series=p=>lam?'EGGER · '+p.id:p.brand;
@@ -223,9 +223,12 @@ api.mount(target,"<div id=\"mdp-linoleum-store\">\n<div id=\"floor-linoleum\" cl
   const hay=new Map(products.map(p=>[p,norm([details(p),...(lam?[p.class+' класс',p.size,p.water,p.bevel]:[p.category,p.description,...Object.values(p.specs)])].join(' '))]));
   const limit=16;
   function render(){
-    const words=norm(search.value).split(/\s+/);
+    // При точном совпадении декора «Лондон 5» не искать цифру 5 в толщине «Лондон-6».
+    const term=norm(search.value), words=term.split(/\s+/);
+    const exact=/ \d+$/.test(term)&&products.some(p=>(' '+norm(name(p))).endsWith(' '+term));
     const active=filters.filter(f=>f.value);
-    const items=products.filter(p=>(!onlySaved||fav.has(p.key)) && active.every(f=>choices(p,f.dataset.filter).includes(f.value)) && words.every(w=>hay.get(p).includes(w)));
+    const items=products.filter(p=>(!onlySaved||fav.has(p.key)) && active.every(f=>choices(p,f.dataset.filter).includes(f.value)) &&
+      (exact?(' '+norm(name(p))).endsWith(' '+term):words.every(w=>hay.get(p).includes(w))));
     if(sort.value)items.sort(sort.value==='name'?(a,b)=>order(name(a),name(b)):(a,b)=>(a.price-b.price)*(sort.value==='price-desc'?-1:1));
     const total=Math.ceil(items.length/limit);
     page=Math.max(1,Math.min(page,total));
@@ -489,7 +492,7 @@ api.mount(target,"<div id=\"mdp-linoleum-store\">\n<div id=\"floor-linoleum\" cl
   function showRolls(q){
     if(!q.ok)return;
     const {selected:s,best:b}=q;
-    $('.fp-best').innerHTML='<b>Выгоднее всего · '+m(b.roll)+' · '+money(b.total)+'</b>'+sq(b.payable)+' к оплате. Полотен — '+b.pieces+', стыков — '+b.joints+'.';
+    $('.fp-best').innerHTML='<b>Выгоднее всего · '+m(b.roll).replace(' ','\u00a0')+'<br>'+money(b.total).replace(' ₽','\u00a0₽')+'</b>'+sq(b.payable)+' к оплате. Полотен —\u00a0'+b.pieces+', стыков —\u00a0'+b.joints+'.';
     $('tbody').innerHTML=q.variants.map(v=>'<tr data-roll="'+v.roll+'" class="'+(v===s?'selected ':'')+(v===b?'optimal':'')+'">'+
       '<td><button aria-pressed="'+(v===s)+'" aria-label="Выбрать рулон '+m(v.roll)+'">'+m(v.roll)+'</button></td>'+
       '<td>'+sq(v.payable)+'</td><td>'+v.pieces+'</td><td>'+v.joints+'</td><td>'+money(v.total)+'</td></tr>').join('');

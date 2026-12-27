@@ -234,6 +234,8 @@ function decodeCatalog(col){
  });
  const byId=new Map(items.map(v=>[v.id,v]));
  window.INTERIOR_DOORS_PRODUCTS=products;
+ // По артикулу из корзины или прямой ссылки ищем точное исполнение.
+ const byShopSku=new Map(items.flatMap(x=>[[calc.skuFor(x.p).toLowerCase(),x],[x.id.toLowerCase(),x]]));
  const storage='mdpInteriorDoorsFavorites_v1';
  function readFav(){try{return new Set(JSON.parse(localStorage.getItem(storage)||'[]').filter(x=>byId.has(x)))}catch{return new Set()}}
  let fav=readFav(),only=false,list=[],pageNo=0;
@@ -310,8 +312,8 @@ function decodeCatalog(col){
   const applied=$('#vf-applied');
   applied.textContent=filters.filter(f=>f.control.value).map(f=>f.control.value).join(' · ');
   applied.hidden=!applied.textContent;
-  const words=normalize(query.value).split(' ');
-  list=items.filter(x=>(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&words.every(w=>/^\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w)));
+  const exact=byShopSku.get(query.value.trim().toLowerCase()),words=normalize(query.value).split(' ');
+  list=items.filter(x=>(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&(exact?x===exact:words.every(w=>/^\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w))));
   list.sort(orders[sort.value]||orders['']);
   reset.hidden=!(only||query.value||sort.value||filters.some(f=>f.control.value));
   count.textContent=(only?'В избранном ':'Найдено ')+list.length;

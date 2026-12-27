@@ -421,7 +421,7 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
    .replace(/(^| )([mмtт]) *(?=\d)/g,(_,gap,ch)=>gap+('мm'.includes(ch)?'м':'т'))
    .replace(/(^| )серия ([mt])(?= |$)/g,(_,gap,ch)=>gap+'серия '+(ch==='m'?'м':'т')).trim();
  const items = products.map((p,i) => ({
-   p,i,id:p.id,model:p.model,detail:p.detail,series:p.c,coat:p.coat,color:p.color,design:p.design,price:p.p,
+   p,i,id:p.id,searchId:normalize(p.id),model:p.model,detail:p.detail,series:p.c,coat:p.coat,color:p.color,design:p.design,price:p.p,
    q:normalize(['UTDOORS',p.model,p.n,p.c,p.coat,p.detail,p.s,p.d].join(' '))
  }));
  const byId=new Map(items.map(v=>[v.id,v]));
@@ -504,9 +504,9 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
   const applied=$('#ut-applied');
   applied.textContent=filters.filter(f=>f.control.value).map(f=>f.control.value).join(' · ');
   applied.hidden=!applied.textContent;
-  const term=normalize(query.value),words=term.split(' ');
+  const term=normalize(query.value).replace(/(^| )молдинг(?= |$)/g,'$1molding').replace(/(^| )ют ?дорс(?= |$)/g,'$1utdoors'),words=term.split(' ');
   const required = {stock:'В наличии',request:'Уточнить наличие'}[sort.value];
-  list=items.filter(x=>(!required||x.p.s===required)&&(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&(term===normalize('UTD-'+x.id)||term===normalize(x.id)||words.every(w=>/^(?:[мт])?\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w))));
+  list=items.filter(x=>(!required||x.p.s===required)&&(!only||fav.has(x.id))&&filters.every(({control,key})=>!control.value||x[key]===control.value)&&(term==='utd '+x.searchId||term===x.searchId||words.every(w=>/^(?:[мт])?\d+$/.test(w)?x.q.split(' ').includes(w):x.q.includes(w))));
   list.sort(orders[sort.value]||orders['']);
   reset.hidden=!(only||query.value||sort.value||filters.some(f=>f.control.value));
   count.textContent=(only?'В избранном ':'Найдено ')+list.length;

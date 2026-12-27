@@ -255,7 +255,8 @@ api.mount(target,"<div id=\"mdp-egger-store\">\n<div id=\"floor-laminat\" class=
   const hay=new Map(products.map(p=>[p,norm([details(p),...(lam?[p.class+' класс',p.size,p.water,p.bevel]:[p.category,p.description,...Object.values(p.specs)])].join(' '))]));
   const limit=16;
   function render(){
-    const words=norm(search.value).split(/\s+/);
+    const words=norm(search.value).replace(/(^|\s)эггер(?=\s|$)/g,'$1egger')
+      .replace(/(^|\s)[еe]([bp]l)[\s‐‑–—-]*(?=\d)/g,'$1e$2').split(/\s+/);
     const active=filters.filter(f=>f.value);
     const items=products.filter(p=>(!onlySaved||fav.has(p.key)) && active.every(f=>choices(p,f.dataset.filter).includes(f.value)) && words.every(w=>hay.get(p).includes(w)));
     if(sort.value)items.sort(sort.value==='name'?(a,b)=>order(name(a),name(b)):(a,b)=>(a.price-b.price)*(sort.value==='price-desc'?-1:1));
