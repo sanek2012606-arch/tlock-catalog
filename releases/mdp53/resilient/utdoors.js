@@ -166,6 +166,7 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
     });
   }
 
+  const offerNote='Условия акции «Третья дверь в подарок» уточняет менеджер. Сумма без скидки.';
   function writeText(product, result, note) {
     const list = result.lines.map(row => row.label + ' × ' + row.qty);
     const receipt = result.lines.map((row, i) => {
@@ -175,13 +176,14 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
     const details = openingText(result.doors, true);
     const amount = result.ok ? 'Итого ' + rubles.format(result.total) : 'Комплект по запросу.';
     const comment = note && 'Комментарий · ' + note;
+    const offer=result.doors.length>=3?offerNote:null;
     const composition = list.join(' | ');
     result.summary = joinText([
-      displayName(product), product.c, ...details, ...receipt, ...result.issues,
+      displayName(product), product.c, ...details, ...receipt, ...result.issues, offer,
       amount, comment, 'Фурнитуру, доставку и монтаж рассчитаем отдельно.'
     ]);
     result.short = joinText([
-      ...details, product.hidden ? receipt[0] : composition, ...result.issues, amount, comment
+      ...details, product.hidden ? receipt[0] : composition, ...result.issues, offer, amount, comment
     ]);
     return composition;
   }
@@ -192,6 +194,8 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
     const options = {};
     options[doors.length > 1 ? 'Проёмы' : 'Проём'] = openingText(doors, false).join(' | ');
     options['Состав'] = composition;
+    if(doors.length>=3)options['Акция UTDOORS']=offerNote;
+    if(['784140c8','4478145f'].includes(product.id)) options['Фотография']='Общая для двух отделок. Запросите фактуру по артикулу.';
     if (comment) options['Комментарий'] = comment;
 
     // Один и тот же комплект узнаётся независимо от формата ввода чисел.
@@ -442,6 +446,7 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
   let t=make('div','ut6-toast',str);t.setAttribute('role','status');parent.append(t);toastId=setTimeout(()=>t.remove(),3000);
  }
  // Два разных артикула имеют одну исходную иллюстрацию. Не подменяем фактуры.
+ const verifyFactory=id=>['eaf527a3','f79afd7a','90635235','31a5fa6e'].includes(id);
  function sharedPhoto(id){return id==='784140c8'||id==='4478145f'}
  function picture(im,p){
   im.alt=p.n+(sharedPhoto(p.id)?' · общая иллюстрация двух отделок':'');im.hidden=false;
@@ -538,7 +543,7 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
  });
  function prepareChat(x,quote=true){
   const brief='Здравствуйте, Александр! Меня интересует дверь UTDOORS '+x.model+' · '+x.detail+'.\nАртикул магазина · UTD-'+x.id.toUpperCase()+'\n'+link(x);
-  const message=brief+(sharedPhoto(x.id)?'\nПришлите, пожалуйста, фото фактуры «'+x.p.color+'» крупным планом.':'')+(quote?'\n\n'+result.summary:'\nПодскажите, пожалуйста, цену и срок поставки.');
+  const message=brief+(verifyFactory(x.id)?'\nПодтвердите, пожалуйста, фабрику и систему по указанному артикулу.':'')+(sharedPhoto(x.id)?'\nПришлите, пожалуйста, фото фактуры «'+x.p.color+'» крупным планом.':'')+(quote?'\n\n'+result.summary:'\nПодскажите, пожалуйста, цену и срок поставки.');
   const base='https://t.me/Van_Aleksandr_Z?text=',short=quote?brief+'\n'+result.short:message;
   const draft=(base+encodeURIComponent(message)).length<1950?message:short;
   const full=(base+encodeURIComponent(draft)).length<1950;
@@ -614,8 +619,9 @@ function manualItem(quote){
     options['Проёмы']=quote.doors.map((d,i)=>['№'+(i+1),d.width+'×200 см','стена '+d.wall+' мм',
       ['без наличника','наличник с одной стороны','наличник с двух сторон'][d.sides],d.noDobor&&'без добора'].filter(Boolean).join(' · ')).join(' | ');
     if(quote.lines.length)options['Состав']=quote.lines.map(x=>x.label+' × '+x.qty).join(' | ');
-    if(quote.doors.length>=3)options['Акция UTDOORS']='Условия акции «Третья дверь в подарок» уточняет менеджер.';
+    if(quote.doors.length>=3)options['Акция UTDOORS']='Условия акции «Третья дверь в подарок» уточняет менеджер. Сумма без скидки.';
  }
+ if(verifyFactory(current.id))options['Сверить перед заказом']='Фабрика и скрытая система по артикулу UTD-'+current.id.toUpperCase();
  if(note.value.trim())options['Комментарий']=note.value.trim();
  return {id:key+'-request',sku,title:'UTDOORS · '+p.n,category:'Межкомнатные двери',
    unit:'компл.',quantity:1,price:0,pricePending:true,image:p.i,options,
@@ -625,7 +631,7 @@ function update() {
  const kit=mode.value==='kit', hidden=info.hidden;
  const v=result=calc.calculate(current.p,snapshot());
  $('.ut6-trim').hidden=hidden||kit;
- $('.ut6-guide:not(.ut6-shared)').textContent=hidden?'Для скрытой двери систему подбираем индивидуально.':
+ $('.ut6-guide:not(.ut6-shared)').textContent=hidden?(verifyFactory(current.id)?'UTDOORS · UTD-'+current.id.toUpperCase()+'. Фотография также встречается у ALBERO. Уточните фабрику и скрытую систему по полному артикулу.':'Для скрытой двери систему подбираем индивидуально.'):
    (kit?'В комплект входят полотно, коробка и наличник с двух сторон. Доборы зависят от толщины стены.':
     'Выберите размеры каждого проёма, количество сторон и ширину наличника.')+
     (info.estimated?' Для расчёта принята ориентировочная глубина коробки '+info.boxDepth+' мм.':'');
@@ -648,6 +654,9 @@ function update() {
  lines.hidden=hidden||!v.lines.length;
  const warn=$('.ut6-warning');
  warn.hidden=v.ok||hidden;warn.textContent=v.error;
+ let offer=$('.ut6-offer-note');
+ if(!offer){offer=make('p','ut6-offer-note');offer.style.cssText='font-size:14px;line-height:1.45;margin:12px 0';warn.after(offer)}
+ offer.hidden=v.doors.length<3;offer.textContent=offer.hidden?'':'Условия акции «Третья дверь в подарок» уточняет менеджер. Сумма без скидки.';
  $('.ut6-buy small').textContent=v.ok?'Итого за заказ':'Стоимость комплекта';
  $('.ut6-buy strong').textContent=rub(v.total);
  $('[data-buy]').innerHTML=(v.ok||manualItem(v))?icon('bag')+'В корзину':'Уточнить';
@@ -670,15 +679,15 @@ function openDoor(item,change=false) {
  $('#ut-modal-status').textContent=item.detail;
  variants.update(item.id);
  if(sharedPhoto(p.id)){
-   const box=$('.io-options'),notice=make('p','ut6-guide ut6-shared','Общее фото для отделок «Белый ясень» и «Белая шагрень».');
+   const box=$('.io-options'),notice=make('p','ut6-guide ut6-shared','Выбрано «'+p.color+'» · UTD-'+item.id.toUpperCase()+'. Снимок общий для белого ясеня и белой шагрени. Перед заказом уточните фактуру.');
    const ask=make('button','io-choice','Запросить фото фактуры');
    ask.type='button';
-   ask.onclick=()=>talk(current);
+   ask.onclick=()=>talk(current,false);
    box.prepend(notice,ask);
  }
  const specs=$('#ut-spec');
  if(!change)specs.open=false;
- $('#ut-modal-desc').textContent=p.d;
+ $('#ut-modal-desc').textContent=p.d||'';
  const dl=$('dl',specs);dl.replaceChildren();
  for (const [label,text] of [['Наличие',p.s],['Покрытие',p.coat],['Цвет',p.color],['Исполнение',p.design]]) {
     if(text)dl.append(make('dt','',label),make('dd','',text));
