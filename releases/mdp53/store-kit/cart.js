@@ -528,6 +528,37 @@ const api={
     return snapshot(items);
   },
   previewMany(input){return prepareBatch(input,[])},
+  // R3 local projects only. Keep the editor bound to its original ID, even
+  // after an explicit copy. Commit all lines and pair metadata in one write.
+  replaceDraftProject(id,seen,input,keepOld=false){
+    const items=readItems(),previous=items.filter(x=>x.projectId===id);
+    if(blocked||!/^R3[a-f0-9]{32}$/.test(id)||!previous.length||
+       JSON.stringify(previous)!==JSON.stringify(seen))
+      throw Error('Проект в корзине изменился. Вернитесь к смете и снова проверьте состав.');
+    const belongs=x=>x?.projectId===id&&Number.isSafeInteger(x.selectionLine)&&x.selectionLine>=0&&
+      x.id.startsWith(id+'-')&&/^[1-9][0-9]*$/.test(x.id.slice(id.length+1));
+    if(!previous.every(belongs)||!Array.isArray(input)||!input.every(belongs))
+      throw Error('Не удалось однозначно определить строки проекта. Корзина сохранена.');
+    const next=[];
+    prepareBatch(input,next);
+    if(next.length!==input.length)throw Error('Проверьте состав проекта.');
+    const retained=items.filter(x=>x.projectId!==id);
+    if(keepOld){
+      const archive='R3'+crypto.randomUUID().replace(/-/g,'');
+      if(archive===id||retained.some(x=>x.projectId===archive))throw Error('Повторите добавление копии.');
+      for(const row of previous){
+        const x={...row,projectId:archive,id:archive+row.id.slice(id.length)};
+        if(x.pairId!=null)x.pairId=archive+'~'+x.selectionLine;
+        if(x.eggerPairId!=null)x.eggerPairId='p:'+archive+':'+x.selectionLine;
+        retained.push(x);
+      }
+    }
+    if(retained.length+next.length>300)throw Error('В одном расчёте допустимо до 300 строк.');
+    retained.splice(items.indexOf(previous[0]),0,...next);
+    snapshot(retained);
+    const sameUndo=removed?.entries?.some(entry=>entry.x?.projectId===id);
+    return save(retained,true,sameUndo?null:removed);
+  },
   // All validations happen on a copy. A single storage write precedes both cache and DOM updates.
   addMany(input){
     const items=readItems();
