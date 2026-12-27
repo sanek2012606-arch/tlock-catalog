@@ -459,7 +459,19 @@ function save(items,durable=false,undoState=removed){
   document.dispatchEvent(new CustomEvent('mdp:cart:updated',{detail:{items:publicItems}}));
   return items;
 }
-const signature=x=>JSON.stringify([x.projectId||null,x.selectionLine??null,x.mdpSourceId||x.id,x.sku||x.mdpSourceId||x.id,x.title,x.category,x.unit,x.quantityStep,opts(x)||{},x.size,x.dimension,x.dimensions,x.measurement,x.pricePending,x.price,x.variantId,x.image,x.image2,packSize(x)]);
+// Display earlier carts from before the photo migration without rewriting their contents.
+function commandPhoto33(u){
+ if(typeof u!=='string'||!u.startsWith('https://cmdoors.ru/'))return u;
+ const m=u.match(/^https:\/\/cmdoors\.ru\/((?:uploads\/(?:doorsfrontpreview|panels|preview)|img(?:\/zamki)?)\/[A-Za-z0-9._-]+)\.(?:jpg|jpeg|png)$/);
+ if(!m)return u;
+ if(m[1]==='uploads/preview/1200')return 'https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@b10e8e0fa81ec0275277e1223b3ea033c6c45669/media/command33/inside/1200.webp';
+ return 'https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@9e726aaccd0703e73fd37f9bdb6e4766307e2286/media/command33/'+m[1]+'.webp';
+}
+function picIdentity33(x,u){
+ // The configured entry ID, SKU and option values identify a particular door.
+ return /^entry-cmdoors-/.test(x.mdpSourceId||x.id)&&/^COMMAND-/.test(x.sku||'')?'':u;
+}
+const signature=x=>JSON.stringify([x.projectId||null,x.selectionLine??null,x.mdpSourceId||x.id,x.sku||x.mdpSourceId||x.id,x.title,x.category,x.unit,x.quantityStep,opts(x)||{},x.size,x.dimension,x.dimensions,x.measurement,x.pricePending,x.price,x.variantId,picIdentity33(x,x.image),picIdentity33(x,x.image2),packSize(x)]);
 function step(x){return kind(x)==='pack'?1:(finitePos(num(x.quantityStep))?num(x.quantityStep):1)}
 function setQty(x,val){
   const n=num(val),s=step(x);
@@ -984,7 +996,7 @@ function makeCard(x,i,group){
   const room=group?text(x.options?.['Помещение']):'';
   const pairLabel=group?'<div class="mc-pair">Комплект №'+group.number+' · CL + CR · по '+x.quantity+' пач.'+(room?' · '+esc(room):'')+esc(caution)+'</div>':'';
   const k=kind(x),a=visibleLine(x);
-  const pictures=[...new Set([x.image,x.image2])].filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u));
+  const pictures=[...new Set([commandPhoto33(x.image),commandPhoto33(x.image2)])].filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u));
   const images=pictures.map((u,j)=>'<img loading="lazy" src="'+esc(u)+'" alt="'+esc(x.title)+(pictures.length>1?' · '+(j+1):'')+'">').join('');
   const photo='<div class="mc-photo">'+images+(k==='piece'?(a.hardware?icon.handle:icon.door):icon.floor)+'</div>';
   const meta=[a.category,x.sku?'Арт. '+x.sku:''].filter(Boolean).map(esc).join(' · ');
