@@ -87,7 +87,7 @@ MDP2.register('entryFull53',async(api,host)=>{
  host.before(style);host.after(target);
  const extra=host.querySelector('.mdp53-extra');if(extra)target.after(extra);
  host.querySelector('#edit')?.remove();
- $('#fp-title').textContent=onHub?'Базовые модели':'Модели фабрики';
+ $('#fp-title').textContent=onHub?'Готовые двери':'Модели фабрики';
  $('.fp-top nav').remove();
  normalURL();
  if(onHub||page==='cmdoors'){(function(){function loadDocs(){
@@ -275,7 +275,7 @@ const slug=page;
     const details=ready?'Подробнее':'Рассчитать';
     const title=ready||cm?p.name:label(p);
     const context=ready||cm?cardContext(p):component;
-    const line=ready?'Без смены отделки':cm?'Базовая цена':p.color;
+    const line=ready?'Готовая отделка':cm?'Базовая цена':p.color;
     return '<article data-key="'+esc(p.id)+'"><button class="fp-tile" type="button" aria-label="'+details+' · '+esc(title)+'">'+
       '<span class="fp-stage"><span class="fp-cover">'+image(p.image,title,i>3,p.fallback)+'</span></span>'+
       '<span class="fp-series">'+esc(context)+'</span><span class="fp-name" title="'+esc(title)+'">'+esc(p.name)+'</span>'+
@@ -425,6 +425,53 @@ const slug=page;
   panelEdit.setAttribute('aria-controls','fp-picker');
   panelEdit.onclick=()=>pick('panel');
   $('.fp-photo').after(panelEdit);
+  // Use only the active factory's own compatible choices and recalculation.
+  const quick=document.createElement('div');
+  quick.className='fp-quick29'; quick.hidden=true;
+  quick.setAttribute('role','group');quick.setAttribute('aria-label','Быстрый выбор внутренней панели');
+  panelEdit.after(quick);
+  quick.onclick=e=>{
+    const b=e.target.closest('button[data-finish]');
+    if(!b||b.getAttribute('aria-pressed')==='true')return;
+    const f=config.fields.find(x=>x.key==='panel'&&x.type!=='fixed');
+    const item=f?.choices?.find(x=>x.id===b.dataset.finish);
+    if(!item)return;
+    const i=Array.from(quick.children).indexOf(b);
+    values.panel=item.id;
+    refresh('panel');
+    quick.children[i]?.focus({preventScroll:true});
+  };
+  function shortcuts(panel,chosen){
+    quick.replaceChildren();
+    quick.hidden=!panel;
+    if(!panel)return;
+    const opts=panel.choices;
+    const show=[],seen=new Set();
+    function take(c){
+      if(!c||show.includes(c)||show.length>=3)return;
+      seen.add(norm(c.color||c.name));show.push(c);
+    }
+    const designs=new Set();
+    for(const c of opts){
+      if(designs.has(c.name)||seen.has(norm(c.color||c.name)))continue;
+      designs.add(c.name);take(c);
+    }
+    for(const c of opts)if(!seen.has(norm(c.color||c.name)))take(c);
+    for(const c of opts)take(c);
+    if(chosen&&!show.includes(chosen))show[show.length-1]=chosen;
+    for(const c of show){
+      const b=document.createElement('button');
+      b.type='button'; b.dataset.finish=c.id;
+      b.setAttribute('aria-pressed',String(c===chosen));
+      b.setAttribute('aria-label',label(c)+(priceText(c)?' · '+priceText(c):''));
+      const pic=active!=='cmdoors'&&c.image?image(c.image,label(c),false,c.fallback):'';
+      b.innerHTML=pic+'<span><b>'+esc(c.color||c.name)+'</b><small>'+esc(c.color?c.name:'')+'</small></span>';
+      const img=b.querySelector('img');
+      if(img){const fail=()=>img.remove();img.onerror=fail;if(img.complete&&!img.naturalWidth)fail()}
+      quick.append(b);
+    }
+  }
+  $('.fp-buy strong').setAttribute('aria-live','polite');
   const guide=document.createElement('p');
   guide.className='fp-guide';
   guide.hidden=true;
@@ -435,8 +482,9 @@ const slug=page;
     const chosen=panel&&panel.choices.find(c=>c.id===panel.value);
     const editable=panel&&(!chosen||panel.choices.length>1);
     modal.toggleAttribute('data-panel-guide',!!editable);
-    panelEdit.hidden=!editable||!chosen;
-    panelEdit.innerHTML=panelEdit.hidden?'':'<span><small>Внутренняя панель</small><strong>'+esc(label(chosen))+'</strong></span><b>Заменить '+icon('next')+'</b>';
+    panelEdit.hidden=!editable;
+    shortcuts(editable?panel:null,chosen);
+    panelEdit.innerHTML=panelEdit.hidden?'':'<span>'+(chosen?'<small>Внутренняя панель</small><strong>'+esc(label(chosen))+'</strong>':'<strong>Выберите панель изнутри</strong>')+'</span><b>Все '+panel.choices.length+' '+icon('next')+'</b>';
     guide.hidden=!editable;
     guide.textContent='';
     if(active===hub){
@@ -713,7 +761,7 @@ const slug=page;
   $('[data-cart]').onclick=()=>cart(false);
   $('[data-buy]').onclick=()=>cart(true);
   // Comparison uses the same constructors as the card, including exact extras.
-  const cards=[],pending=new Set(groups.map((g,i)=>i));let index=1;
+  const cards=[],pending=new Set(groups.map((g,i)=>i));let index=2;
   function getChoice(i,p,prior){
     const g=groups[i],fac=factories.get(g);
     if(!p||!fac)return;
@@ -817,6 +865,16 @@ const slug=page;
     });
   }
 
+  // The example is an ordinary product. A normal deep link works before the factory has loaded.
+  const trial=art.querySelector('a[data-example]');
+  if(trial)trial.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    const url=new URL(trial.href),g=url.pathname.slice(1);
+    const sample=factories.get(g)?.products.find(p=>p.id===url.searchParams.get('item'));
+    if(!sample||modal.open)return;
+    event.preventDefault();
+    launchProduct(g,sample);
+  });
   const requested=byID.get(query.get('item')),collection=query.get('collection')||query.get('section');
   if(categories.some(x=>x.id===collection))selected=collection;
   if(query.get('sort')==='price-asc')sort.value='price-asc';
