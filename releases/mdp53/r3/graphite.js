@@ -10,8 +10,32 @@ MDP2.register('graphite',async(io,host)=>{
  const ready=()=>!!window.MDPCart?.previewMany;
  const mediaJob=io.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/r3/media.json","rTbq/NE4l8DR9iUc63qrfWIeqi4poPtniedVevUOn4Y="]]).then(x=>x[0],()=>({}));
  const docsJob=io.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/r3/docscards.json","rExiJQoY5wTnAfKuZltY4XVw2IExuUk0nAnN2PqamS8="]]).then(x=>x[0],()=>null);
- const retail=await (async()=>{
- const payload=await io.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/albero/products.json","5zZmlBcaRLkHiJtulEfuU4fu/rvm8RKGcCHcE90QLiw="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/utdoors/products.json","6PMj98ULKbJsPmRMr+q1TGxwf8iSIdAtAa2nr0giYbU="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vfd/products.json","vag1GnPqoipofjPUX59007EtUCqhnXRgqZSJPvsMpB8="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/laminat/products.json","3ttgDR9zmfoq1AB3ZuoElzy71e9R+sixyRjckNg6Cuk="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/linoleum/products.json","kyNSJlfMez0ZxA6ZUEjFYO1Tjm6OU+jQANZaRHC2u1c="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vhodnye-dveri/products.json","v6kX14js8IAaoLtRW0B3DiDEiGsyco4l4UFBGSsm5hA="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vh-utdoors/products.json","vQTTk1Q+xmOdiLtzBPyMErYPSTdDZnHjVevFYp3cW00="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/cmdoors/products.json","lu5spg2Ru7LNpgnb5cLRQNteAoo7hlKBNk0+8P5i2q0="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vandraft/products.json","UbbqA6/lr5Tu4DXjXSNmQfHKDvDjFQClyLyU73kp3cA="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/furnitura/products-0.json","N6Rs7aJQMG6cw/ZuPm59kWGrIXXFXXtrUSXcJEWlX40="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/furnitura/products-1.json","F1dH23+vRSBDZQMA+EmNL/TgE0ajDrnuiSA7ELeJDSw="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/furnitura/specs.json","OlL+oYzkCqR79cqiRS0CUP0wtelkj5yC+Q4lR3ZKUh4="]]);
+ // The receipt of one factory does not depend on unrelated stock.
+ const sources53=[["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/albero/products.json","5zZmlBcaRLkHiJtulEfuU4fu/rvm8RKGcCHcE90QLiw="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/utdoors/products.json","6PMj98ULKbJsPmRMr+q1TGxwf8iSIdAtAa2nr0giYbU="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vfd/products.json","vag1GnPqoipofjPUX59007EtUCqhnXRgqZSJPvsMpB8="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/laminat/products.json","3ttgDR9zmfoq1AB3ZuoElzy71e9R+sixyRjckNg6Cuk="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/linoleum/products.json","kyNSJlfMez0ZxA6ZUEjFYO1Tjm6OU+jQANZaRHC2u1c="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vhodnye-dveri/products.json","v6kX14js8IAaoLtRW0B3DiDEiGsyco4l4UFBGSsm5hA="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vh-utdoors/products.json","vQTTk1Q+xmOdiLtzBPyMErYPSTdDZnHjVevFYp3cW00="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/cmdoors/products.json","lu5spg2Ru7LNpgnb5cLRQNteAoo7hlKBNk0+8P5i2q0="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/vandraft/products.json","UbbqA6/lr5Tu4DXjXSNmQfHKDvDjFQClyLyU73kp3cA="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/furnitura/products-0.json","N6Rs7aJQMG6cw/ZuPm59kWGrIXXFXXtrUSXcJEWlX40="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/furnitura/products-1.json","F1dH23+vRSBDZQMA+EmNL/TgE0ajDrnuiSA7ELeJDSw="],["03dae4e326ad25011bd23fa0a304ac17707cafac","releases/mdp53/catalogs/furnitura/specs.json","OlL+oYzkCqR79cqiRS0CUP0wtelkj5yC+Q4lR3ZKUh4="]];
+ const project53=host.dataset.mode==='project';
+ const page53=host.dataset.slug;
+ const group53=row=>row[1].split('/')[3];
+ const doors53=new Set(['vhodnye-dveri','vh-utdoors','cmdoors','vandraft']);
+ const needed53=sources53.map(group53).map((g,i)=>
+   (project53||(page53==='vhodnye-dveri'?doors53.has(g):page53===g))?i:-1).filter(i=>i>=0);
+ if(!needed53.length)throw Error('Раздел не найден');
+ const payload53=[], unavailable53=new Set();
+ async function read53(indices) {
+  // Keep the 5.3 concurrency bound and let io.get verify every response.
+  const queue=indices.values();
+  await Promise.all(Array.from({length:Math.min(3,indices.length)},async()=>{
+   for (const i of queue) {
+    try {
+     const [obj]=await io.rows([sources53[i]]);
+     if(!obj||typeof obj!=='object')throw Error('Пустой каталог');
+     payload53[i]=obj;unavailable53.delete(i);
+    } catch {unavailable53.add(i)}
+   }
+  }));
+ }
+ await read53(needed53);
+ const missing53=()=>new Set(Array.from(unavailable53,i=>group53(sources53[i])));
+ function makeRetail(payload){
 const source=Object.fromEntries(["albero","utdoors","vfd","laminat","linoleum","vhodnye-dveri","vh-utdoors","cmdoors","vandraft"].map((g,i)=>[g,payload[i]])),factories={"albero":(()=>{const window={};
 !function() {
     "use strict";
@@ -1075,6 +1099,7 @@ function decode(col){
 }
 for(const [group,calculator] of Object.entries(api)){
   const source=data(group);
+  if(!source)continue;
   for(const p of group==='vfd'?decode(source):source){
     const alb=group==='albero',ut=group==='utdoors',m=calculator.info(p);
     const sku=alb?'ALB-'+p.key.toUpperCase():ut?'UTD-'+p.id.toUpperCase():calculator.skuFor(p);
@@ -1210,6 +1235,9 @@ function calc(key,opts={}){
   const notes=[];
   if(ut && m.estimated) notes.push('Глубина коробки ориентировочная. Проверьте добор по замеру.');
   if(ut && state.doors?.length>=3) notes.push('UTDOORS · условия акции «Третья дверь в подарок» уточняет менеджер. Сумма без скидки.');
+  if(/^(ALB|UTD)-(90635235|F79AFD7A|31A5FA6E|EAF527A3)$/.test(card.sku))
+   notes.push('Скрытая дверь · перед заказом проверьте фабрику и систему по полному артикулу '+card.sku+'.');
+  if(/^UTD-(784140C8|4478145F)$/.test(card.sku))notes.push('Общее фото двух отделок. Запросите фото фактуры по артикулу '+card.sku+'.');
   if(notes.length) options['Уточнения']=notes.join(' ');
   if(reason) options['Уточнить']=reason;
   let item;
@@ -1245,6 +1273,7 @@ function check(ok, error='Проверьте параметры входной �
 }
 
 for(const [group,brand] of Object.entries(brands)){
+  if(!data(group))continue;
   const factory = load(group).MDPEntryFactory(data(group));
   for(const p of factory.products){
     const key = group+':'+p.id;
@@ -1360,6 +1389,7 @@ const lamCalc=load('laminat').MDPLaminateCalc;
 const linCalc=load('linoleum').MDPLinoleumCalc;
 const entries=new Map();
 for(const [group,source] of [['laminat',egger],['linoleum',lino]]){
+  if(!source)continue;
   for(const p of source.products){
     const key=group+':'+p.key;
     if(!p.key || !p.name || entries.has(key)) throw Error('Некорректный ключ покрытия');
@@ -1371,8 +1401,8 @@ for(const [group,source] of [['laminat',egger],['linoleum',lino]]){
   }
 }
 const list=Object.freeze(Array.from(entries.values(),e=>e.card));
-const underlays=new Map(egger.underlays.map(u=>[u.id,u]));
-if(underlays.size!==egger.underlays.length || egger.underlays.some(u=>!u.id))
+const underlays=new Map((egger?egger.underlays:[]).map(u=>[u.id,u]));
+if(egger && (underlays.size!==egger.underlays.length || egger.underlays.some(u=>!u.id)))
   throw Error('Некорректный ключ подложки');
 
 function read(key,opts){
@@ -1449,6 +1479,8 @@ return {list,describe,calc};
 })();
 const hardware=(()=>{
 const [meta,second,spec]=payload.slice(9);
+const confirmFinish=new Set(["23227", "23689", "23787", "29069", "29071", "31093", "36235", "38403", "38407", "39541", "39733", "39747", "40049", "40051", "40053", "41035", "41045", "41337", "41451", "41453", "41645", "41647", "42325", "42643", "43163", "44633", "45463", "45465", "45773", "45923", "46349", "47235", "59231", "60145", "61083", "61273", "61275", "61277", "61281", "61283", "61285", "61287", "63251", "65351"]),unknownFinish=new Set(["10131", "18115", "18117", "18813", "18823", "23971", "23973", "29957", "29979", "31057", "32643", "37887", "37915", "37929", "38555", "39319", "39377", "39381", "39383", "39385", "39387", "39389", "39395", "39403", "39501", "39503", "39505", "40007", "40009", "40011", "40013", "49699", "49721", "60117"]);
+if(!meta||!second||!spec)return {list:[]};
 const reviewFields=[
    ['Гарантия',new Set('35449 60787 65775 60791 60789 60771 65771 60779 60777 60493 60497 60495 60501 60499 61109 61113 61111 61117 61115 60515 60521 60519 60525 60523 61119 61123 61121 61127 61125'.split(' '))],
    ['Размер',new Set('44515 45463 31035 31041 18821 18809 18815 32639'.split(' '))],
@@ -1520,7 +1552,9 @@ function calc(key,opts={}){
   if(c!==null&&(!Number.isSafeInteger(c*n)||c<=0))throw Error('Проверьте сумму фурнитуры');
   const options={'Артикул':p.id,'Производитель':p.brand,'Раздел':meta.categories[p.categories[0]]};
   if(p.review) options['Уточнить перед заказом']=p.review;
-  if(p.color)options['Цвет']=p.color;
+  if(unknownFinish.has(p.id))options['Цвет']='Уточнить у менеджера';
+  else if(p.color)options['Цвет']=p.color;
+  if(confirmFinish.has(p.id)||unknownFinish.has(p.id))options['Уточнить перед заказом']=[p.review,'отделку по артикулу'].filter(Boolean).join(' · ');
   for(const [k,v] of p.specs){
     if(p.categories[0]==='sliding_kits'&&['Совместимость','Длина','Стопоры'].includes(k))options[k]=v;
     if(/^(?:Размер|Сторона|Серия|Модель|Межосевое расстояние|Материал|Тип установки|Тип механизма|Комплектация)$/.test(k)&&v)options[k]=v;
@@ -1538,7 +1572,7 @@ return {list,describe,calc};
 const preview=items=>window.MDPCart.previewMany(items);const adapters=[interior,entry,floors,hardware];
 const list=adapters.flatMap(x=>x.list);
 const pairedSkus=new Map(list.filter(x=>x.group==='laminat'&&/^EPL24[0-3]F4C[LR]$/.test(x.sku)).map(x=>[x.key,x.sku]));
-check(pairedSkus.size===8,'Неверный комплект парных декоров EGGER.');
+if(data('laminat'))check(pairedSkus.size===8,'Неверный комплект парных декоров EGGER.');
 const byKey=new Map(adapters.flatMap(a=>a.list.map(s=>[s.key,a])));
 if(list.length!==byKey.size)throw Error('Повтор ключа в каталоге');
 function check(ok,msg='Проверьте параметры расчёта.'){if(!ok)throw Error(msg)}
@@ -1701,7 +1735,10 @@ function build(lines,id,requested=null,saved=false,revision=false){
 }
 
 return {list,describe,build};
- })();
+ }
+ // Missing records must never be treated as free or removed from a saved project.
+ if(!project53 && missing53().has(page53))throw Error('Данные выбранной фабрики недоступны');
+ let retail=makeRetail(payload53), catalogRows53;
  const [photos,docTable]=await Promise.all([mediaJob,docsJob]);
  for(let i=0;i<80&&!ready();i++)await new Promise(r=>setTimeout(r,110));
  if(!ready())throw Error('Корзина недоступна');
@@ -1765,17 +1802,17 @@ async function request(action,payload){
  return output;
 }
 
-  let rows;
+ 
   function catalog() {
-    return rows ??= request('catalog').then(list => {
+    return catalogRows53 ??= request('catalog').then(list => {
       if (!Array.isArray(list) || !list.length) throw new Error('Не удалось загрузить каталог. Повторите попытку.');
       return list;
-    }).catch(error => { rows = null; throw error; });
+    }).catch(error => { catalogRows53 = null; throw error; });
   }
 
   // Достаточно одного постоянного request на неизменную подборку, в том числе при повторе.
   // При наличии Web Locks вкладки R3 завершают проверку и запись по очереди.
-  async function transfer(lines, uuid = crypto.randomUUID(), expected = null) {
+  async function transfer(lines, uuid = crypto.randomUUID(), expected = null, draft = null) {
     const result = await request('build', {request: uuid, lines});
     const {items, snapshot} = result;
     const projectId = items?.[0]?.projectId;
@@ -1797,15 +1834,22 @@ async function request(action,payload){
           throw new Error('Расчёт изменился. Проверьте обновлённую смету перед добавлением.');
         }
       }
+      // Recheck the draft after waiting for the cross-tab lock.
+      if (draft && !draft.current()) throw Error('Проект изменился в другой вкладке. Обновите страницу.');
       const current = cart.getQuoteSnapshot();
-      const existing = new Set(cart.getItems().filter(x => x.projectId === projectId).map(x => x.id));
-      if (existing.size) {
-        const saved = current.items.filter(row => existing.has(row.id));
-        if (JSON.stringify(saved) !== JSON.stringify(snapshot.items)) {
-          throw new Error('Подборка уже добавлена и изменена в корзине. Проверьте её состав.');
-        }
+      const previous = cart.getItems().filter(x => x.projectId === projectId);
+      if (previous.length) {
+        const saved = cart.previewMany(previous);
+        if (JSON.stringify(saved.items) === JSON.stringify(snapshot.items)) return result;
+        if (!draft || !cart.replaceDraftProject)
+          throw Error('Подборка уже добавлена и изменена в корзине. Проверьте её состав.');
+        if (!draft.decision) return {conflict:{previous,saved}};
+        const {action,previous:seen} = draft.decision;
+        if (!['update','copy'].includes(action)) throw Error('Выберите действие с проектом.');
+        cart.replaceDraftProject(projectId,seen,items,action==='copy');
         return result;
       }
+      if (draft?.decision) throw Error('Состав корзины изменился. Вернитесь к смете и повторите перенос.');
       if (current.items.length + items.length > 300) {
         throw new Error('В одном расчёте допустимо до 300 строк. Сократите подборку.');
       }
@@ -1860,7 +1904,8 @@ function doorAPI(section){
    if(!box?.isConnected||!wrap.contains(box)||!x||!c||pricing()!==n||!Object.hasOwn(doorPins,c.section)||
       x.group!==c.section||x.key!==rec.key||x.key!==key||!modal.open||!modal.contains(wrap)||
       x.sku!==c.sku||x.title!==rec.title||wrap.querySelector('h3')?.textContent!==x.title||
-      wrap.querySelector('.muted')?.textContent!==x.sku||
+      wrap.dataset.sku!==x.sku||
+      (c.section!=='cmdoors'&&wrap.querySelector('.muted')?.textContent!==x.sku)||
       result.items?.length!==1||result.snapshot?.items?.length!==1||
       result.items[0].sku!==c.sku||result.snapshot.items[0].sku!==c.sku||
       JSON.stringify(line)!==JSON.stringify(read()))return false;
@@ -1928,6 +1973,7 @@ function doorAPI(section){
  function confirmDocs(){try{if(live&&!live())resetDocs()}catch{resetDocs()}}
 
   const observe=new MutationObserver(confirmDocs);
+  observe.observe(wrap,{attributes:true,attributeFilter:['data-sku']});
   for(const el of [opts,wrap.querySelector('h3'),wrap.querySelector('.muted')]) if(el)
     observe.observe(el,{subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:['value','selected','checked','data-field']});
   wrap.addEventListener('change',confirmDocs,true);
@@ -2006,11 +2052,51 @@ function warning(data){
  return arr.length?'<p class="warning">'+esc(arr.join(' '))+'</p>':'';
 }
 const details=x=>'<details><summary>'+esc(x.quantity.toLocaleString('ru-RU',{maximumFractionDigits:6})+' '+x.unit)+(x.dimensions?' · '+esc(x.dimensions):'')+' · Состав</summary><p>'+esc(x.title)+' · '+esc(x.sku)+'</p><p>'+esc(x.details||'')+'</p><p>'+(x.pricePending?'Цена по запросу':cash(Math.round(x.price*100))+' × '+esc(x.quantity)+' = '+cost(x))+'</p></details>';
+// A partial store has its own recovery action. Never reload or recreate listeners.
+let pending53=null, projectRefresh53=null;
+function status53(render){
+ pending53?.remove();pending53=null;
+ if(!unavailable53.size)return;
+ const note=document.createElement('div');pending53=note;
+ note.setAttribute('role','status');note.className='wrap';note.dataset.recovery53='';
+ note.style.cssText='padding:14px 18px;margin:105px auto 0;background:#292a27;color:#fff4db;border-radius:12px;scroll-margin-top:106px;display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+ const msg=document.createElement('span'),retry=document.createElement('button');
+ msg.textContent='Временно недоступно · '+Array.from(missing53(),k=>labels[k]).join(', ');
+ retry.type='button';retry.textContent='Повторить';retry.className='primary';
+ retry.style.cssText='background:#efd397;color:#211d14;min-height:44px;padding:8px 18px;border:0;border-radius:24px;cursor:pointer;font:inherit';
+ note.append(msg,retry);art.before(note);
+ retry.onclick=async()=>{
+  if(retry.disabled||modal.open)return;
+  retry.disabled=true;retry.textContent='Загрузка…';
+  try {
+   await read53([...unavailable53]);
+   const next=makeRetail(payload53);
+   if(!next.list.length)throw Error('Нет данных');
+   retail=next;catalogRows53=null;
+   db=retail.list;byKey=new Map(db.map(x=>[x.key,x]));
+   status53(render);
+   // Preserve the draft, current step and handlers when only a missing department returned.
+   if(render===null)return;
+   await render();
+  } catch(e){if(note.isConnected){msg.textContent='Не удалось восстановить каталог. Повторите ещё раз.';retry.disabled=false;retry.textContent='Повторить'}else report(e)}
+ };
+}
 async function init(render){
  try{
+   if(project53 && unavailable53.size){
+     // A project with a missing selected item stays locked until the exact data returns.
+     const saved=JSON.parse(localStorage.getItem('mdp6-graphite-v1')||'null');
+     const incoming=JSON.parse(sessionStorage.getItem('r3-add')||'null');
+     const depends=[...(saved?.extras||[]).map(e=>e.line?.key),...(saved?.rooms||[]).map(e=>e.model),incoming?.key];
+     const missing=missing53();
+     if(depends.some(k=>k&&missing.has(group(k)))||inside.some(k=>missing.has(k))){
+       status53(()=>init(render));pending53.firstChild.textContent+=' · Для безопасного открытия проекта нужны эти данные. Черновик сохранён.';return;
+     }
+   }
    [db,media]=await Promise.all([api.catalog(),Promise.resolve({...photos})]);
    byKey=new Map(db.map(x=>[x.key,x]));
    [...featured,...featuredInside].forEach((key,i)=>media[key]=ASSETS[views[i<3?0:2][i%3][0]]);
+   status53(project53?()=>projectRefresh53?.():render);
    await render();
  }catch(e){
    const wrap=document.createElement('div');wrap.className='wrap';wrap.innerHTML='<p class="warning">'+esc(e.message)+'</p>'+ctl('id="again"','Повторить','primary');
@@ -2095,6 +2181,9 @@ function searchList(root,choices,select,query=''){
 }
 // Modal catalogue uses server keys even when a local image isn't present.
 function choose(groups,active,select,title='Выберите модель'){
+ groups=groups.filter(g=>db.some(x=>x.group===g));
+ if(!groups.length)return notify('Этот раздел пока недоступен.');
+ if(!groups.includes(active))active=groups[0];
  function view(g){
   show(title,'<nav class="tabs">'+groups.map(k=>ctl('data-tab="'+k+'" aria-pressed="'+(k===g)+'"',labels[k])).join('')+'</nav><div id="results"></div>',true);
   modal.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>view(x.dataset.tab));
@@ -2117,6 +2206,8 @@ function configure(key,{line,save,back,roomNames=[],direct=false,button,onCompar
  '<div id="subtotal" aria-live="polite"></div><div data-docs5 hidden></div><div class="actions"><button type="submit" class="primary" disabled>'+esc(button||(direct?'В корзину':'В проект'))+'</button>'+
  (direct?ctl('id="sendToProject" disabled','В проект квартиры','secondary'):'')+(onCompare?ctl('id="applyCompare" disabled','В сравнение','secondary'):'')+(back?ctl('id="backToList"','К моделям','simple'):'')+'</div></form></div>',true);
  const form=$('form',modal),fields=$('#fields',modal),sum=$('#subtotal'),submit=$('[type=submit]',form),send=$('#sendToProject',form);
+ // The entrance subtitle is instructional copy. Bind the actual SKU separately.
+ form.dataset.sku=x.sku||'';
  const chat=document.createElement('button');chat.type='button';chat.className='simple';chat.innerText='Написать';chat.onclick=()=>contact53(x,chosen?.options,fields);$('.actions',form).append(chat);
  let schema=[],turn=0,timer,chosen,result,busy=false;
  const docs=mountedDocuments=window.MDP6Documents?.({wrap:form,opts:fields,read,schema:()=>schema,key,pricing:()=>turn,modal,byKey});
@@ -2244,13 +2335,15 @@ if(host.dataset.mode==="project"){
   return o&&Array.isArray(o.rooms)&&o.rooms.length>0&&o.rooms.length<=12&&o.rooms.every(r=>names.includes(r.name)&&(!r.model||byKey.has(r.model)))&&
    o.picks?.length===3&&o.picks.every((k,i)=>byKey.get(k)?.group===inside[i])&&Array.isArray(o.extras)&&o.extras.every(e=>byKey.has(e.line.key));
  }
- function save(mut,reset=true){
+ function save(mut){
 
   if(busy)throw Error('Дождитесь окончания переноса в корзину.');
   if(localStorage.getItem(key)!==version)throw Error('Проект изменён в другой вкладке. Обновите страницу перед продолжением.');
   const copy=structuredClone(s);mut(copy);
-  if(reset)copy.id=crypto.randomUUID();
-  const next=JSON.stringify(copy);localStorage.setItem(key,next);
+  // Only defaults() starts a new project. Edits retain the existing cart identity.
+  const next=JSON.stringify(copy);
+  if(next===version)return;
+  localStorage.setItem(key,next);
   if(localStorage.getItem(key)!==next)throw Error('Не удалось сохранить проект.');
   version=next;s=copy;
  }
@@ -2344,7 +2437,10 @@ if(host.dataset.mode==="project"){
  function extrasPage(){
    const groups=['vhodnye-dveri','laminat','linoleum','furnitura'];
    return top('Дополните проект')+'<div class="wrap"><div class="split extrasTitle"><h2>Пол, входная дверь и фурнитура</h2><span class="muted">По желанию</span></div><div class="extras">'+groups.map((g,i)=>{
-    const hero=[featured[1],'laminat:lam-9079fcd12b65',db.find(x=>x.group==='linoleum'&&media[x.key])?.key,'furnitura:60713'][i]||db.find(x=>x.group===g).key;
+    const available=db.filter(x=>(i?x.group===g:[...ext,'vhodnye-dveri'].includes(x.group)));
+    if(!available.length)return '<button type="button" class="extra" disabled>'+esc(i?labels[g]:'Входная дверь')+' · временно недоступно</button>';
+    const suggested=[featured[1],'laminat:lam-9079fcd12b65',db.find(x=>x.group==='linoleum'&&media[x.key])?.key,'furnitura:60713'][i];
+    const hero=byKey.has(suggested)?suggested:available[0].key;
     return ctl('data-add="'+g+'"','<span class="pic">'+photo(hero)+'</span><span>'+(i?labels[g]:'Входная дверь')+plus+'</span>','extra');
    }).join('')+'</div><p class="help">Для ламината укажите площадь, запас и подложку. Для линолеума выберите ширину рулона и размеры помещения.</p><div id="picked"></div></div>'+controls(1,3);
  }
@@ -2425,12 +2521,28 @@ if(host.dataset.mode==="project"){
   const url=URL.createObjectURL(new Blob(['\ufeff'+body.join('\r\n')],{type:'text/plain;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='MDP-project.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
  }
- async function transfer(btn){
+ function resolveProject(btn,{previous,saved}){
+  show('Обновить проект в корзине?',
+    '<p>В корзине уже есть другая версия этого проекта. При обновлении будут заменены только его товары и количества. Остальные покупки сохранятся.</p>'+
+    '<p>Проект в корзине · <b>'+total(saved)+'</b><br>Текущая смета · <b>'+total(estimate.data.snapshot)+'</b></p>'+
+    '<div class="actions">'+ctl('data-project-action="update"','Обновить проект в корзине','primary')+
+    ctl('data-project-action="copy"','Добавить копию','secondary')+ctl('data-close','Отмена','simple')+'</div>'+
+    '<p class="muted">Если добавить копию, в корзине останутся обе версии.</p>'+
+    '<details><summary>Предыдущий состав · '+saved.items.length+'</summary>'+saved.items.map(details).join('')+'</details>');
+  modal.querySelectorAll('[data-project-action]').forEach(el=>{
+   el.onclick=()=>transfer(btn,{previous,action:el.dataset.projectAction});
+  });
+ }
+ async function transfer(btn,decision=null){
   if(busy||!estimate||estimate.id!==s.id)return;
   if(localStorage.getItem(key)!==version)return notify('Проект изменился в другой вкладке. Обновите страницу.');
   busy=true;btn.disabled=true;btn.textContent='Сверяем состав…';
   try{
-    await api.transfer(estimate.lines,estimate.id,estimate.data.snapshot);
+    const outcome=await api.transfer(estimate.lines,estimate.id,estimate.data.snapshot,{
+      current:()=>localStorage.getItem(key)===version,decision
+    });
+    if(outcome.conflict)return resolveProject(btn,outcome.conflict);
+    if(decision)modal.close();
     MDPCart.open();
   }catch(e){report(e)}
   finally{busy=false;btn.disabled=false;btn.innerHTML='В корзину '+next}
@@ -2493,6 +2605,7 @@ if(host.dataset.mode==="project"){
  function fromUrl(){step=Math.max(0,hashes.indexOf(location.hash.slice(1)));render()}
  window.addEventListener('popstate',()=>{if(s){modal.close();fromUrl()}});
  window.addEventListener('storage',e=>{if(e.key===key&&e.newValue!==version)notify('Проект изменён в другой вкладке. Обновите страницу.')});
+ projectRefresh53=()=>{if(s)render()};
  init(async()=>{
    version=localStorage.getItem(key);s=version?JSON.parse(version):defaults();
    if(!validate(s))throw Error('В черновике есть позиции из другой сборки. Откройте исходную версию.');
@@ -2515,25 +2628,35 @@ if(host.dataset.mode==="project"){
     for(let i=0;i<3;i++)if(byKey.get(previous?.[i]?.key)?.group===ext[i]&&previous[i].line?.key===previous[i].key)cards[i]=previous[i];
    }catch{}
  }
- function remember(){try{sessionStorage.setItem('r3-entry-compare',JSON.stringify(cards))}catch{}}
+ function remember(){
+   try{
+    const missing=missing53(),key='r3-entry-compare';
+    let prev;
+    try{if(missing.size)prev=JSON.parse(sessionStorage.getItem(key))}catch{}
+    // Never overwrite a saved selection with a default during partial recovery.
+    const snapshot=cards.map((c,i)=>missing.has(ext[i])&&prev?.[i]?.line?.key===prev?.[i]?.key&&prev?.[i]?.key?.startsWith(ext[i]+':')?prev[i]:c);
+    sessionStorage.setItem(key,JSON.stringify(snapshot));
+   }catch{}
+ }
  function accept(i,line){cards[i]={key:line.key,line};remember();at=i;$('#comparison').innerHTML=compare();stage();prices();notify('Комплектация обновлена в сравнении.')}
  const filter=['flat','home'].includes(query.get('collection'))?query.get('collection'):'';
  const detail=t=>parts(t)+(t[1]==='VANDRAFT'?' · наружная панель':'');
  const title=i=>cards[i].key===featured[i]?detail(views[0][i]):byKey.get(cards[i].key).title.split(' — ').pop();
  const types='<div class="types">'+['В квартиру','В частный дом'].map((q,i)=>navigate(entryURL+'?collection='+['flat','home'][i]+'#entrance-catalog',smallIcon(i)+q,'selectType')).join('')+'</div>';
  function stage(){
-  $('.stage').innerHTML=plate(cards[at].key,at,'large')+caption(labels[ext[at]],title(at),'data-open="'+at+'"');
+  $('.stage').innerHTML=plate(cards[at].key,at,'large')+(byKey.has(cards[at].key)?caption(labels[ext[at]],title(at),'data-open="'+at+'"'):navigate('/'+ext[at],labels[ext[at]]+' · Открыть раздел','caption'));
   $('.bar .paging').outerHTML=navGroup(at,3);
   art.querySelectorAll('[data-hero]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===at)));
  }
  function compare(){
-  return '<div class="compare wrap">'+cards.map((c,i)=>'<article class="exhibit">'+ctl('data-hero="'+i+'" aria-pressed="'+(i===at)+'" aria-label="Показать крупно '+labels[ext[i]]+'"',plate(c.key,i)+'<span class="rank">'+num(i)+'</span>','exPhoto')+
+  return '<div class="compare wrap">'+cards.map((c,i)=>!byKey.has(c.key)?'<article class="exhibit"><div class="signature">'+navigate('/'+ext[i],labels[ext[i]]+' '+mark)+'</div><p id="amount'+i+'">Временно недоступно</p></article>':'<article class="exhibit">'+ctl('data-hero="'+i+'" aria-pressed="'+(i===at)+'" aria-label="Показать крупно '+labels[ext[i]]+'"',plate(c.key,i)+'<span class="rank">'+num(i)+'</span>','exPhoto')+
     '<div class="signature">'+navigate('/'+ext[i],labels[ext[i]]+' '+mark)+'<span class="desc">'+esc(title(i))+'</span></div><div class="cmpSum" id="amount'+i+'">Сверяем…</div>'+
     '<div class="cardLinks">'+ctl('data-open="'+i+'"','Комплектация','secondary')+ctl('data-replace="'+i+'"','Сменить модель','simple')+'</div></article>').join('')+'</div>';
  }
  function prices(){
   cards.forEach(async(c,i)=>{
    const node=$('#amount'+i);
+   if(!byKey.has(c.key)){node.textContent='Временно недоступно';return}
    try{
     if(!c.line)c.line=await defaultLine(c.key);
     const data=await api.preview([c.line]);remember();
@@ -2571,9 +2694,13 @@ if(host.dataset.mode==="project"){
   if(branded){
     if(!document.querySelector('meta[name=description]'))document.title='Входные двери '+labels[brand]+' · Магазин дверей и пола';
     
-  }else{stage();prices()}
+  }else{if(!byKey.has(cards[at].key))at=Math.max(0,cards.findIndex(c=>byKey.has(c.key)));stage();prices()}
   searchList($('#catalog'),list,k=>configureEntry(k,{}));
- $('#catalog .search').insertAdjacentHTML('beforeend','<a class="mdp-filter-link" href="?catalog=classic#mdp-entrance-root">Фильтры и комплектации →</a>');
+ $('#catalog .search').insertAdjacentHTML('beforeend','<a class="mdp-filter-link" href="?catalog=classic#fp-filters">Фильтры и комплектации →</a>');
+  const input=$('#catalog input[type=search]'),link=$('#catalog .mdp-filter-link');
+  const toFilters=()=>{const params=new URLSearchParams({catalog:'classic'});
+   if(input.value.trim())params.set('q',input.value.trim());link.href='?'+params+'#fp-filters'};
+  input.addEventListener('input',toFilters);toFilters();
   if(query.has('item'))deep(brand+':'+query.get('item')).catch(report);
   else if(filter||location.hash==='#entrance-catalog')requestAnimationFrame(()=>$('#entrance-catalog').scrollIntoView());
  }
