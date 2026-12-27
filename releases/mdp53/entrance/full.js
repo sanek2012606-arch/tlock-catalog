@@ -81,14 +81,14 @@ MDP2.register('entryFull53',async(api,host)=>{
  else{
   const header=art.querySelector('.shell');
   header.querySelector('nav.tabs')?.remove();
-  for(const s of [...header.children])if(!s.matches('h1,.crumb'))s.remove();
+  for(const s of [...header.children])if(!s.matches('h1,.crumb,.ux-choice'))s.remove();
   art.replaceChildren(header);
  }
  host.before(style);host.after(target);
  const extra=host.querySelector('.mdp53-extra');if(extra)target.after(extra);
  host.querySelector('#edit')?.remove();
  $('#fp-title').textContent=onHub?'Готовые двери':'Модели фабрики';
- $('.fp-top nav').innerHTML=Object.entries(pages).map(([k,name])=>'<a href="/'+k+'" data-door-path="/'+k+'"'+(page===k?' aria-current="page"':'')+'>'+(k===hub?'Каталог':name)+'</a>').join('');
+ $('.fp-top nav').remove();
  normalURL();
  if(onHub||page==='cmdoors'){(function(){function loadDocs(){
  const host=document.querySelector('#mdp-entrance');
@@ -379,11 +379,46 @@ const slug=page;
   function doorPhotos(){
     return [{url:config.image,name:config.outside},{url:config.image2,name:config.inside||'Внутренняя сторона'}];
   }
+  // The door preview and the price editor share one factory picker.
+  const panelEdit=document.createElement('button');
+  panelEdit.type='button';
+  panelEdit.className='fp-panel-edit';
+  panelEdit.hidden=true;
+  panelEdit.setAttribute('aria-haspopup','dialog');
+  panelEdit.setAttribute('aria-controls','fp-picker');
+  panelEdit.onclick=()=>pick('panel');
+  $('.fp-photo').after(panelEdit);
+  const guide=document.createElement('p');
+  guide.className='fp-guide';
+  guide.hidden=true;
+  $('#fp-options').before(guide);
+  function guidePanel(){
+    const available=key=>config.fields.find(f=>f.key===key&&f.type!=='fixed'&&f.choices?.length);
+    const panel=active!==hub&&available('panel');
+    const chosen=panel&&panel.choices.find(c=>c.id===panel.value);
+    const editable=panel&&(!chosen||panel.choices.length>1);
+    modal.toggleAttribute('data-panel-guide',!!editable);
+    panelEdit.hidden=!editable||!chosen;
+    panelEdit.innerHTML=panelEdit.hidden?'':'<span><small>Внутренняя панель</small><strong>'+esc(label(chosen))+'</strong></span><b>Заменить '+icon('next')+'</b>';
+    guide.hidden=!editable;
+    guide.textContent='';
+    if(!editable)return;
+    const items=[active==='vandraft'?'обе панели':'внутреннюю панель'];
+    if(available('lock')?.choices.length>1)items.push('замки');
+    if(available('hardware')?.choices.length>1)items.push(active==='vandraft'?'ручку':'фурнитуру');
+    if(available('size')?.choices.length>1)items.push('размер');
+    if(available('opening')?.choices.length>1)items.push('сторону открывания');
+    const last=items.pop();
+    guide.textContent='Можно изменить '+(items.length?items.join(', ')+' и ':'')+last+'.';
+    return panel;
+  }
   function showDoor(){
+    const panel=guidePanel();
     const area=$('.fp-photo'),photos=doorPhotos();
     area.innerHTML=photos.map(({url,name},i)=>{
       if(!url&&active===hub&&i>0)return '';
       const choose=!url&&config.error;
+      if(i===1&&choose&&panel)return '<button type="button" class="fp-side fp-side-pick" data-side="1" aria-haspopup="dialog" aria-controls="fp-picker"><span><strong>'+icon('plus')+'Выбрать внутреннюю панель</strong></span><b>Варианты · '+panel.choices.length+' '+icon('next')+'</b></button>';
       const title=choose?'Выбрать панель':i?'Изнутри':(active===hub&&!config.image2)?'Фото двери':'Снаружи';
       return '<button type="button" class="fp-side" data-side="'+i+'"><span>'+(choose?icon('plus'):image(url,name,false))+'</span><b>'+title+' '+icon(choose?'next':url?'zoom':'chat')+'</b></button>';
     }).join('');
@@ -448,7 +483,9 @@ const slug=page;
     facets.forEach(f=>f.value='');
     renderChoices();picker.scrollTop=0;
   }
+  let photoPicker=false;
   function pick(key){
+    photoPicker=key==='panel'&&(document.activeElement===panelEdit||document.activeElement?.classList.contains('fp-side-pick'));
     const products=factories.get(active).products,component=active==='vandraft'?'Внешняя панель':active==='cmdoors'?'Модель двери':'Дверное полотно';
     picking=key==='product'?{key,label:component,value:current.id,choices:products.filter(p=>p.categories.includes(category))}:config.fields.find(f=>f.key===key);
     if(!picking||!picking.choices?.length)return;
@@ -465,6 +502,7 @@ const slug=page;
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-zoom'))return enlarge(choicesOf(picking.choices.find(c=>c.id===b.dataset.zoom)));
     const k=picking.key,v=b.dataset.choose;
+    const fromPhoto=k==='panel'&&photoPicker;
     picker.close();
     if(k==='swap'){
       const g=groups[picking.slot],p=factories.get(g).products.find(x=>x.id===v);
@@ -475,7 +513,7 @@ const slug=page;
     if(k==='product')current=factories.get(active).products.find(p=>p.id===v);
     else values[k]=v;
     refresh(k);
-    const el=area.querySelector('[data-pick="'+k+'"]');
+    const el=fromPhoto&&!panelEdit.hidden?panelEdit:area.querySelector('[data-pick="'+k+'"]');
     el?.focus({preventScroll:true});
   };
   function field(f){
@@ -486,10 +524,10 @@ const slug=page;
       '<label class="fp-check"><input type="checkbox" data-change="'+k+'" value="'+esc(o.id)+'"'+(f.value.includes(o.id)?' checked':'')+'><span>'+esc(o.name)+'</span><b>'+priceText(o)+'</b></label>').join('')+hint+'</fieldset>';
     const pics=choicesOf(c);
     const show=pics.length?'<button type="button" class="fp-component" data-show="'+k+'" aria-label="Увеличить фото · '+text+'">'+pics.map(p=>image(p.url,p.name,false,p.fallback)).join('')+'</button>':'';
-    const name=esc(c?label(c):f.type==='fixed'?f.value:'Выберите вариант');
+    const name=esc(c?label(c):f.type==='fixed'?f.value:k==='panel'?'Выберите панель':'Выберите вариант');
     const desc=c?.description&&k!=='product'?'<p class="fp-muted">'+esc(c.description)+'</p>':'';
     const info='<span><small>'+text+'</small><b>'+name+'</b>'+(c?'<em>'+priceText(c,k==='product')+'</em>':'')+'</span>';
-    return '<div class="fp-field"><div class="fp-row">'+show+(f.type==='fixed'?'<div class="fp-fixed">'+info+'</div>':'<button type="button" data-pick="'+k+'"'+(!c?' class="fp-required"':'')+'>'+info+icon('next')+'</button>')+'</div>'+desc+hint+'</div>';
+    return '<div class="fp-field"><div class="fp-row">'+show+(f.type==='fixed'?'<div class="fp-fixed">'+info+'</div>':'<button type="button" aria-haspopup="dialog" aria-controls="fp-picker" data-pick="'+k+'"'+(!c?' class="fp-required"':'')+'>'+info+(k==='panel'&&c&&f.choices.length>1?'<span class="fp-edit-label">Заменить</span>':'')+icon('next')+'</button>')+'</div>'+desc+hint+'</div>';
   }
   area.onclick=e=>{
     const el=e.target.closest('button');
