@@ -160,7 +160,7 @@ const slug=page;
   if(existingUp) up.remove();
   else{
     up.onclick=()=>window.scrollTo({top:0,behavior:motion()});
-    const update=()=>{up.hidden=window.scrollY<=250 || document.getElementById('mdp-global-footer-root')?.getBoundingClientRect().top<=innerHeight/2+105;};
+    const update=()=>{up.hidden=window.scrollY<=250 || (onHub&&feature.getBoundingClientRect().bottom>=innerHeight/2-32) || document.getElementById('mdp-global-footer-root')?.getBoundingClientRect().top<=innerHeight/2+105;};
     ['scroll','resize','pageshow'].forEach(ev=>window.addEventListener(ev,update,{passive:true}));
     update();
   }
@@ -762,6 +762,8 @@ const slug=page;
   $('[data-buy]').onclick=()=>cart(true);
   // Comparison uses the same constructors as the card, including exact extras.
   const cards=[],pending=new Set(groups.map((g,i)=>i));let index=2;
+  const order=[2,1,0];
+  const stageEl=art.querySelector('.stage');
   function getChoice(i,p,prior){
     const g=groups[i],fac=factories.get(g);
     if(!p||!fac)return;
@@ -800,7 +802,7 @@ const slug=page;
     const assets={"269": "https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@03dae4e326ad25011bd23fa0a304ac17707cafac/releases/mdp53/r3/art/269.png", "5": "https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@03dae4e326ad25011bd23fa0a304ac17707cafac/releases/mdp53/r3/art/5.png", "12": "https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@03dae4e326ad25011bd23fa0a304ac17707cafac/releases/mdp53/r3/art/12.jpg", "s176": "https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@03dae4e326ad25011bd23fa0a304ac17707cafac/releases/mdp53/r3/art/s176.jpg", "s92": "https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@03dae4e326ad25011bd23fa0a304ac17707cafac/releases/mdp53/r3/art/s92.jpg", "s94": "https://cdn.jsdelivr.net/gh/sanek2012606-arch/tlock-catalog@03dae4e326ad25011bd23fa0a304ac17707cafac/releases/mdp53/r3/art/s94.jpg"},scale=['s176','s92','s94'],ids=['269','5','12'];
     const next='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19M14 5l7 7-7 7"/></svg>',mark='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4M5 4h15v15"/></svg>';
     const sample=i=>cards[i].p.id===initial[i];
-    const title=i=>sample(i)?['Нуво - С · RAL8019 · наружная панель','TERMO CRYSTAL','Грани · Дуб лофт'][i]:normName(cards[i].p);
+    const title=i=>sample(i)?['Нуво - С · RAL8019','TERMO CRYSTAL','Грани · Дуб лофт'][i]:normName(cards[i].p);
     function plate(i,big=false){
       const m=cards[i],src=sample(i)?assets[ids[i]]:m.conf.image;
       return '<span class="plate '+(big?'large':'')+'" data-i="'+i+'"><span class="wall"><img class="finish" alt="" src="'+assets[scale[i]]+'"></span><span class="base"></span><span class="object">'+image(src,title(i),false)+'</span></span>';
@@ -810,33 +812,88 @@ const slug=page;
     let at=index;
     if(cards[at]){
       const g=groups[at];
-      stage.innerHTML='<button type="button" class="fp-feature-open" data-open="'+at+'" aria-label="Рассчитать '+esc(title(at))+'">'+plate(at,true)+'</button><button type="button" class="caption" data-open="'+at+'"><span><b>'+pages[g]+'</b><span>'+esc(title(at))+'</span></span>'+mark+'</button>';
+      stage.innerHTML='<button type="button" class="fp-feature-open" data-open="'+at+'" aria-label="Рассчитать '+esc(title(at))+'">'+plate(at,true)+'</button><button type="button" class="caption" data-open="'+at+'"><span><b>'+esc(title(at))+'</b><span>Рассчитать дверь</span></span>'+mark+'</button>';
       loadPhotos(stage);
     }else if(!pending.size)stage.innerHTML='<a class="caption" href="#entrance-catalog">Готовые двери</a>';
-    bar.innerHTML='<h2>Сравните фабрики</h2><div class="paging"><span>'+String(at+1).padStart(2,'0')+'</span><span class="div"></span><span>03</span><button type="button" data-by="-1" aria-label="Назад">'+next+'</button><button type="button" data-by="1" aria-label="Вперёд">'+next+'</button></div>';
-    bar.querySelector('.paging').hidden=cards.filter(Boolean).length<2;
-    if(bar.querySelector('.paging').hidden)bar.querySelector('.paging').style.display='none';
+    const switcher=art.querySelector('.view32');
+    const choices=order.filter(i=>cards[i]);
+    if(switcher){
+      switcher.querySelectorAll('[data-slide]').forEach(b=>{
+        const i=+b.dataset.slide;
+        b.setAttribute('aria-pressed',String(i===at));
+        b.disabled=!cards[i];
+      });
+      const label=switcher.querySelector('[role=status]');
+      if(cards[at])label.textContent=pages[groups[at]]+' · '+title(at);
+    }
+    const many=choices.length>1;
+    if(cards[at]&&many){
+      stage.insertAdjacentHTML('beforeend','<button type="button" class="turn32" data-by="-1" aria-label="Предыдущая дверь">'+next+'</button><button type="button" class="turn32" data-by="1" aria-label="Следующая дверь">'+next+'</button>');
+    }
+    if(!bar.firstElementChild)bar.innerHTML='<h2>Варианты комплектации</h2>';
     comp.setAttribute('aria-busy',String(!!pending.size));
     const previous=Array.from(comp.querySelectorAll('.exhibit'));
     const expanded=previous.map(v=>v.querySelector('details')?.open);
     const focused=comp.contains(document.activeElement)?document.activeElement:null;
     const focusIndex=previous.findIndex(el=>el.contains(focused));
     const focusSelector=focused?.tagName==='A'?'a':focused?.tagName==='SUMMARY'?'summary':focused?.classList[0]?'.'+focused.classList[0]:null;
-    comp.innerHTML='<div class="compare wrap">'+groups.map((g,i)=>{
+    comp.innerHTML='<div class="compare wrap">'+order.map(i=>{const g=groups[i];
       const m=cards[i],name='<a href="/'+g+'">'+pages[g]+' '+mark+'</a>';
       if(!m&&pending.has(i))return '<article class="exhibit"><div class="hold27">Загружаем модели…</div><div class="signature">'+name+'</div></article>';
       if(!m)return '<article class="exhibit"><div class="signature">'+name+'</div><p>Нет связи с каталогом</p><button class="secondary" type="button" data-retry="'+i+'">Повторить</button></article>';
       const c=m.conf,price=c.error?'Нужна панель':(c.from?'от ':'')+money(c.price*m.n)+(c.pending?' + по запросу':'');
       const body=Object.entries(c.options).filter(([k,v])=>v&&!/Характеристики|Комментарий|Расчёт/.test(k)).map(([k,v])=>'<p>'+esc(k)+' · '+esc(v)+'</p>').join('');
-      return '<article class="exhibit"><button class="exPhoto" data-open="'+i+'" data-hero="'+i+'" type="button" aria-pressed="'+(i===at)+'" aria-label="Рассчитать '+esc(title(i))+'">'+plate(i)+'<span class="rank">0'+(i+1)+'</span></button><div class="signature">'+name+'<button type="button" class="desc" data-open="'+i+'">'+esc(title(i))+'</button></div><div class="cmpSum" id="amount'+i+'"><strong>'+price+'</strong><details><summary>Состав и размеры</summary><p>'+m.n+' шт.</p>'+body+'</details></div><div class="cardLinks"><button type="button" class="secondary" data-open="'+i+'">Рассчитать</button><button type="button" class="simple" data-replace="'+i+'">Сменить модель</button></div></article>'
+      return '<article class="exhibit"><button class="exPhoto" data-open="'+i+'" data-hero="'+i+'" type="button" aria-pressed="'+(i===at)+'" aria-label="Рассчитать '+esc(title(i))+'">'+plate(i)+'<span class="rank">0'+(order.indexOf(i)+1)+'</span></button><div class="signature">'+name+'<button type="button" class="desc" data-open="'+i+'">'+esc(title(i))+'</button></div><div class="cmpSum" id="amount'+i+'"><strong>'+price+'</strong><details><summary>Состав и размеры</summary><p>'+m.n+' шт.</p>'+body+'</details></div><div class="cardLinks"><button type="button" class="secondary" data-open="'+i+'">Рассчитать</button><button type="button" class="simple" data-replace="'+i+'">Сменить модель</button></div></article>'
     }).join('')+'</div>';
     loadPhotos(comp);
     const fresh=comp.querySelectorAll('.exhibit');
+    fresh.forEach((v,pos)=>{v.classList.toggle('show32',order[pos]===at||!cards[order[pos]])});
     expanded.forEach((v,i)=>{const d=fresh[i]?.querySelector('details');if(v&&d)d.open=true});
     if(focusIndex>=0&&focusSelector)fresh[focusIndex]?.querySelector(focusSelector)?.focus({preventScroll:true});
   }
   function mountComparison(){
-    art.insertAdjacentHTML('beforeend','<div class="bar"></div><section id="comparison"></section><p class="wrap help">Цены показаны для примеров комплектации. Нажмите на фото, чтобы открыть расчёт, или на название фабрики, чтобы посмотреть все модели.</p>');
+    art.insertAdjacentHTML('beforeend','<div class="bar"><h2>Варианты комплектации</h2></div><section id="comparison" aria-label="Варианты комплектации"></section><p class="wrap help">Цена зависит от выбранных панелей, фурнитуры и размера двери. Откройте расчёт, чтобы изменить комплектацию.</p>');
+    stageEl.id='view-door32';
+    stageEl.insertAdjacentHTML('afterend','<div class="view32" role="group" aria-label="Посмотреть дверь фабрики">'+order.map(i=>'<button type="button" data-slide="'+i+'" aria-pressed="false" aria-controls="view-door32 comparison">'+pages[groups[i]]+'</button>').join('')+'<span role="status" aria-atomic="true"></span></div>');
+    function go32(dir,focus){
+      let pos=order.indexOf(index);
+      for(let j=0;j<3;j++){
+        pos=(pos+dir+3)%3;
+        if(cards[order[pos]]){index=order[pos];break}
+      }
+      drawComparison();
+      if(focus)art.querySelector(focus)?.focus({preventScroll:true});
+    }
+    const keys=art.querySelector('.view32');
+    keys.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      if(e.key==='Home'||e.key==='End'){
+        const avail=order.filter(i=>cards[i]);
+        if(!avail.length)return;
+        index=e.key==='Home'?avail[0]:avail[avail.length-1];
+        drawComparison();
+      }else go32(e.key==='ArrowRight'?1:-1);
+      keys.querySelector('[data-slide="'+index+'"]')?.focus({preventScroll:true});
+    });
+    let touch,swiped=0;
+    function startSwipe(e){
+      touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;
+    }
+    function endSwipe(e){
+      if(!touch||!e.changedTouches.length)return;
+      const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];
+      touch=null;
+      if(Math.abs(dx)>48&&Math.abs(dx)>1.5*Math.abs(dy)){
+        swiped=Date.now();go32(dx<0?1:-1);
+      }
+    }
+    for(const surface of [stageEl,art.querySelector('#comparison')]){
+       surface.addEventListener('touchstart',startSwipe,{passive:true});
+       surface.addEventListener('touchend',endSwipe,{passive:true});
+       surface.addEventListener('touchcancel',()=>touch=null,{passive:true});
+       surface.addEventListener('click',e=>{if(e.detail&&Date.now()-swiped<300){e.stopPropagation();e.preventDefault()}},true);
+    }
     function chooseDefault(i,fac){
       const g=groups[i];let match;
       try{match=JSON.parse(sessionStorage.getItem(stream)||'[]')?.[i]}catch{}
@@ -855,7 +912,8 @@ const slug=page;
     art.addEventListener('click',async e=>{
       const b=e.target.closest('button');if(!b)return;
       const d=b.dataset;
-      if('by'in d){for(let j=0;j<3;j++){index=(index+Number(d.by)+3)%3;if(cards[index])break}drawComparison();art.querySelector('[data-by="'+d.by+'"]').focus({preventScroll:true})}
+      if('by'in d)go32(+d.by,'[data-by="'+d.by+'"]');
+      if('slide'in d&&cards[+d.slide]&&index!==+d.slide){index=+d.slide;drawComparison()}
       if('open'in d)openSample(+d.open);
       if('replace'in d)swap(+d.replace);
       if('retry'in d){
