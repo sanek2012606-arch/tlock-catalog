@@ -175,7 +175,9 @@ root.querySelector('[data-contact-start]')?.remove();root.append(template.conten
 
    const note=$('#hp-chat textarea'),send=$('#hp-chat a'),copy=$('[data-clipboard]');
    note.oninput=()=>{send.href='https://t.me/Van_Aleksandr_Z?text='+encodeURIComponent(note.value);copy.querySelector('span').textContent='Скопировать текст';};
-   for(const btn of all('[data-chat]'))btn.onclick=()=>{
+   for(const btn of all('[data-chat]'))btn.onclick=e=>{
+     if(btn.href&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;
+     e.preventDefault();
      const ask={gift:'Подскажите, пожалуйста, условия акции на межкомнатные двери UTDOORS «Третья дверь в подарок».',
        design:'Помогите подобрать двери и пол по фото интерьера.',
        estimate:'Помогите рассчитать заказ. Меня интересует раздел «'+groups[active].name+'».'};
