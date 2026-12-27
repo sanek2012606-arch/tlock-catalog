@@ -382,7 +382,9 @@ function save(items,durable=false,undoState=removed){
   }
   cache=next;removed=undoState;showUndo();
   if(!localOnly)status('');
-  document.dispatchEvent(new CustomEvent('mdp:cart:updated',{detail:{items:copy(items)}}));
+  const publicItems=copy(items);
+  for(const row of publicItems)delete row.projectComment;
+  document.dispatchEvent(new CustomEvent('mdp:cart:updated',{detail:{items:publicItems}}));
   return items;
 }
 const signature=x=>JSON.stringify([x.projectId||null,x.selectionLine??null,x.mdpSourceId||x.id,x.sku||x.mdpSourceId||x.id,x.title,x.category,x.unit,x.quantityStep,opts(x)||{},x.size,x.dimension,x.dimensions,x.measurement,x.pricePending,x.price,x.variantId,x.image,x.image2,packSize(x)]);
@@ -528,6 +530,18 @@ const api={
     return snapshot(items);
   },
   previewMany(input){return prepareBatch(input,[])},
+  // Only an explicit transfer can change a note. Never infer one from a different open draft.
+  setDraftComment(id,seen,note){
+    const items=readItems(),rows=items.filter(x=>x.projectId===id);
+    if(blocked||!/^R3[a-f0-9]{32}$/.test(id)||!rows.length||
+       JSON.stringify(rows)!==JSON.stringify(seen)||typeof note!=='string'||note.length>850)
+      throw Error('Проект изменился. Проверьте смету и повторите перенос.');
+    const set=x=>{if(note)x.projectComment=note;else delete x.projectComment};
+    rows.forEach(set);
+    const undo=removed?copy(removed):null;
+    for(const entry of undo?.entries||[])if(entry?.x?.projectId===id)set(entry.x);
+    return save(items,true,undo);
+  },
   // R3 local projects only. Keep the editor bound to its original ID, even
   // after an explicit copy. Commit all lines and pair metadata in one write.
   replaceDraftProject(id,seen,input,keepOld=false){
@@ -600,35 +614,277 @@ function visibleLine(x){
   row.details=row.details.replaceAll('Нет розничной цены publicPrice. Требуется уточнение.', 'Цену и состав подтвердит менеджер.');
   return row;
 }
+// Self-contained A4. All amounts and options come from a single validated cart read.
+// The generated number identifies a local copy only. Never persist it as an order.
 function printQuote(event,ref,services){
-  const a=event?current():readItems();if(blocked||!a||!a.length)return false;
-  const heading=/^MDP-[0-9A-F]{16}$/.test(ref)?' · '+esc(ref):'';
-  const w=window.open('','_blank');if(!w){notice('Разрешите новое окно для печати или скопируйте расчёт.');return false}
-  const groups=pairMap(a);
-  const n=a.filter(pending).length,rows=a.map(x=>{
-    const row=visibleLine(x),g=groups.get(x.id);
-    if(g)row.pairNumber=g.number;
-    if(g)row.details='Комплект №'+g.number+' · CL + CR · по '+x.quantity+' пач. · '+row.details;
-    return row;
+  const a=event?current():readItems();
+  if(blocked||!a||!a.length)return false;
+  const title='Предварительный расчёт', company='Магазин дверей и пола';
+  const date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
+  const code=typeof ref==='string'&&/^MDP-[0-9A-F]{16}$/.test(ref)?ref:
+    'Р-'+date.split('.').reverse().join('')+'-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const seller='ИП Шалимов Александр Алексеевич', inn='ИНН 503406879600', reg='ОГРНИП 326508100218236',
+    phone='+7 (916) 837-19-59', email='VanAleksandrr@yandex.ru', site='magazin-dveri-i-pola.ru';
+  const tg='https://t.me/'+CONTACT;
+  const contactHtml='<b><a href="tel:'+phone.replace(/[^+0-9]/g,'')+'">'+phone+'</a></b>'+
+    '<a href="mailto:'+email+'">'+email+'</a><br><a href="https://'+site+'/">'+site+'</a>'+
+    ' · <a class="chat" href="'+tg+'">Telegram</a>';
+  const pair=pairMap(a),snap=snapshot(a);
+  const rows=a.map((x,i)=>{
+    const y=visibleLine(x),g=pair.get(x.id),bundle=g?'Комплект №'+g.number+' · CL + CR · по '+fmt(x.quantity,6)+' пач.':'';
+    const spec=y.details.split(' · ').filter(item=>!y.sku||item!=='Артикул — '+y.sku).join(' · ');
+    const details=[bundle,y.dimensions,spec].filter(Boolean).join(' · ');
+    const service=/^(услуг[аи]?|работ[аы]?|services?)$/i.test(y.category);
+    const sku=[y.sku,y.variantId!==y.sku&&y.variantId].filter(Boolean).join(' / ');
+    return {...y,sku,details,service,pair:g?.number,cents:amount(x)};
   });
-  const title='Предварительный расчёт',date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
-  const renderGroup=(name,group)=>{
-    if(!group.length)return '';
-    return '<h2>'+name+'</h2><table><thead><tr><th>Товар и параметры</th><th>Количество</th><th>Цена, ₽</th><th>Сумма, ₽</th></tr></thead>'+
-      group.map((x,i)=>(i===0?'<tbody>':x.pairNumber&&x.pairNumber===group[i-1].pairNumber?'':'</tbody><tbody>')+'<tr><td><b>'+(i+1)+'. '+esc(x.title)+'</b><small>'+[x.sku,x.variantId,x.dimensions,x.details].filter(Boolean).map(esc).join(' · ')+'</small></td><td>'+fmt(x.quantity,6)+' '+esc(x.unit)+'</td>'+
-      (x.pricePending?'<td colspan="2">По запросу</td>':'<td>'+fmt(x.price,6)+'</td><td>'+fmt(x.lineTotal,2)+'</td>')+'</tr>').join('')+'</tbody></table>';
-  };
-  const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+
-    '@page{size:A4;margin:13mm}body{max-width:900px;margin:26px auto;padding:0 12px;color:#232420;font:15px/1.5 Arial,sans-serif;overflow-wrap:anywhere}button{border:none;background:#242421;color:#fff;padding:13px;font:inherit;border-radius:8px;cursor:pointer;margin:4px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #999;padding-bottom:12px;margin:14px 0}header b{font-size:17px}h1{font:30px Georgia,serif}h2{font-size:17px;break-after:avoid}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:right;border-bottom:1px solid #b2b2ad;padding:9px 4px;vertical-align:top}th:first-child,td:first-child{width:50%;text-align:left}small{display:block;color:#444;white-space:pre-line}tbody,tfoot,tr,footer{break-inside:avoid}footer{margin-top:24px}strong{font-size:18px}p{margin:8px 0} @media screen and (max-width:620px){body{font-size:14px}table,tbody,tr,td{display:block;width:auto!important;text-align:left}thead{display:none}tr{padding:10px 0;border-bottom:1px solid #ddd}td{border:none;padding:2px}td:nth-child(3):not([colspan]):before{content:"Цена, ₽ · "}td:nth-child(4):before{content:"Сумма, ₽ · "}}@media print{body{padding:0;margin:0;font-size:10pt}nav{display:none}small{font-size:9pt}thead{display:table-header-group}}</style></head>'+
-    '<body><nav><button id="pdf">Печать / сохранить PDF</button><button id="close">Закрыть</button></nav><header><b>Магазин дверей и пола</b><span>Предварительный расчёт</span></header>'+
-    '<h1>'+title+'</h1><p>'+date+' · '+lines(a.length)+heading+'</p>'+(services?'<p>'+esc(services)+'</p>':'')+
-    renderGroup('Товары',rows.filter(y=>!y.hardware))+renderGroup('Фурнитура',rows.filter(y=>y.hardware))+
-    '<footer><strong>'+(n===a.length?'Стоимость по запросу':(n?'Сумма позиций с ценой':'Сумма товаров')+' — '+money(total(a)))+'</strong>'+
-    (n?'<p>Уточнить стоимость · '+lines(n)+'</p>':'')+'<p>Менеджер подтвердит наличие, цену и комплектацию. Замер, доставка и установка рассчитываются отдельно, если не входят в комплект.</p><p>Печать расчёта не отправляет заявку. Для связи откройте чат из корзины.</p><small>ИП Шалимов Александр Алексеевич · ИНН 503406879600 · ОГРНИП 326508100218236</small><small>VanAleksandrr@yandex.ru · magazin-dveri-i-pola.ru</small></footer></body></html>';
-  w.document.open();w.document.write(doc);w.document.close();
-  w.document.getElementById('pdf').onclick=()=>w.print();
-  w.document.getElementById('close').onclick=()=>w.close();
-  w.focus();return true;
+  const rub=c=>(BigInt(c)/100n).toLocaleString('ru-RU')+','+String(c%100).padStart(2,'0');
+  const sum=c=>rub(c)+' ₽';
+  const unitRate=p=>Number(p).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:Math.max(6,Math.min(20,String(p).split('.')[1]?.length||0))});
+  const goods=rows.filter(x=>!x.pricePending&&!x.service), work=rows.filter(x=>!x.pricePending&&x.service),
+    ask=rows.filter(x=>x.pricePending),parts=[['Товары',goods],['Услуги',work],['Уточнить стоимость',ask]].filter(([,v])=>v.length);
+  const subtotal=r=>sum(r.reduce((s,x)=>s+x.cents,0));
+  const serviceLabel='Услуги и получение';
+  const serviceLines=rows.flatMap(x=>{
+    if(x.service||!/^VANDRAFT\b/i.test(x.title))return [];
+    const detail=x.details.match(/Дополнительные опции — (.*?)(?: · Расчёт —| · Комментарий конструктора —|$)/)?.[1];
+    if(!detail||!/монтаж|доставк|подъ[её]м|занос|замер/i.test(detail))return [];
+    return [(x.pricePending?'В составе на согласовании':'В составе комплекта')+' · '+x.sku+' · '+detail];
+  });
+  if(text(services))serviceLines.push('Пожелания к заказу · '+text(services));
+  serviceLines.push('Замер, доставка, занос и монтаж согласуются отдельно для каждой позиции, если не включены в комплект.');
+  const known=goods.length||work.length;
+  const totals=[];
+  if(goods.length)totals.push(['Товары и комплекты',subtotal(goods)]);
+  if(work.length)totals.push(['Отдельные услуги',subtotal(work)]);
+  if(ask.length)totals.push(['Без цены',lines(ask.length)]);
+  const finalLabel=ask.length&&known?'Итого по строкам с ценой':'Предварительный итог';
+  const finalSum=known?sum(snap.knownCents):'Цена уточняется';
+  const rounding=goods.concat(work).some(x=>Number((x.price).toFixed(2))!==x.price)?
+    'Цена за единицу сохранена с исходной точностью. Сумма каждой строки округлена до копеек.':'';
+  const disclaimer=[ask.length&&known?'Позиции без цены в сумму не включены.':'',
+    'Менеджер подтвердит наличие, комплектацию, сроки и стоимость. Сохранение файла не оформляет заказ.'].filter(Boolean).join(' ');
+  let seq=0;
+  parts.forEach(([,items])=>items.forEach(x=>x.no=String(++seq).padStart(2,'0')));
+  // Bind comments to the exact raw copy being printed. Row numbers are assigned after grouping.
+  const projects=new Map();
+  a.forEach((item,i)=>{
+    const id=item.projectId;
+    if(typeof id!=='string'||!/^R3[a-f0-9]{32}$/.test(id))return;
+    if(!projects.has(id))projects.set(id,{numbers:[],body:''});
+    const note=projects.get(id);
+    note.numbers.push(rows[i].no);
+    if(!note.body&&typeof item.projectComment==='string'&&item.projectComment.trim())
+      note.body=item.projectComment.trim().replace(/\r\n?/g,'\n');
+  });
+  const comments=[];
+  for(const {numbers,body} of projects.values()){
+    if(!body)continue;
+    numbers.sort((x,y)=>Number(x)-Number(y));
+    const links=[];
+    for(let i=0;i<numbers.length;i++){
+      const start=numbers[i];
+      while(i+1<numbers.length&&Number(numbers[i+1])===Number(numbers[i])+1)i++;
+      links.push(start===numbers[i]?start:start+'–'+numbers[i]);
+    }
+    const label='Комментарий к проекту · '+(numbers.length===1?'строка ':'строки ')+links.join(', ');
+    comments.push({label,body});
+  }
+  const plain=[company,title+' № '+code+' от '+date,phone+' · '+email+' · https://'+site+'/',tg,'',
+    ...parts.flatMap(([label,items])=>[label,...items.flatMap(x=>[x.no+'. '+x.title,x.sku&&'Артикул '+x.sku+' · '+(x.category||'Позиция '+x.no),x.details,
+      fmt(x.quantity,6)+' '+x.unit+(x.pricePending?' · По запросу':' × '+unitRate(x.price)+' ₽ = '+sum(x.cents)),''].filter(t=>t!==false))]),
+    ...comments.flatMap(({label,body})=>[label,body.replaceAll('\n','\r\n'),'']),
+    serviceLabel,...serviceLines,'',...totals.map(x=>x.join(' — ')),finalLabel+' — '+finalSum,rounding,disclaimer,'',seller,inn,reg].join('\r\n');
+  const w=window.open('','_blank');if(!w){notice('Разрешите новое окно для печати или скопируйте расчёт.');return false}
+  const doc=w.document;
+  try{
+    doc.open();doc.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · ${esc(code)}</title>
+<style>
+@page{size:A4 portrait;margin:13mm 14mm 13mm 14mm}
+*{box-sizing:border-box}
+body{margin:0;color:#242626;background:#ecebe7;font:9.5pt/1.35 Arial,"DejaVu Sans",Helvetica,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#252726;padding:12px;z-index:1}
+button{color:white;background:transparent;border:1px solid #ac9a7a;border-radius:26px;cursor:pointer;min-height:44px;font:600 14px/1.25 Arial,"DejaVu Sans",sans-serif;padding:9px 18px}
+#pdf{background:#e8c98c;color:#242626}button:hover,button:focus-visible{outline:2px solid #f2d89e;outline-offset:2px}
+.sheet{width:181mm;height:267mm;margin:0 auto;display:flex;flex-direction:column;background:#fff;break-after:page}
+.sheet:last-child{break-after:auto}
+.top,.heading,.foot,.balance,.services,table{flex:none}
+.top,.heading,.foot,.balance div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{border-bottom:1pt solid #aa8748;padding:0 0 3mm}
+.identity{display:flex;align-items:center;gap:11px;min-width:0}
+.identity svg{width:12.5mm;height:12.5mm;color:#a27b34;border:1pt solid #b99451;border-radius:50%;padding:5px;flex-shrink:0}
+.name{font:14pt/1.2 Georgia,'Times New Roman',serif}.caption{font-size:7.7pt;color:#745426;letter-spacing:1.55px;text-transform:uppercase;margin-top:3px}
+.contact a{color:inherit;text-decoration:none}.contact a.chat{font-weight:bold;color:#71521d}.contact a:hover,.contact a:focus-visible{text-decoration:underline;text-underline-offset:.2em}.contact{text-align:right;font-size:8.7pt;line-height:1.37}.contact b{display:block;font-size:10pt}
+.heading{padding:5mm 0 4mm;align-items:center}.heading h1{font:23pt/1.05 Georgia,'Times New Roman',serif;letter-spacing:-.7px;margin:0}
+.heading small{text-align:right;font-size:8.8pt;color:#4b4c48;line-height:1.5}
+.heading small b{color:#785719;display:block;font-size:9.3pt}
+.compact .top{padding:1.5mm 0 6mm}.compact .identity svg{width:15.5mm;height:15.5mm}.compact .name{font-size:16pt}.compact .contact{font-size:9.5pt}
+.compact .heading{padding:8mm 0}.compact .heading h1{font-size:25pt}.compact .heading small{font-size:9pt}
+.compact td,.compact td strong{font-size:10.4pt}.compact td{padding-top:4mm;padding-bottom:4mm}.compact .spec,.compact .sku{font-size:9.5pt;line-height:1.5}
+.compact .services,.compact .balance{font-size:10.2pt;margin-top:8mm}.compact .balance p{font-size:9.5pt;line-height:1.55}.compact .balance .big{padding:5mm 0}.compact .big b{font-size:18pt}
+.sheet:not(:first-child) .heading h1{font-size:18pt}
+table{width:100%;border-spacing:0;border-collapse:collapse;table-layout:fixed;margin:1.2mm 0 2.8mm}
+caption{text-align:left;font-size:9pt;font-weight:bold;letter-spacing:1.3px;text-transform:uppercase;color:#76561c;padding:0 0 1.8mm}
+thead{display:table-header-group}
+tbody,tr{break-inside:avoid}
+th,td{text-align:right;vertical-align:top;padding:2.5mm 1mm;border-bottom:.6pt solid #cecac1}
+th{font-size:8.2pt;line-height:1.25;color:#363934;background:#f3f1ea;border-top:.75pt solid #b3a68a;padding:2mm 1mm}
+th:first-child,td:first-child{text-align:left;width:51%;padding-left:0}
+th:nth-child(2){width:8%}th:nth-child(3){width:9%}th:nth-child(4),th:nth-child(5){width:16%}
+th:last-child,td:last-child{padding-right:0}
+td:first-child{padding-right:2mm}
+td{font-size:9.5pt}td strong{font-size:10pt}
+.idx{font-size:8pt;letter-spacing:.5px;color:#805d20;margin-right:6px}
+.sku{color:#6e5123;font-size:8.6pt;display:block;line-height:1.32;margin-top:2px}
+.spec{display:block;font-size:8.8pt;line-height:1.36;white-space:pre-line;color:#454745;margin-top:3px}
+.pending{color:#7b531c;font-weight:bold}
+.services{font-size:9pt;line-height:1.45;color:#464743;border-left:2px solid #ba995f;padding-left:3.3mm;margin-top:3mm}
+.services h2{color:#282a27;font-size:10pt;margin:0 0 1mm}.services p{margin:1mm 0}
+.balance{margin:5mm 0 0;border-top:1pt solid #af8c49;padding-top:2mm;break-inside:avoid}
+.balance div{padding:1.2mm 0}
+.balance .big{padding:3mm 0;margin-top:1.5mm;border-top:.5pt solid #c8c0af;border-bottom:.6pt solid #9a9281;font:14pt/1.2 Georgia,'Times New Roman',serif}
+.big b{font:700 16pt/1.25 Arial,"DejaVu Sans",sans-serif;white-space:nowrap;letter-spacing:-.4px}
+.balance p{margin:2.6mm 0 0;font-size:8.7pt;color:#454745}
+.foot{margin-top:auto;border-top:.8pt solid #a68d61;padding:2.6mm 0 0;align-items:flex-end;font-size:8.7pt;color:#444541}
+.foot b{display:block;color:#2d302f;margin-bottom:1px}.pages{min-width:22mm;font-size:9pt;text-align:right}
+@media screen and (min-width:800px){.sheet{box-shadow:0 0 0 13mm #fff,0 2px 24px 12mm #27231818;margin:24mm auto 35mm}}
+@media screen and (max-width:799px){
+body.ready .sheet{height:auto;min-height:0;width:100%;margin:12px auto;padding:18px 14px}
+nav{gap:6px;padding:8px 5px}button{padding:7px 10px;font-size:12px}
+body.ready.compact .identity svg{width:12.5mm;height:12.5mm}body.ready.compact .heading h1{font-size:17pt}body.ready .top,body.ready .heading,body.ready .foot{align-items:flex-start;flex-direction:column;gap:6px}
+body.ready .name{font-size:13pt}body.ready .contact,body.ready .heading small{text-align:left}
+body.ready .contact b{display:inline;margin-right:8px}body.ready .contact a{display:inline-block;padding:6px 0}body.ready .heading small b{display:inline;margin-right:8px}body.ready .heading h1{font-size:18pt}
+body.ready table,body.ready tbody,body.ready tr{display:block;width:100%}body.ready thead{display:none}
+body.ready caption{display:block;border-bottom:1px solid #b89a5c}
+body.ready tr{border-bottom:1px solid #d5cdbe;padding:11px 0}
+body.ready td{display:inline-block;border:0;padding:4px 4px 0 0;font-size:10pt}
+body.ready td:first-child{display:block;width:100%;padding:0 0 6px}
+body.ready td:nth-child(4):not(.pending)::before{content:'× '}body.ready td:nth-child(5)::before{content:'= '}
+body.ready td:nth-child(4):not(.pending)::after,body.ready td:nth-child(5)::after{content:' ₽'}
+body.ready .spec,body.ready .sku{font-size:9.5pt}
+body.ready .foot{margin-top:7mm}body.ready .pages{text-align:left}
+body.ready .big{font-size:12pt;flex-wrap:wrap}body.ready .big b{font-size:14pt;white-space:normal}}
+@media print{body{background:white;margin:0}nav{display:none}.sheet{margin:0;box-shadow:none}}
+</style></head>
+<body class="${a.length<3?'compact':''}"><nav aria-label="Действия с расчётом"><button id="pdf">Печать / PDF</button><button id="txt">Сохранить TXT</button><button id="close">Закрыть</button></nav><main></main></body></html>`);doc.close();
+    const main=doc.querySelector('main');
+    const logo='<svg class="mdp-gh-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.9" d="M2.5 29H10V5.5h16V29h7.5M19 29h7"/><path fill="currentColor" fill-rule="evenodd" d="M12.4 8.2 22.7 11v15l-10.3 4.7ZM19 18.7a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/></svg>';
+    let sheet,foot,tbl,groupName;
+    function page(){
+      sheet=doc.createElement('section');sheet.className='sheet';main.append(sheet);
+      sheet.innerHTML='<header class="top"><div class="identity">'+logo+'<div><div class="name">'+company+'</div><div class="caption">Москва и Московская область</div></div></div><div class="contact">'+contactHtml+'</div></header>'+
+        '<div class="heading"><h1>'+title+'</h1><small><b>№ '+esc(code)+'</b>'+date+' · '+lines(a.length)+'</small></div>'+
+        '<footer class="foot"><div><b>'+seller+'</b>'+inn+' · '+reg+'</div><span class="pages">Стр. 1 / 1</span></footer>';
+      foot=sheet.lastElementChild;tbl=null;
+    }
+    const fits=()=>foot.getBoundingClientRect().bottom+3<=sheet.getBoundingClientRect().bottom||sheet.scrollHeight<=sheet.clientHeight;
+    function table(){
+      if(tbl)return;
+      tbl=doc.createElement('table');
+      tbl.innerHTML='<caption>'+groupName+'</caption><thead><tr><th>Название / артикул / комплектация</th><th>Кол-во</th><th>Ед.</th><th>Цена, ₽</th><th>Сумма, ₽</th></tr></thead>';
+      foot.before(tbl);
+    }
+    function row(x){
+      const sku=x.sku?'<span class="sku">Арт. '+esc(x.sku)+' · '+esc(x.category||'Позиция '+x.no)+'</span>':'';
+      return '<tr><td><strong><span class="idx">'+x.no+'</span>'+esc(x.title)+'</strong>'+sku+
+        (x.details?'<span class="spec">'+esc(x.details)+'</span>':'')+'</td>'+
+        (x.cont?'<td colspan="4">Продолжение</td>':'<td>'+fmt(x.quantity,6)+'</td><td>'+esc(x.unit)+'</td>'+
+         (x.pricePending?'<td class="pending" colspan="2">По запросу</td>':'<td>'+unitRate(x.price)+'</td><td><b>'+rub(x.cents)+'</b></td>'))+'</tr>';
+    }
+    const addRows=items=>{
+      table();const box=doc.createElement('tbody');box.innerHTML=items.map(row).join('');tbl.append(box);
+      if(fits())return true;
+      box.remove();if(!tbl.tBodies.length){tbl.remove();tbl=null}
+      return false;
+    };
+    // On a very long project only the expanded description may continue. Bill each item once.
+    function put(items){
+      if(addRows(items))return;
+      if(sheet.children.length>3){page();if(addRows(items))return}
+      if(items.length>1){items.forEach(x=>put([x]));return}
+      const original=items[0];
+      let rest=[original.title,original.sku,original.details].filter(Boolean).join(' · '),first=true;
+      while(rest){
+        const x={...original,title:first?'Состав позиции':'Состав позиции · продолжение',sku:'',cont:!first};
+        let lo=1,hi=rest.length,cut=0;
+        table();const test=doc.createElement('tbody');tbl.append(test);
+        while(lo<=hi){
+          const mid=(lo+hi)>>1;test.innerHTML=row({...x,details:rest.slice(0,mid)});
+          if(fits()){cut=mid;lo=mid+1}else hi=mid-1;
+        }
+        test.remove();if(!cut)throw Error('Не удалось разместить позицию');
+        const space=rest.lastIndexOf(' ',cut);
+        if(cut<rest.length&&space>cut*.8)cut=space;
+        if(!addRows([{...x,details:rest.slice(0,cut)}]))throw Error('Не удалось продолжить позицию');
+        rest=rest.slice(cut).trimStart();first=false;if(rest)page();
+      }
+    }
+    page();
+    for(const [name,items] of parts){
+      groupName=name;tbl=null;
+      for(let j=0;j<items.length;j++){
+        const x=items[j];
+        put(x.pair&&x.pair===items[j+1]?.pair?[x,items[++j]]:[x]);
+      }
+    }
+    // Keep an ordinary comment together. Extremely tall notes (many hard line breaks)
+    // continue on a new sheet. Only text nodes are used for customer input.
+    for(const note of comments){
+      let rest=note.body;
+      while(rest){
+        const box=doc.createElement('aside'),title=doc.createElement('h2'),copy=doc.createElement('p');
+        box.className='services project-note';
+        title.textContent=note.label+(rest===note.body?'':' · продолжение');
+        copy.style.whiteSpace='pre-wrap';copy.textContent=rest;
+        box.append(title,copy);
+        const occupied=sheet.children.length>3;foot.before(box);
+        if(!fits()&&occupied){page();foot.before(box)}
+        if(fits())break;
+        const chars=Array.from(rest);
+        let lo=1,hi=chars.length,cut=0;
+        while(lo<=hi){
+          const mid=(lo+hi)>>1;copy.textContent=chars.slice(0,mid).join('');
+          if(fits()){cut=mid;lo=mid+1}else hi=mid-1;
+        }
+        if(!cut)throw Error('Проверьте длину комментария');
+        for(let i=cut;i>cut*.8;i--)if(/\s/u.test(chars[i-1])){cut=i;break}
+        copy.textContent=chars.slice(0,cut).join('');
+        rest=chars.slice(cut).join('');
+        if(rest)page();
+      }
+    }
+    const service=doc.createElement('aside');service.className='services';
+    service.innerHTML='<h2>'+serviceLabel+'</h2>'+serviceLines.map(t=>'<p>'+esc(t)+'</p>').join('');
+    const summary=doc.createElement('aside');summary.className='balance';
+    summary.innerHTML=totals.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+
+      '<div class="big"><span>'+finalLabel+'</span><b>'+finalSum+'</b></div><p>'+esc([rounding,disclaimer].filter(Boolean).join(' '))+'</p>';
+    foot.before(service,summary);
+    if(!fits()){
+      service.remove();summary.remove();page();foot.before(service,summary);
+      if(!fits()){
+        service.remove();summary.remove();
+        for(const m of serviceLines){
+          const sub=doc.createElement('aside');sub.className='services';sub.innerHTML='<h2>'+serviceLabel+'</h2><p>'+esc(m)+'</p>';
+          foot.before(sub);if(!fits()){page();foot.before(sub)}
+          if(!fits())throw Error('Слишком длинное описание услуг');
+        }
+        foot.before(summary);if(!fits()){page();foot.before(summary)}
+      }
+    }
+    const pages=doc.querySelectorAll('.pages');
+    pages.forEach((p,i)=>p.textContent='Стр. '+(i+1)+' / '+pages.length);
+    doc.body.classList.add('ready');
+    doc.getElementById('pdf').onclick=()=>w.print();
+    doc.getElementById('txt').onclick=()=>{
+      const link=doc.createElement('a');
+      link.href=w.URL.createObjectURL(new w.Blob(['\uFEFF',plain],{type:'text/plain;charset=utf-8'}));
+      link.download='MDP-'+code.replace(/^MDP-/,'')+'.txt';
+      doc.body.append(link);link.click();link.remove();
+      w.setTimeout(()=>w.URL.revokeObjectURL(link.href),30000);
+    };
+    doc.getElementById('close').onclick=()=>w.close();
+    w.focus();return true;
+  }catch(e){w.close();notice('Не удалось собрать печатный расчёт. Корзина сохранена. Скопируйте состав из корзины.');return false}
 }
 
 const icon={"door": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 21h18M6 21V3h12v18M9 21V6h6v15m-2-7h1\"/></svg>", "handle": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 12a6 6 0 1 1-5-6 6 6 0 0 1 5 6ZM9 11h12v2H9z\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m2 8 10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5M6 10l10-5M11 12l10-5\"/></svg>", "trash": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7\"/></svg>", "arrow": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>"};

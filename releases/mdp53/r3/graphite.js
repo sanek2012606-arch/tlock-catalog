@@ -1838,9 +1838,20 @@ async function request(action,payload){
       if (draft && !draft.current()) throw Error('Проект изменился в другой вкладке. Обновите страницу.');
       const current = cart.getQuoteSnapshot();
       const previous = cart.getItems().filter(x => x.projectId === projectId);
+      // The note belongs to this project, not to the last draft in localStorage.
+      // Carry it on each line so a partial deletion cannot detach the note.
+      const comment = typeof draft?.notes === 'string' ? draft.notes.trim() : '';
+      if (comment.length > 850) throw Error('Сократите комментарий до 850 символов.');
+      if (draft && (comment || previous.some(x => x.projectComment)) && !cart.setDraftComment)
+        throw Error('Обновите страницу для переноса комментария. Корзина сохранена.');
+      if (comment) for (const item of items) item.projectComment = comment;
       if (previous.length) {
         const saved = cart.previewMany(previous);
-        if (JSON.stringify(saved.items) === JSON.stringify(snapshot.items)) return result;
+        if (JSON.stringify(saved.items) === JSON.stringify(snapshot.items)) {
+          if (draft && previous.some(x => (x.projectComment || '') !== comment))
+            cart.setDraftComment(projectId,previous,comment);
+          return result;
+        }
         if (!draft || !cart.replaceDraftProject)
           throw Error('Подборка уже добавлена и изменена в корзине. Проверьте её состав.');
         if (!draft.decision) return {conflict:{previous,saved}};
@@ -2472,7 +2483,7 @@ if(host.dataset.mode==="project"){
    return top('Смета')+'<div class="wrap">' + (waiting.length?'<div class="notice">Без межкомнатной двери · '+esc(waiting.map(x=>x.name).join(', '))+'. В смету попадают только выбранные товары. '+ctl('data-step="1"','Выбрать двери','simple')+'</div>':'')+
     '<div id="shortSum"></div><section class="bill"><div id="breakdown">Проверяем состав…</div><aside id="summary"></aside></section>'+
     (s.extras.some(e=>e.paused)||s.rooms.some(r=>r.paused)?'<h2>Отложено</h2>'+s.rooms.filter(r=>r.paused).map(r=>'<p class="help">'+esc(r.name)+' · не входит в расчёт</p>').join('')+extraRows(true):'')+
-    '<label class="notes">Комментарий для менеджера<textarea maxlength="850" rows="2" placeholder="Например, уточнить толщину стены при замере">'+esc(s.notes)+'</textarea></label><p class="muted">Комментарий сохранится в вашем черновике, TXT и печатной версии. Отправьте смету менеджеру для согласования.</p></div>'+
+    '<label class="notes">Комментарий для менеджера<textarea maxlength="850" rows="2" placeholder="Например, уточнить толщину стены при замере">'+esc(s.notes)+'</textarea></label><p class="muted">Комментарий сохранится в проекте. Нажмите «В корзину», чтобы перенести его в общий расчёт PDF и TXT. После правок нажмите ещё раз.</p></div>'+
     controls(2,null,ctl('data-reset','Начать новый проект','simple'));
  }
  async function priceEstimate(token){
@@ -2508,6 +2519,9 @@ if(host.dataset.mode==="project"){
    clearPrint();
    if(!estimate||step!==3||!document.querySelector('#summary [data-transfer]'))return;
    const box=document.createElement('section');box.id='estimate-copy';
+   const style=document.createElement('style');
+   style.textContent='@media print{body.printing-estimate>div:not(#estimate-copy){display:none!important;visibility:hidden!important;position:absolute!important;max-height:0!important;overflow:hidden!important}}';
+   box.append(style);
    for (const [i,text] of projectText().entries()){
      const el=document.createElement(i<2?'h2':'p');el.textContent=text;
      if(!text)el.className='gap';
@@ -2539,7 +2553,7 @@ if(host.dataset.mode==="project"){
   busy=true;btn.disabled=true;btn.textContent='Сверяем состав…';
   try{
     const outcome=await api.transfer(estimate.lines,estimate.id,estimate.data.snapshot,{
-      current:()=>localStorage.getItem(key)===version,decision
+      current:()=>localStorage.getItem(key)===version,decision,notes:s.notes
     });
     if(outcome.conflict)return resolveProject(btn,outcome.conflict);
     if(decision)modal.close();
