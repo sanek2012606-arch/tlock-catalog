@@ -469,13 +469,27 @@ api.mount(target,"<div id=\"mdp-entrance-root\" class=\"mdpen\">\n<svg style=\"p
   const params=new URLSearchParams(location.search);
   const requested=byID.get(params.get('item'));
   if(requested)selected=requested.categories.includes(params.get('section'))?params.get('section'):requested.categories[0];
+  if(!requested&&params.has('q'))search.value=params.get('q').slice(0,180);
   resetSelectors();render();
   if(requested){
     const initial=Object.create(null);
     for(const k of ['size','opening','panel','lock','hardware','molding'])initial[k]=params.get(k);
     initial.extras=params.getAll('extras');
     openProduct(requested,initial);
-  }else if(location.hash==='#'+wrap.id)go();
+  }else if(['#fp-filters','#mdp-entrance-root','#'+wrap.id].includes(location.hash)){
+    const dest=wrap;
+    dest.id=dest.id||'fp-filters';
+    const back=document.createElement('a');
+    back.textContent='← Вернуться к подбору';
+    back.href=location.pathname+'#entrance-catalog';
+    back.style.cssText='display:inline-flex;min-height:44px;align-items:center;padding:0 10px;font:600 14px/1.35 Arial,sans-serif;color:#654315!important';
+    dest.prepend(back);
+    const jump=()=>{
+      dest.style.scrollMarginTop='max(96px, calc(var(--mdp-header-height, 86px) + 10px))';
+      dest.scrollIntoView({block:'start',behavior:'instant'});
+    };
+    requestAnimationFrame(()=>requestAnimationFrame(jump));
+  }
  }
 
 ;/* Короткие ссылки на подборки и на текущую страницу выдачи. */
