@@ -609,6 +609,7 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
         const doors=rows.map(({w,wall})=>({w:String(w),wall,custom:false}));
         const options={'Проёмы':rows.map((row,i)=>'№'+(i+1)+' · '+row.w+'×'+row.h+' мм · стена '+row.wall+' мм').join(' | '),
           'Уточнить':quote.error};
+        if(verifyFactory(L.key)) options['Сверить перед заказом']='Фабрика и скрытая система по артикулу ALB-'+L.key.toUpperCase();
         if(s.value.trim()) options['Комментарий']=s.value.trim();
         return {id:key+'-request', sku, title:'ALBERO · '+(L.n.includes(L.c)?L.n:L.c+' · '+L.n),
           category:'Межкомнатные двери',unit:'компл.',quantity:1,price:0,pricePending:true,
@@ -647,11 +648,12 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
         const i = e.doors[0], f = i.custom ? null : A.prices[i.w];
         t(".ax-cost b").textContent = k(f), t(".ax-cost span").textContent = f ? "за полотно " + i.w / 10 + " × 200 см" : "нестандартный размер";
     }
+    const verifyFactory=id=>['eaf527a3','f79afd7a','90635235','31a5fa6e'].includes(id);
     function Y(e,change=false) {
         const previous=change?[A.box[d.value]?.label,A.casing[u.value]?.label]:[];
         L = e, A = window.AlberoCalc.info(e), U(t("#al-modal-img"), e), t("#al-modal-name").textContent = e.n, 
         t("#al-modal-cat").textContent = "ALBERO · " + e.c, t("#al-modal-status").textContent = e.s + (e.lead ? " · ориентир " + e.lead : ""), 
-        t("#al-modal-desc").textContent = N(e), J(d, A.box), J(u, A.casing), t(".ax-trim").hidden = A.hidden, 
+        t("#al-modal-desc").textContent = (verifyFactory(e.key)?'ALBERO · ALB-'+e.key.toUpperCase()+'. Фотография также встречается у UTDOORS. Уточните фабрику и скрытую систему по полному артикулу. ':'')+N(e), J(d, A.box), J(u, A.casing), t(".ax-trim").hidden = A.hidden, 
         variants.update(e.key);
         if(!change){
             s.value=""; t(".ax-comment").open=false; p.replaceChildren(); V();
@@ -692,7 +694,7 @@ const [products]=await api.rows([["03dae4e326ad25011bd23fa0a304ac17707cafac","re
     }
     function prepareContact(product, summary) {
         const brief = "Здравствуйте, Александр! Меня интересует дверь ALBERO · " + product.c + " · " + product.n + ".\nАртикул магазина · ALB-" + product.key.toUpperCase() + "\n" + Z(product);
-        const message = brief + (summary ? "\n\n" + summary : "\nПодскажите, пожалуйста, цену и срок поставки.");
+        const message = brief + (verifyFactory(product.key)?'\nПодтвердите, пожалуйста, фабрику и систему по указанному артикулу.':'') + (summary ? "\n\n" + summary : "\nПодскажите, пожалуйста, цену и срок поставки.");
         const base = "https://t.me/Van_Aleksandr_Z?text=";
         const draft = base + encodeURIComponent(message);
         const full = draft.length < 1950;
