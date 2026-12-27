@@ -167,8 +167,57 @@ html.mdp-cart-lock,body.mdp-cart-modal-lock{overflow:hidden!important;overscroll
 #mdp-cart-dialog .mc-photo img~svg{display:none}
 #mdp-cart-dialog .mc-pair{display:inline-block;margin:5px 0;padding:5px 10px;background:#f4e6cc;color:#59390c;border-radius:10px;font:600 13px/1.35 Arial,sans-serif}
 #mdp-cart-dialog .mc-undo button{min-height:44px}
+/* UX32. Contextual navigation and accessible running total. */
+#mdp-cart-dialog .mc-empty{max-width:530px;padding:26px 0}
+#mdp-cart-dialog .mc-empty p{margin:12px auto 20px}
+#mdp-cart-dialog .mc-departments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mdp-cart-dialog .mc-departments a{background:#fff;border:1px solid var(--line);justify-content:space-between;padding:10px 14px;min-height:50px;color:var(--ink)!important;text-align:left;font-size:15px;line-height:1.25}
+#mdp-cart-dialog .mc-departments a:first-child{grid-column:1/-1;background:var(--ink);color:#fffaf1!important}
+#mdp-cart-dialog .mc-departments a:hover{border-color:var(--bronze);box-shadow:0 2px 6px #79532b1a}
+#mdp-cart-dialog .mc-departments svg{color:var(--bronze)}
+#mdp-cart-dialog .mc-departments a:first-child svg{color:var(--gold)}
+#mdp-cart-dialog .mc-empty a.mc-project{font-size:14px;color:var(--bronze)!important;margin-top:8px}
+#mdp-cart-dialog a.mc-product{display:inline-flex;font-size:14px;line-height:1.3;font-weight:600;min-height:40px;color:var(--bronze)!important;gap:6px;justify-content:flex-start}
+#mdp-cart-dialog a.mc-product svg{width:16px;height:16px}
+#mdp-cart-dialog a:is(.mc-product,.mc-project):hover{text-decoration:underline;text-underline-offset:3px}
+#mdp-cart-dialog .mc-opts summary{padding:9px 0;min-height:38px}
+#mdp-cart-dialog .mc-pbox .mc-draft-foot [data-draft-print]{color:var(--bronze);font-size:14px}
+#mdp-cart-dialog .mc-draft-foot{justify-content:flex-start;column-gap:18px}
+#mdp-cart-dialog .mc-jump-copy{display:grid;gap:1px;text-align:left;min-width:0;font:600 12px/1.2 Arial,sans-serif}
+#mdp-cart-dialog .mc-jump-copy b{font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#ffffff}
+#mdp-cart-dialog .mc-jump-copy small{font-size:11px;color:#edce9b}
+#mdp-cart-dialog .mc-pbox textarea,#mdp-cart-dialog .mc-jump-copy b,#mdp-cart-dialog .mc-total,#mdp-cart-dialog .mc-price{font-family:Arial,"DejaVu Sans",sans-serif}
+#mdp-cart-dialog .mc-foot [data-jump][data-up] svg{transform:rotate(180deg)}
+#mdp-cart-dialog .mc-short{display:none}
+@media(max-width:900px),(max-height:769px){
+#mdp-cart-dialog .mc-cache{display:none}
+#mdp-cart-dialog .mc-foot [data-jump]{display:flex;background:var(--ink);color:#f2d6a4;padding:6px 12px;justify-content:space-between;gap:12px;min-width:min(170px,52%);max-width:60%;min-height:49px}
+#mdp-cart-dialog .mc-foot [data-jump]:hover{background:#383c33}
+}
+@media(max-width:660px){
+#mdp-cart-dialog .mc-empty{padding:20px 2px}
+#mdp-cart-dialog .mc-departments{grid-template-columns:1fr}
+#mdp-cart-dialog .mc-departments a{min-height:48px}
+#mdp-cart-dialog .mc-pbox .mc-draft-foot{justify-content:center;gap:0 15px}
+#mdp-cart-dialog .mc-foot{padding:7px 12px}
+#mdp-cart-dialog .mc-top{padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px}
+}
+@media(max-width:384px){
+#mdp-cart-dialog .mc-short{display:inline}
+#mdp-cart-dialog .mc-long{display:none}
+#mdp-cart-dialog .mc-foot [data-jump]{padding:6px 9px;gap:6px}
+#mdp-cart-dialog .mc-jump-copy b{font-size:15px}
+#mdp-cart-dialog .mc-jump-copy small{font-size:11px}
+}
+@media(max-height:450px){
+#mdp-cart-dialog .mc-empty{padding:5px 0}
+#mdp-cart-dialog .mc-empty>svg{display:none}
+#mdp-cart-dialog .mc-alert,#mdp-cart-dialog .mc-undo{max-height:20dvh;overflow-y:auto}
+#mdp-cart-dialog .mc-undo span{-webkit-line-clamp:1}
+#mdp-cart-dialog .mc-foot,#mdp-cart-dialog .mc-top{padding-block:3px}
+}
 </style>
-<div id="mdp-floating-cart-root"> <button type="button" class="mdp-fcart-trigger" aria-label="Открыть корзину" aria-haspopup="dialog" aria-controls="mdp-cart-dialog" aria-expanded="false" data-mdp-cart-open> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="mdp-fcart-label">Корзина</span><span class="mdp-fcart-count" data-mdp-cart-count aria-live="polite">0</span> </button> <div class="mdp-cart-modal" data-mdp-cart-modal aria-hidden="true" inert> <section class="mdp-cart-dialog" id="mdp-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="mdp-cart-title" tabindex="-1"> <header class="mc-top"> <h2 id="mdp-cart-title">Корзина</h2><span data-mdp-cart-head-count>0 позиций</span> <button type="button" data-mdp-cart-close aria-label="Закрыть корзину"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button> </header> <div class="mc-alert" hidden role="status"></div> <div class="mc-undo" role="status" hidden><span>Позиция удалена</span><button type="button" data-undo>Вернуть</button></div> <div class="mc-scroll"> <div class="mc-empty" data-mdp-cart-empty> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><h3>В корзине пока пусто</h3> <p>Выберите двери, фурнитуру или напольное покрытие. Здесь появится общий расчёт.</p> <a class="mc-main" href="/dveri-na-kvartiru">Перейти в каталог <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a> </div> <div class="mc-grid" data-mdp-cart-content hidden> <div class="mc-left"><section data-mdp-cart-items aria-label="Выбранные товары"></section> <button type="button" class="mc-clear" data-mdp-cart-clear><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7"/></svg> Очистить корзину</button> </div> <aside class="mc-summary" id="mdp-cart-summary"> <div class="mc-overline">Предварительный расчёт</div> <div class="mc-label" data-amount-label></div> <strong class="mc-total" data-mdp-cart-total aria-live="polite"></strong> <p class="mc-note" data-pending hidden></p> <div class="mc-rule"></div> <p class="mc-terms">Замер, доставка и установка рассчитываются отдельно, если не включены в комплект.</p> <button class="mc-main" data-review type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Обсудить в Telegram</button> <p class="mc-hint">Проверьте расчёт. Оплата не требуется.</p> <div class="mc-services"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <button type="button" data-mdp-cart-print><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zm11-3h1"/></svg> Печать / PDF</button> </div> <p class="mc-feedback" role="status" hidden></p> <a class="mc-call" href="tel:+79168371959"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 3.5 9.1 7a1.7 1.7 0 0 1-.25 2l-1.2 1.2a14.1 14.1 0 0 0 6.15 6.15l1.2-1.2a1.7 1.7 0 0 1 2-.25l3.5 1.9a1.7 1.7 0 0 1 .85 1.9l-.35 1.55a1.7 1.7 0 0 1-1.66 1.33C10.2 21.58 2.42 13.8 2.42 4.66A1.7 1.7 0 0 1 3.75 3l1.55-.35a1.7 1.7 0 0 1 1.9.85Z"/></svg> 8 916 837-19-59</a> </aside> </div> </div> <footer class="mc-foot"> <button type="button" data-mdp-cart-continue><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> <span>Продолжить выбор</span></button> <span class="mc-cache">Выбор сохраняется в этом браузере</span> <button type="button" data-jump hidden>К итогу <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button> </footer> <div class="mc-preview" hidden> <div class="mc-pbox"> <button type="button" class="mc-back" data-back><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> К товарам</button> <h3 tabindex="-1">Сообщение Александру</h3> <p class="mc-instruction" id="mc-draft-help"></p> <textarea aria-label="Текст расчёта" aria-describedby="mc-draft-help" readonly spellcheck="false" class="ym-disable-keys" autocomplete="off"></textarea> <p class="mc-feedback" role="status" hidden></p> <div class="mc-actions"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <a class="mc-main" data-tg target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Открыть Telegram</a> </div> <div class="mc-draft-foot"><button type="button" data-message-txt>Скачать сообщение (.txt)</button> <button type="button" data-export>Скачать данные расчёта (.json)</button></div> </div> </div> </section> </div> </div>`;
+<div id="mdp-floating-cart-root"> <button type="button" class="mdp-fcart-trigger" aria-label="Открыть корзину" aria-haspopup="dialog" aria-controls="mdp-cart-dialog" aria-expanded="false" data-mdp-cart-open> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="mdp-fcart-label">Корзина</span><span class="mdp-fcart-count" data-mdp-cart-count aria-live="polite">0</span> </button> <div class="mdp-cart-modal" data-mdp-cart-modal aria-hidden="true" inert> <section class="mdp-cart-dialog" id="mdp-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="mdp-cart-title" tabindex="-1"> <header class="mc-top"> <h2 id="mdp-cart-title">Корзина</h2><span data-mdp-cart-head-count>0 позиций</span> <button type="button" data-mdp-cart-close aria-label="Закрыть корзину"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button> </header> <div class="mc-alert" hidden role="status"></div> <div class="mc-undo" role="status" hidden><span>Позиция удалена</span><button type="button" data-undo>Вернуть</button></div> <div class="mc-scroll"> <div class="mc-empty" data-mdp-cart-empty> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><h3>В корзине пока пусто</h3> <p>Выберите двери, фурнитуру или напольное покрытие. Здесь появится общий расчёт.</p> <nav class="mc-departments" aria-label="Каталоги магазина"><a href="/vhodnye-dveri">Входные двери<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="/mezhkomnatnye-dveri">Межкомнатные двери<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="/furnitura">Фурнитура<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="/laminat">Ламинат<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="/linoleum">Линолеум<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></nav><a class="mc-project" href="/dveri-na-kvartiru">Собрать проект квартиры <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a> </div> <div class="mc-grid" data-mdp-cart-content hidden> <div class="mc-left"><section data-mdp-cart-items aria-label="Выбранные товары"></section> <button type="button" class="mc-clear" data-mdp-cart-clear><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7"/></svg> Очистить корзину</button> </div> <aside class="mc-summary" id="mdp-cart-summary"> <div class="mc-overline">Предварительный расчёт</div> <div class="mc-label" data-amount-label></div> <strong class="mc-total" data-mdp-cart-total aria-live="polite"></strong> <p class="mc-note" data-pending hidden></p> <div class="mc-rule"></div> <p class="mc-terms">Замер, доставка и установка рассчитываются отдельно, если не включены в комплект.</p> <button class="mc-main" data-review type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Обсудить в Telegram</button> <p class="mc-hint">Проверьте расчёт. Оплата не требуется.</p> <div class="mc-services"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <button type="button" data-mdp-cart-print><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zm11-3h1"/></svg> Печать / PDF</button> </div> <p class="mc-feedback" role="status" hidden></p> <a class="mc-call" href="tel:+79168371959"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 3.5 9.1 7a1.7 1.7 0 0 1-.25 2l-1.2 1.2a14.1 14.1 0 0 0 6.15 6.15l1.2-1.2a1.7 1.7 0 0 1 2-.25l3.5 1.9a1.7 1.7 0 0 1 .85 1.9l-.35 1.55a1.7 1.7 0 0 1-1.66 1.33C10.2 21.58 2.42 13.8 2.42 4.66A1.7 1.7 0 0 1 3.75 3l1.55-.35a1.7 1.7 0 0 1 1.9.85Z"/></svg> 8 916 837-19-59</a> </aside> </div> </div> <footer class="mc-foot"> <button type="button" data-mdp-cart-continue><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> <span class="mc-long">Продолжить выбор</span><span class="mc-short">К покупкам</span></button> <span class="mc-cache">Выбор сохраняется в этом браузере</span> <button type="button" data-jump hidden><span class="mc-jump-copy"><span data-jump-label>К расчёту</span><b data-jump-total></b><small data-jump-pending hidden></small></span><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button> </footer> <div class="mc-preview" hidden> <div class="mc-pbox"> <button type="button" class="mc-back" data-back><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> К товарам</button> <h3 tabindex="-1">Сообщение Александру</h3> <p class="mc-instruction" id="mc-draft-help"></p> <textarea aria-label="Текст расчёта" aria-describedby="mc-draft-help" readonly spellcheck="false" class="ym-disable-keys" autocomplete="off"></textarea> <p class="mc-feedback" role="status" hidden></p> <div class="mc-actions"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <a class="mc-main" data-tg target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Открыть Telegram</a> </div> <div class="mc-draft-foot"><button type="button" data-draft-print>Печать / PDF</button> <button type="button" data-message-txt>Скачать сообщение (.txt)</button> <button type="button" data-export>Скачать данные расчёта (.json)</button></div> </div> </div> </section> </div> </div>`;
 const root=template.content.querySelector('#'+ROOT);
 document.body.append(template.content);
 root.dataset.mdpCartModalReady='1';
@@ -916,6 +965,20 @@ body.ready .big{font-size:12pt;flex-wrap:wrap}body.ready .big b{font-size:14pt;w
 }
 
 const icon={"door": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 21h18M6 21V3h12v18M9 21V6h6v15m-2-7h1\"/></svg>", "handle": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 12a6 6 0 1 1-5-6 6 6 0 0 1 5 6ZM9 11h12v2H9z\"/></svg>", "floor": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m2 8 10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5M6 10l10-5M11 12l10-5\"/></svg>", "trash": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7\"/></svg>", "arrow": "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>"};
+// Reopen only the store's product routes and known selectors. No navigation to arbitrary saved URLs.
+function productPath(x){
+  if(typeof x.productUrl!=='string'||!x.productUrl)return '';
+  try{
+    const origin='https://magazin-dveri-i-pola.ru',u=new URL(x.productUrl,origin);
+    if(u.origin!==origin||!u.searchParams.get('item')||!/^\/(?:vh-utdoors|cmdoors|vandraft|vhodnye-dveri|furnitura)$/.test(u.pathname))return '';
+    const p=new URLSearchParams(),door=u.pathname!=='/furnitura';
+    for(const [k,v] of u.searchParams){
+      if(k==='item'||(door&&['section','size','opening','panel','lock','hardware','molding','extras'].includes(k)))p.append(k,v);
+    }
+    if(door&&x.quantity>1)p.set('quantity',String(x.quantity));
+    return u.pathname+'?'+p;
+  }catch{return ''}
+}
 function makeCard(x,i,group){
   const caution=group&&x.quantity<x.pairBaseQuantity?' · Ниже расчёта по площади ('+x.pairBaseQuantity+' пач. на сторону)':'';
   const room=group?text(x.options?.['Помещение']):'';
@@ -938,7 +1001,8 @@ function makeCard(x,i,group){
   }
   const cost=a.pricePending?'<div class="mc-price mc-pending">Цена по запросу</div>':
     '<div class="mc-price">'+money(a.lineTotal)+'<small>'+(k==='pack'?fmt(x.price,6)+' ₽':money(x.price))+' / '+esc(x.unit)+'</small></div>';
-  const label=esc(x.title);
+  const label=esc(x.title),path=productPath(x);
+  if(path&&!localOnly)spec+='<a class="mc-product" href="'+esc(path)+'" aria-label="Посмотреть в каталоге · '+label+'">В каталоге '+icon.arrow+'</a>';
   const controls=editable(x)?'<div class="mc-counter"><button type="button" data-action="minus" aria-label="Уменьшить количество · '+label+'" '+(x.quantity<=step(x)?'disabled':'')+'>−</button>'+
     '<input type="number" inputmode="'+(step(x)%1?'decimal':'numeric')+'" step="'+step(x)+'" min="'+step(x)+'" data-action="quantity" aria-label="Количество · '+label+'" value="'+x.quantity+'">'+
     '<button type="button" data-action="plus" aria-label="Увеличить количество · '+label+'">+</button></div><span class="mc-unit">'+esc(x.unit)+'</span>':
@@ -951,6 +1015,15 @@ function notice(msg){
   const p=$(preview.hidden?'.mc-summary .mc-feedback':'.mc-preview .mc-feedback');
   p.textContent=msg;p.hidden=!msg;
 }
+const jump=$('[data-jump]'),summary=$('.mc-summary'),reviewBtn=$('[data-review]');
+function jumpView(){
+  if(!opened||jump.hidden||!preview.hidden)return;
+  const r=scroll.getBoundingClientRect(),s=summary.getBoundingClientRect(),b=reviewBtn.getBoundingClientRect();
+  const up=scroll.scrollTop>1&&(s.top<=r.top+3||b.bottom<=r.bottom);
+  jump.toggleAttribute('data-up',up);
+  const title=up?'К товарам':'К расчёту';
+  if($('[data-jump-label]').textContent!==title)$('[data-jump-label]').textContent=title;
+}
 function render(){
   if(!ready)return;
   const items=readItems(),n=items.length;
@@ -962,6 +1035,7 @@ function render(){
   const refreshDraft=changed&&!preview.hidden;
   if(changed)copyTicket++;
   if(refreshDraft&&!n)review(false);
+  const expanded=new Set([...list.querySelectorAll('details[open]')].map(e=>drawn[e.closest('article').dataset.index]?.id));
   drawn=items;
   $('[data-mdp-cart-head-count]').textContent=lines(n);
   $('[data-mdp-cart-empty]').hidden=n>0||blocked;
@@ -970,18 +1044,22 @@ function render(){
   const unknown=items.filter(pending).length;
   $('[data-amount-label]').textContent=unknown===n?'Стоимость':unknown?'Сумма позиций с ценой':'Сумма товаров';
   $('[data-mdp-cart-total]').textContent=unknown===n?'По запросу':money(total(items));
+  $('[data-jump-total]').textContent=$('[data-mdp-cart-total]').textContent;
+  const partial=$('[data-jump-pending]');
+  partial.hidden=!unknown||unknown===n;
+  partial.textContent=partial.hidden?'':'Без цены · '+unknown;
   const note=$('[data-pending]');note.hidden=unknown===0;
   note.textContent=unknown===n?'Менеджер уточнит цены и рассчитает итог.':'Цена по запросу · '+lines(unknown)+'. '+(unknown===1?'Эта позиция пока не входит':'Эти позиции пока не входят')+' в сумму.';
   if(changed||!list.children.length){
-    const wasOpen=[...list.querySelectorAll('details[open]')].map(e=>e.closest('article').dataset.index);
     const paired=pairMap(items);list.innerHTML=items.map((x,i)=>makeCard(x,i,paired.get(x.id))).join('');
-    for(const i of wasOpen){let d=list.querySelector('[data-index="'+i+'"] details');if(d)d.open=true}
+    for(const d of list.querySelectorAll('details'))if(expanded.has(items[d.closest('article').dataset.index].id))d.open=true;
     notice('');
     if(refreshDraft&&n){
       setDraft(items);
       notice('Корзина изменилась. Проверьте обновлённый текст и скопируйте его заново.');
     }
   }
+  requestAnimationFrame(jumpView);
 }
 function attach(){
   const slot=document.querySelector('#mdp-global-header-root [data-mdp-cart-slot]');
@@ -1078,7 +1156,7 @@ function review(v){
   scroll.hidden=v;$('.mc-foot').hidden=v;undo.hidden=v||!removed;preview.hidden=!v;
   notice('');
   if(v){preview.scrollTop=0;focus($('.mc-pbox h3'))}
-  else focus($('[data-review]'));
+  else{focus($('[data-review]'));requestAnimationFrame(jumpView)}
   return true;
 }
 function liveMessage(){
@@ -1150,7 +1228,7 @@ function init(){
   list.addEventListener('click',e=>{if(e.target.closest('.mc-cut'))hide()});
   $('[data-review]').textContent='Обсудить в Telegram';
   on('[data-review]',()=>review(true));on('[data-back]',()=>review(false));
-  on('[data-mdp-cart-print]',printQuote);on('[data-copy]',clipboard);on('[data-export]',exportData);
+  on('[data-mdp-cart-print],[data-draft-print]',printQuote);on('[data-copy]',clipboard);on('[data-export]',exportData);
   on('[data-message-txt]',saveMessage);
   const checkChat=e=>{
     const msg=liveMessage();
@@ -1158,7 +1236,23 @@ function init(){
   };
   on('[data-tg]',checkChat);
   $('[data-tg]').addEventListener('auxclick',checkChat);
-  on('[data-jump]',()=>{$('.mc-summary').scrollIntoView({block:'start'});focus($('[data-review]'))});
+  scroll.addEventListener('scroll',jumpView,{passive:true});
+  window.addEventListener('resize',jumpView,{passive:true});
+  if('ResizeObserver' in window){
+    const changes=new ResizeObserver(jumpView);changes.observe(list);changes.observe(scroll);
+  }
+  on('[data-jump]',()=>{
+    if(jump.hasAttribute('data-up')){
+      scroll.scrollTop=0;focus($('[data-mdp-cart-close]'));
+    }else{
+      // Scroll only the cart. Keep the underlying catalog at its current position.
+      const pane=scroll.getBoundingClientRect();
+      scroll.scrollTop+=summary.getBoundingClientRect().top-pane.top-4;
+      if(reviewBtn.getBoundingClientRect().bottom>pane.bottom)scroll.scrollTop+=reviewBtn.getBoundingClientRect().bottom-pane.bottom+8;
+      focus(reviewBtn);
+    }
+    jumpView();
+  });
   on('[data-undo]',async ()=>{
     if(!current()||!removed)return;
     try{await restoreLast();focus($('[data-mdp-cart-close]'))}catch(e){status(e.message)}
