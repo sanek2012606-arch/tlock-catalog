@@ -3,7 +3,11 @@
 (function(){
 'use strict';
 const ROOT='mdp-floating-cart-root',KEY='mdp_cart_v1',CONTACT='Van_Aleksandr_Z';
-if(document.getElementById(ROOT)||window.__mdpCartInitV41)return;
+// The single HEADER loader may reserve the legacy lock while the integrity-checked module downloads.
+const edition='53.unified.1';
+if(document.getElementById(ROOT)||window.MDPCart||
+   (window.__mdpCartInitV41&&window.__mdp53Reservation!==edition))return;
+delete window.__mdp53Reservation;
 window.__mdpCartInitV41=true;
 const template=document.createElement('template');
 template.innerHTML=`<style>
@@ -102,6 +106,12 @@ html.mdp-cart-lock,body.mdp-cart-modal-lock{overflow:hidden!important;overscroll
 #mdp-cart-dialog .mc-actions .mc-main{flex:1.4}
 #mdp-cart-dialog .mc-actions button{font-size:15px}
 #mdp-cart-dialog .mc-pbox [data-export]{color:var(--muted);font-size:13px}
+#mdp-cart-dialog .mc-pbox [data-message-txt]{color:var(--bronze);font-size:14px;min-height:44px}
+#mdp-cart-dialog .mc-pbox .mc-draft-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;margin-top:6px}
+#mdp-cart-dialog .mc-pbox .mc-feedback{border-left:2px solid #b68b47;padding:4px 10px}
+#mdp-cart-dialog .mc-pbox textarea{min-width:0;word-break:break-word}
+#mdp-cart-dialog .mc-preview{min-height:0}
+#mdp-cart-dialog .mc-pbox .mc-instruction{line-height:1.45}
 @media(min-width:901px) and (min-height:770px){
 #mdp-cart-dialog .mc-summary{position:sticky;top:0}
 }
@@ -127,7 +137,11 @@ html.mdp-cart-lock,body.mdp-cart-modal-lock{overflow:hidden!important;overscroll
 #mdp-cart-dialog .mc-scroll{padding:12px;flex:1 1 auto}
 #mdp-cart-dialog .mc-foot{padding:6px 14px;font-size:13px;gap:6px}
 #mdp-cart-dialog .mc-foot svg{width:16px}
-#mdp-cart-dialog .mc-pbox{padding:10px 17px}
+#mdp-cart-dialog .mc-pbox{padding:10px 16px}
+#mdp-cart-dialog .mc-pbox .mc-instruction{font-size:14px;margin:9px 0}
+#mdp-cart-dialog .mc-pbox textarea{padding:12px;height:clamp(144px,30dvh,352px)}
+#mdp-cart-dialog .mc-pbox .mc-draft-foot{justify-content:center}
+#mdp-cart-dialog .mc-pbox .mc-actions{gap:8px;margin-top:10px}
 #mdp-cart-dialog .mc-undo,#mdp-cart-dialog .mc-alert{padding-inline:15px}
 #mdp-cart-dialog .mdp-cart-item{grid-template-columns:76px minmax(0,1fr);grid-template-areas:'photo info' 'photo amount' 'controls controls';padding:13px;gap:10px 13px}
 #mdp-cart-dialog .mc-info h3{font-size:16px}
@@ -153,7 +167,7 @@ html.mdp-cart-lock,body.mdp-cart-modal-lock{overflow:hidden!important;overscroll
 #mdp-cart-dialog .mc-pair{display:inline-block;margin:5px 0;padding:5px 10px;background:#f4e6cc;color:#59390c;border-radius:10px;font:600 13px/1.35 Arial,sans-serif}
 #mdp-cart-dialog .mc-undo button{min-height:44px}
 </style>
-<div id="mdp-floating-cart-root"> <button type="button" class="mdp-fcart-trigger" aria-label="Открыть корзину" aria-haspopup="dialog" aria-controls="mdp-cart-dialog" aria-expanded="false" data-mdp-cart-open> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="mdp-fcart-label">Корзина</span><span class="mdp-fcart-count" data-mdp-cart-count aria-live="polite">0</span> </button> <div class="mdp-cart-modal" data-mdp-cart-modal aria-hidden="true" inert> <section class="mdp-cart-dialog" id="mdp-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="mdp-cart-title" tabindex="-1"> <header class="mc-top"> <h2 id="mdp-cart-title">Корзина</h2><span data-mdp-cart-head-count>0 позиций</span> <button type="button" data-mdp-cart-close aria-label="Закрыть корзину"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button> </header> <div class="mc-alert" hidden role="status"></div> <div class="mc-undo" role="status" hidden><span>Позиция удалена</span><button type="button" data-undo>Вернуть</button></div> <div class="mc-scroll"> <div class="mc-empty" data-mdp-cart-empty> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><h3>В корзине пока пусто</h3> <p>Выберите двери, фурнитуру или напольное покрытие. Здесь появится общий расчёт.</p> <a class="mc-main" href="/dveri-na-kvartiru">Перейти в каталог <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a> </div> <div class="mc-grid" data-mdp-cart-content hidden> <div class="mc-left"><section data-mdp-cart-items aria-label="Выбранные товары"></section> <button type="button" class="mc-clear" data-mdp-cart-clear><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7"/></svg> Очистить корзину</button> </div> <aside class="mc-summary" id="mdp-cart-summary"> <div class="mc-overline">Предварительный расчёт</div> <div class="mc-label" data-amount-label></div> <strong class="mc-total" data-mdp-cart-total aria-live="polite"></strong> <p class="mc-note" data-pending hidden></p> <div class="mc-rule"></div> <p class="mc-terms">Замер, доставка и установка рассчитываются отдельно, если не включены в комплект.</p> <button class="mc-main" data-review type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Обсудить в Telegram</button> <p class="mc-hint">Проверьте расчёт. Оплата не требуется.</p> <div class="mc-services"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <button type="button" data-mdp-cart-print><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zm11-3h1"/></svg> Печать / PDF</button> </div> <p class="mc-feedback" role="status" hidden></p> <a class="mc-call" href="tel:+79168371959"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 3.5 9.1 7a1.7 1.7 0 0 1-.25 2l-1.2 1.2a14.1 14.1 0 0 0 6.15 6.15l1.2-1.2a1.7 1.7 0 0 1 2-.25l3.5 1.9a1.7 1.7 0 0 1 .85 1.9l-.35 1.55a1.7 1.7 0 0 1-1.66 1.33C10.2 21.58 2.42 13.8 2.42 4.66A1.7 1.7 0 0 1 3.75 3l1.55-.35a1.7 1.7 0 0 1 1.9.85Z"/></svg> 8 916 837-19-59</a> </aside> </div> </div> <footer class="mc-foot"> <button type="button" data-mdp-cart-continue><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> <span>Продолжить выбор</span></button> <span class="mc-cache">Выбор сохраняется в этом браузере</span> <button type="button" data-jump hidden>К итогу <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button> </footer> <div class="mc-preview" hidden> <div class="mc-pbox"> <button type="button" class="mc-back" data-back><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> К товарам</button> <h3 tabindex="-1">Сообщение Александру</h3> <p class="mc-instruction"></p> <textarea aria-label="Текст расчёта" readonly spellcheck="false"></textarea> <p class="mc-feedback" role="status" hidden></p> <div class="mc-actions"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <a class="mc-main" data-tg target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Открыть Telegram</a> </div> <button type="button" data-export>Скачать данные расчёта (.json)</button> </div> </div> </section> </div> </div>`;
+<div id="mdp-floating-cart-root"> <button type="button" class="mdp-fcart-trigger" aria-label="Открыть корзину" aria-haspopup="dialog" aria-controls="mdp-cart-dialog" aria-expanded="false" data-mdp-cart-open> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="mdp-fcart-label">Корзина</span><span class="mdp-fcart-count" data-mdp-cart-count aria-live="polite">0</span> </button> <div class="mdp-cart-modal" data-mdp-cart-modal aria-hidden="true" inert> <section class="mdp-cart-dialog" id="mdp-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="mdp-cart-title" tabindex="-1"> <header class="mc-top"> <h2 id="mdp-cart-title">Корзина</h2><span data-mdp-cart-head-count>0 позиций</span> <button type="button" data-mdp-cart-close aria-label="Закрыть корзину"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button> </header> <div class="mc-alert" hidden role="status"></div> <div class="mc-undo" role="status" hidden><span>Позиция удалена</span><button type="button" data-undo>Вернуть</button></div> <div class="mc-scroll"> <div class="mc-empty" data-mdp-cart-empty> <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14l1.5 14h-17L5 7ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><h3>В корзине пока пусто</h3> <p>Выберите двери, фурнитуру или напольное покрытие. Здесь появится общий расчёт.</p> <a class="mc-main" href="/dveri-na-kvartiru">Перейти в каталог <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a> </div> <div class="mc-grid" data-mdp-cart-content hidden> <div class="mc-left"><section data-mdp-cart-items aria-label="Выбранные товары"></section> <button type="button" class="mc-clear" data-mdp-cart-clear><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7"/></svg> Очистить корзину</button> </div> <aside class="mc-summary" id="mdp-cart-summary"> <div class="mc-overline">Предварительный расчёт</div> <div class="mc-label" data-amount-label></div> <strong class="mc-total" data-mdp-cart-total aria-live="polite"></strong> <p class="mc-note" data-pending hidden></p> <div class="mc-rule"></div> <p class="mc-terms">Замер, доставка и установка рассчитываются отдельно, если не включены в комплект.</p> <button class="mc-main" data-review type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Обсудить в Telegram</button> <p class="mc-hint">Проверьте расчёт. Оплата не требуется.</p> <div class="mc-services"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <button type="button" data-mdp-cart-print><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zm11-3h1"/></svg> Печать / PDF</button> </div> <p class="mc-feedback" role="status" hidden></p> <a class="mc-call" href="tel:+79168371959"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 3.5 9.1 7a1.7 1.7 0 0 1-.25 2l-1.2 1.2a14.1 14.1 0 0 0 6.15 6.15l1.2-1.2a1.7 1.7 0 0 1 2-.25l3.5 1.9a1.7 1.7 0 0 1 .85 1.9l-.35 1.55a1.7 1.7 0 0 1-1.66 1.33C10.2 21.58 2.42 13.8 2.42 4.66A1.7 1.7 0 0 1 3.75 3l1.55-.35a1.7 1.7 0 0 1 1.9.85Z"/></svg> 8 916 837-19-59</a> </aside> </div> </div> <footer class="mc-foot"> <button type="button" data-mdp-cart-continue><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> <span>Продолжить выбор</span></button> <span class="mc-cache">Выбор сохраняется в этом браузере</span> <button type="button" data-jump hidden>К итогу <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button> </footer> <div class="mc-preview" hidden> <div class="mc-pbox"> <button type="button" class="mc-back" data-back><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg> К товарам</button> <h3 tabindex="-1">Сообщение Александру</h3> <p class="mc-instruction" id="mc-draft-help"></p> <textarea aria-label="Текст расчёта" aria-describedby="mc-draft-help" readonly spellcheck="false" class="ym-disable-keys" autocomplete="off"></textarea> <p class="mc-feedback" role="status" hidden></p> <div class="mc-actions"> <button type="button" data-copy><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Копировать</button> <a class="mc-main" data-tg target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10 21 3l-3.5 18-7-5-3 2v-5l10-7-8 8 1 2M2.5 10l5 3"/></svg> Открыть Telegram</a> </div> <div class="mc-draft-foot"><button type="button" data-message-txt>Скачать сообщение (.txt)</button> <button type="button" data-export>Скачать данные расчёта (.json)</button></div> </div> </div> </section> </div> </div>`;
 const root=template.content.querySelector('#'+ROOT);
 document.body.append(template.content);
 root.dataset.mdpCartModalReady='1';
@@ -604,8 +618,8 @@ const api={
   undo:restoreLast,canUndo:()=>{readItems();return !!removed},eggerPairVersion:1,
   clear:()=>clearAll(),refresh:()=>render(),open:()=>show(),close:()=>hide()
 };
-if(!window.MDPCart)window.MDPCart=api;
-else Object.keys(api).forEach(k=>{if(typeof window.MDPCart[k]!=='function')window.MDPCart[k]=api[k]});
+Object.defineProperty(api,'mdpRelease',{value:edition,enumerable:true});
+window.MDPCart=api;
 
 
 // Keep the signed-off snapshot exact. Clean internal terminology only in buyer-facing copies.
@@ -614,22 +628,9 @@ function visibleLine(x){
   row.details=row.details.replaceAll('Нет розничной цены publicPrice. Требуется уточнение.', 'Цену и состав подтвердит менеджер.');
   return row;
 }
-// Self-contained A4. All amounts and options come from a single validated cart read.
-// The generated number identifies a local copy only. Never persist it as an order.
-function printQuote(event,ref,services){
-  const a=event?current():readItems();
-  if(blocked||!a||!a.length)return false;
-  const title='Предварительный расчёт', company='Магазин дверей и пола';
-  const date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
-  const code=typeof ref==='string'&&/^MDP-[0-9A-F]{16}$/.test(ref)?ref:
-    'Р-'+date.split('.').reverse().join('')+'-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
-  const seller='ИП Шалимов Александр Алексеевич', inn='ИНН 503406879600', reg='ОГРНИП 326508100218236',
-    phone='+7 (916) 837-19-59', email='VanAleksandrr@yandex.ru', site='magazin-dveri-i-pola.ru';
-  const tg='https://t.me/'+CONTACT;
-  const contactHtml='<b><a href="tel:'+phone.replace(/[^+0-9]/g,'')+'">'+phone+'</a></b>'+
-    '<a href="mailto:'+email+'">'+email+'</a><br><a href="https://'+site+'/">'+site+'</a>'+
-    ' · <a class="chat" href="'+tg+'">Telegram</a>';
-  const pair=pairMap(a),snap=snapshot(a);
+// Keep row numbers and project comments identical across print, TXT, copy and chat.
+function quoteSections(a){
+  const pair=pairMap(a);
   const rows=a.map((x,i)=>{
     const y=visibleLine(x),g=pair.get(x.id),bundle=g?'Комплект №'+g.number+' · CL + CR · по '+fmt(x.quantity,6)+' пач.':'';
     const spec=y.details.split(' · ').filter(item=>!y.sku||item!=='Артикул — '+y.sku).join(' · ');
@@ -638,32 +639,8 @@ function printQuote(event,ref,services){
     const sku=[y.sku,y.variantId!==y.sku&&y.variantId].filter(Boolean).join(' / ');
     return {...y,sku,details,service,pair:g?.number,cents:amount(x)};
   });
-  const rub=c=>(BigInt(c)/100n).toLocaleString('ru-RU')+','+String(c%100).padStart(2,'0');
-  const sum=c=>rub(c)+' ₽';
-  const unitRate=p=>Number(p).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:Math.max(6,Math.min(20,String(p).split('.')[1]?.length||0))});
   const goods=rows.filter(x=>!x.pricePending&&!x.service), work=rows.filter(x=>!x.pricePending&&x.service),
     ask=rows.filter(x=>x.pricePending),parts=[['Товары',goods],['Услуги',work],['Уточнить стоимость',ask]].filter(([,v])=>v.length);
-  const subtotal=r=>sum(r.reduce((s,x)=>s+x.cents,0));
-  const serviceLabel='Услуги и получение';
-  const serviceLines=rows.flatMap(x=>{
-    if(x.service||!/^VANDRAFT\b/i.test(x.title))return [];
-    const detail=x.details.match(/Дополнительные опции — (.*?)(?: · Расчёт —| · Комментарий конструктора —|$)/)?.[1];
-    if(!detail||!/монтаж|доставк|подъ[её]м|занос|замер/i.test(detail))return [];
-    return [(x.pricePending?'В составе на согласовании':'В составе комплекта')+' · '+x.sku+' · '+detail];
-  });
-  if(text(services))serviceLines.push('Пожелания к заказу · '+text(services));
-  serviceLines.push('Замер, доставка, занос и монтаж согласуются отдельно для каждой позиции, если не включены в комплект.');
-  const known=goods.length||work.length;
-  const totals=[];
-  if(goods.length)totals.push(['Товары и комплекты',subtotal(goods)]);
-  if(work.length)totals.push(['Отдельные услуги',subtotal(work)]);
-  if(ask.length)totals.push(['Без цены',lines(ask.length)]);
-  const finalLabel=ask.length&&known?'Итого по строкам с ценой':'Предварительный итог';
-  const finalSum=known?sum(snap.knownCents):'Цена уточняется';
-  const rounding=goods.concat(work).some(x=>Number((x.price).toFixed(2))!==x.price)?
-    'Цена за единицу сохранена с исходной точностью. Сумма каждой строки округлена до копеек.':'';
-  const disclaimer=[ask.length&&known?'Позиции без цены в сумму не включены.':'',
-    'Менеджер подтвердит наличие, комплектацию, сроки и стоимость. Сохранение файла не оформляет заказ.'].filter(Boolean).join(' ');
   let seq=0;
   parts.forEach(([,items])=>items.forEach(x=>x.no=String(++seq).padStart(2,'0')));
   // Bind comments to the exact raw copy being printed. Row numbers are assigned after grouping.
@@ -690,6 +667,48 @@ function printQuote(event,ref,services){
     const label='Комментарий к проекту · '+(numbers.length===1?'строка ':'строки ')+links.join(', ');
     comments.push({label,body});
   }
+  return {rows,goods,work,ask,parts,comments};
+}
+// Self-contained A4. All amounts and options come from a single validated cart read.
+// The generated number identifies a local copy only. Never persist it as an order.
+function printQuote(event,ref,services){
+  const a=event?current():readItems();
+  if(blocked||!a||!a.length)return false;
+  const title='Предварительный расчёт', company='Магазин дверей и пола';
+  const date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
+  const code=typeof ref==='string'&&/^MDP-[0-9A-F]{16}$/.test(ref)?ref:
+    'Р-'+date.split('.').reverse().join('')+'-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const seller='ИП Шалимов Александр Алексеевич', inn='ИНН 503406879600', reg='ОГРНИП 326508100218236',
+    phone='+7 (916) 837-19-59', email='VanAleksandrr@yandex.ru', site='magazin-dveri-i-pola.ru';
+  const tg='https://t.me/'+CONTACT;
+  const contactHtml='<b><a href="tel:'+phone.replace(/[^+0-9]/g,'')+'">'+phone+'</a></b>'+
+    '<a href="mailto:'+email+'">'+email+'</a><br><a href="https://'+site+'/">'+site+'</a>'+
+    ' · <a class="chat" href="'+tg+'">Telegram</a>';
+  const snap=snapshot(a),{rows,goods,work,ask,parts,comments}=quoteSections(a);
+  const rub=c=>(BigInt(c)/100n).toLocaleString('ru-RU')+','+String(c%100).padStart(2,'0');
+  const sum=c=>rub(c)+' ₽';
+  const unitRate=p=>Number(p).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:Math.max(6,Math.min(20,String(p).split('.')[1]?.length||0))});
+  const subtotal=r=>sum(r.reduce((s,x)=>s+x.cents,0));
+  const serviceLabel='Услуги и получение';
+  const serviceLines=rows.flatMap(x=>{
+    if(x.service||!/^VANDRAFT\b/i.test(x.title))return [];
+    const detail=x.details.match(/Дополнительные опции — (.*?)(?: · Расчёт —| · Комментарий конструктора —|$)/)?.[1];
+    if(!detail||!/монтаж|доставк|подъ[её]м|занос|замер/i.test(detail))return [];
+    return [(x.pricePending?'В составе на согласовании':'В составе комплекта')+' · '+x.sku+' · '+detail];
+  });
+  if(text(services))serviceLines.push('Пожелания к заказу · '+text(services));
+  serviceLines.push('Замер, доставка, занос и монтаж согласуются отдельно для каждой позиции, если не включены в комплект.');
+  const known=goods.length||work.length;
+  const totals=[];
+  if(goods.length)totals.push(['Товары и комплекты',subtotal(goods)]);
+  if(work.length)totals.push(['Отдельные услуги',subtotal(work)]);
+  if(ask.length)totals.push(['Без цены',lines(ask.length)]);
+  const finalLabel=ask.length&&known?'Итого по строкам с ценой':'Предварительный итог';
+  const finalSum=known?sum(snap.knownCents):'Цена уточняется';
+  const rounding=goods.concat(work).some(x=>Number((x.price).toFixed(2))!==x.price)?
+    'Цена за единицу сохранена с исходной точностью. Сумма каждой строки округлена до копеек.':'';
+  const disclaimer=[ask.length&&known?'Позиции без цены в сумму не включены.':'',
+    'Менеджер подтвердит наличие, комплектацию, сроки и стоимость. Сохранение файла не оформляет заказ.'].filter(Boolean).join(' ');
   const plain=[company,title+' № '+code+' от '+date,phone+' · '+email+' · https://'+site+'/',tg,'',
     ...parts.flatMap(([label,items])=>[label,...items.flatMap(x=>[x.no+'. '+x.title,x.sku&&'Артикул '+x.sku+' · '+(x.category||'Позиция '+x.no),x.details,
       fmt(x.quantity,6)+' '+x.unit+(x.pricePending?' · По запросу':' × '+unitRate(x.price)+' ₽ = '+sum(x.cents)),''].filter(t=>t!==false))]),
@@ -931,7 +950,9 @@ function render(){
   if(!opened)return;
   $('[data-cart-rescue]').hidden=!blocked;
   const changed=JSON.stringify(items)!==JSON.stringify(drawn);
-  if(changed&&!preview.hidden)review(false);
+  const refreshDraft=changed&&!preview.hidden;
+  if(changed)copyTicket++;
+  if(refreshDraft&&!n)review(false);
   drawn=items;
   $('[data-mdp-cart-head-count]').textContent=lines(n);
   $('[data-mdp-cart-empty]').hidden=n>0||blocked;
@@ -947,6 +968,10 @@ function render(){
     const paired=pairMap(items);list.innerHTML=items.map((x,i)=>makeCard(x,i,paired.get(x.id))).join('');
     for(const i of wasOpen){let d=list.querySelector('[data-index="'+i+'"] details');if(d)d.open=true}
     notice('');
+    if(refreshDraft&&n){
+      setDraft(items);
+      notice('Корзина изменилась. Проверьте обновлённый текст и скопируйте его заново.');
+    }
   }
 }
 function attach(){
@@ -976,7 +1001,7 @@ function show(){
 function hide(){
   if(!opened)return;
   if(!preview.hidden)review(false);
-  opened=false;if(dialog.contains(document.activeElement))document.activeElement.blur();
+  copyTicket++;opened=false;if(dialog.contains(document.activeElement))document.activeElement.blur();
   lock(false);focus(prev&&prev!==document.body?prev:trigger);
 }
 function current(){
@@ -1002,42 +1027,80 @@ async function update(el){
     if(action!=='quantity'||document.activeElement===el)focus(target||list.querySelector('[data-index="'+i+'"] input'));
   }catch(e){if(action==='quantity')el.value=was;status(e.message)}
 }
+let copyTicket=0;
+const chatUrl='https://t.me/'+CONTACT;
 function noteText(a){
-  const p=a.filter(pending).length;
-  const groups=pairMap(a);
-  const rows=a.map((x,i)=>{
-    const y=visibleLine(x),g=groups.get(x.id);return [
-      g?'Комплект №'+g.number+' · CL + CR · по '+x.quantity+' пач.':'',
-      (i+1)+'. '+y.title+(y.sku?' · '+y.sku:''),
-      y.category,y.dimensions,y.details,
-      fmt(y.quantity)+' '+y.unit+' · '+(y.pricePending?'Цена по запросу':money(y.lineTotal))
-    ].filter(Boolean).join('\n');
-  });
-  return ['Здравствуйте, Александр! Проверьте, пожалуйста, наличие и стоимость.',...rows,
-    p===a.length?'Все цены по запросу':(p?'Сумма позиций с ценой':'Предварительная сумма')+' — '+money(total(a))+(p?'\nУточнить стоимость · '+lines(p):'')].join('\n\n');
+  const {parts,comments,ask}=quoteSections(a);
+  const rows=parts.flatMap(([,items])=>items.map(y=>[
+    y.no+'. '+y.title+(y.sku?' · '+y.sku:''),
+    y.category,y.details,
+    fmt(y.quantity,6)+' '+y.unit+' · '+(y.pricePending?'Цена по запросу':money(y.lineTotal))
+  ].filter(Boolean).join('\n')));
+  const p=ask.length;
+  return ['Здравствуйте, Александр! Проверьте, пожалуйста, наличие и стоимость.',
+    ...comments.map(({label,body})=>label+'\n'+body),...rows,
+    p===a.length?'Все цены по запросу':(p?'Сумма позиций с ценой':'Предварительная сумма')+' — '+money(total(a))+(p?'\nУточнить стоимость · '+lines(p):'')].join('\n\n').replace(/\r\n?/g,'\n');
+}
+function chatLink(msg){
+  // Never send a truncated query. The text area and TXT always contain the entire draft.
+  if(msg.length<=1950){
+    try{
+      const link=chatUrl+'?text='+encodeURIComponent(msg);
+      if(link.length<=1950)return link;
+    }catch{} // A broken surrogate must not prevent copying the draft.
+  }
+  return chatUrl;
+}
+function setDraft(items){
+  const msg=noteText(items),link=chatLink(msg);
+  box.value=msg;box.scrollTop=0;box.setSelectionRange(0,0);
+  $('[data-tg]').href=link;
+  $('.mc-instruction').textContent=link!==chatUrl?
+    'Проверьте текст и откройте Telegram. Если сообщение не появится, скопируйте его здесь и вставьте в чат.':
+    'Весь расчёт ниже. Telegram откроется без текста. Скопируйте сообщение или скачайте TXT и приложите его в чате.';
 }
 function review(v){
   if(v){
-    const a=current();if(!a||!a.length)return;
-    const message=noteText(a),url='https://t.me/'+CONTACT,draft=url+'?text='+encodeURIComponent(message);
-    const fits=draft.length<=1950;
-    box.value=message;
-    $('[data-tg]').href=fits?draft:url;
-    $('.mc-instruction').textContent=fits?'В Telegram проверьте черновик и нажмите «Отправить». Если текст не появился, скопируйте его и вставьте в чат.':
-      'Расчёт объёмный. Скопируйте текст, откройте чат и вставьте сообщение. Длинный список можно отправить частями или приложить файл расчёта.';
+    const a=current();if(!a||!a.length)return false;
+    setDraft(a);
+  }else{
+    copyTicket++;box.value='';$('[data-tg]').removeAttribute('href');
   }
   scroll.hidden=v;$('.mc-foot').hidden=v;undo.hidden=v||!removed;preview.hidden=!v;
   notice('');
   if(v){preview.scrollTop=0;focus($('.mc-pbox h3'))}
   else focus($('[data-review]'));
+  return true;
 }
-async function clipboard(){
+function liveMessage(){
   const a=current();if(!a||!a.length)return;
   const msg=noteText(a);
-  try{await navigator.clipboard.writeText(msg);notice('Расчёт скопирован. Вставьте его в переписку.')}
-  catch(e){if(preview.hidden)review(true);box.focus();box.select();box.setSelectionRange(0,box.value.length);
-    let ok=false;try{ok=document.execCommand('copy')}catch(e){}
-    notice(ok?'Расчёт скопирован. Вставьте его в переписку.':'Выделите текст расчёта и выберите «Скопировать».')}
+  if(!preview.hidden&&box.value!==msg){
+    setDraft(a);notice('Проверьте обновлённый текст и повторите действие.');return;
+  }
+  return msg;
+}
+async function clipboard(){
+  const msg=liveMessage();if(!msg)return;
+  // The original click grants clipboard permission. Show the same draft without a second gesture.
+  if(preview.hidden&&(!review(true)||box.value!==msg))return;
+  const ticket=++copyTicket;
+  let ok=false;
+  try{await navigator.clipboard.writeText(msg);ok=true}catch{}
+  if(ticket!==copyTicket||!opened||liveMessage()!==msg)return;
+  if(!ok){
+    if(preview.hidden||box.value!==msg)return;
+    box.focus();box.select();box.setSelectionRange(0,msg.length);
+    try{ok=document.execCommand('copy')}catch{}
+  }
+  if(ticket===copyTicket)notice(ok?'Расчёт скопирован. Вставьте его в переписку.':'Выберите «Скопировать» для выделенного текста или скачайте сообщение в TXT.');
+}
+function saveMessage(){
+  const msg=liveMessage();if(!msg)return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\uFEFF',msg],{type:'text/plain;charset=utf-8'}));
+  link.download='MDP-message.txt';document.body.appendChild(link);
+  link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 function exportData(){
   const a=current();if(!a||!a.length)return;
@@ -1070,7 +1133,7 @@ function installRecovery(){
 }
 function init(){
   if(ready)return;ready=true;
-  document.body.appendChild(root);installRecovery();attach();document.addEventListener('mdp:header:ready',attach);
+  root.dataset.mdpEdition=edition;document.body.appendChild(root);installRecovery();attach();document.addEventListener('mdp:header:ready',attach);
   trigger.addEventListener('click',show);
   modal.addEventListener('click',e=>{if(e.target===modal)hide()});
   const on=(sel,fn)=>root.querySelectorAll(sel).forEach(b=>b.addEventListener('click',fn));
@@ -1079,7 +1142,13 @@ function init(){
   $('[data-review]').textContent='Обсудить в Telegram';
   on('[data-review]',()=>review(true));on('[data-back]',()=>review(false));
   on('[data-mdp-cart-print]',printQuote);on('[data-copy]',clipboard);on('[data-export]',exportData);
-  on('[data-tg]',e=>{if(!current())e.preventDefault()});
+  on('[data-message-txt]',saveMessage);
+  const checkChat=e=>{
+    const msg=liveMessage();
+    if(!msg||e.currentTarget.getAttribute('href')!==chatLink(msg))e.preventDefault();
+  };
+  on('[data-tg]',checkChat);
+  $('[data-tg]').addEventListener('auxclick',checkChat);
   on('[data-jump]',()=>{$('.mc-summary').scrollIntoView({block:'start'});focus($('[data-review]'))});
   on('[data-undo]',async ()=>{
     if(!current()||!removed)return;
