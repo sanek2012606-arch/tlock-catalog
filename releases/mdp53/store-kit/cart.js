@@ -45,7 +45,8 @@ html.mdp-cart-lock,body.mdp-cart-modal-lock{overflow:hidden!important;overscroll
 #mdp-cart-dialog .mc-top svg{width:22px;height:22px}
 #mdp-cart-dialog .mc-alert,#mdp-cart-dialog .mc-undo{background:#f4e5ca;color:#553b1e;padding-block:5px;font-size:14px}
 #mdp-cart-dialog .mc-alert{background:#feebdf;padding-block:10px}
-#mdp-cart-dialog .mc-undo button{text-decoration:underline;min-height:36px}
+#mdp-cart-dialog .mc-undo span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#mdp-cart-dialog .mc-undo button{flex:none;text-decoration:underline;min-height:36px}
 #mdp-cart-dialog .mc-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:24px;scroll-padding-bottom:12px}
 #mdp-cart-dialog .mc-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
 #mdp-cart-dialog .mc-left{min-width:0}
@@ -356,7 +357,15 @@ function fallback(){
 }
 function showUndo(){
   undo.hidden=!removed||!preview.hidden;
-  if(removed)undo.querySelector('span').textContent=removed.kind==='pair'?'Комплект CL и CR удалён':removed.kind==='set'?'Подборка удалена':'Позиция удалена';
+  if(removed){
+    const row=removed.entries[0]?.x;
+    const label=removed.kind==='pair'?'комплект CL и CR':
+      removed.kind==='set'?'подборка ('+removed.entries.length+' поз.)':
+      text(row?.title)||text(row?.sku)||'товар';
+    const name=undo.querySelector('span');
+    name.textContent='Ранее удалено · '+label;
+    name.title=label;
+  }
 }
 function readItems(){
   if(localOnly)return copy(cache||[]);
