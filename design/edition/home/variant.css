@@ -1,0 +1,29 @@
+html:root #mdp-front #mdp-home{background:#191815}
+html:root #mdp-front .hp-scenes{left:47%}
+html:root #mdp-front .hp-scenes img{object-position:86% 50%}
+html:root #mdp-front .hp-scenes:after{background:linear-gradient(0deg,#141311b3,transparent 28%)}
+html:root #mdp-front .hp-lead{width:44%;padding-block:46px}
+html:root #mdp-front h1{font-size:clamp(50px,5.15vw,78px)}
+html:root #mdp-front .hp-special span{display:block}
+html:root #mdp-front .hp-special b{display:block;font-size:13px;margin-bottom:5px}
+html:root #mdp-front .hp-special b:after{display:none}
+html:root #mdp-front .hp-lead .hp-actions a{padding-inline:19px}
+html:root #mdp-front #mdp-quick{background:#f7f4ed;color:#191815}
+html:root #mdp-front #mdp-quick .hp-kicker{color:#825818}
+html:root #mdp-front #hp-saved{color:#191815;border-color:#bdb29e}
+html:root #mdp-front .hp-tile{border-radius:3px}
+@media(max-width:1100px) and (min-width:701px){
+ html:root #mdp-front .hp-lead{width:45%}
+ html:root #mdp-front h1{font-size:5.6vw}
+ html:root #mdp-front .hp-special small{display:none}
+}
+@media(max-width:700px){
+ html:root #mdp-front .hp-scenes{left:0;bottom:auto;height:clamp(285px,42svh,410px)}
+ html:root #mdp-front .hp-scenes img{object-position:76% 32%}
+ html:root #mdp-front .hp-scenes:after{background:none}
+ html:root #mdp-front .hp-hero{padding-top:clamp(285px,42svh,410px)}
+ html:root #mdp-front .hp-lead{width:auto;padding-block:28px}
+ html:root #mdp-front h1{font-size:clamp(39px,11.65vw,63px)}
+ html:root #mdp-front .hp-pin{top:calc(clamp(285px,42svh,410px) - 62px)}
+ html:root #mdp-front .hp-special b{font-size:clamp(11px,3.15vw,14px)}
+}

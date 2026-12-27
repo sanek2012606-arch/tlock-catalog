@@ -1,0 +1,26 @@
+html:root .ed.ed-hero{--fg:#29241e;--gold:#815522;--soft:#564d43;background:#f3efe7}
+html:root .ed.ed-hero .ed-copy{max-width:47%}
+html:root .ed.ed-hero [data-mdp7-plate]{inset-inline-start:51%}
+html:root .ed.ed-hero [data-mdp7-plate]:after{display:none}
+html:root .ed.ed-hero .ed-cta{background:#24221e;color:#ffe9bf!important}
+html:root .ed.ed-hero .ed-social a{background:transparent;border-color:#a88b62}
+html:root .ed.ed-hero .ed-copy>:is(h1,.ed-offer){font:500 clamp(55px,5.6vw,86px)/1.03 Manrope,Arial,sans-serif;letter-spacing:-.065em}
+html:root .ed.ed-hero .ed-copy>:is(h1,.ed-offer) em{font:italic 500 1.07em/1.07 'MDP Home',Georgia,serif;letter-spacing:-.035em}
+html:root .ed.ed-paper{--bg:#fffdf9}
+@media(max-width:760px){
+html:root .ed.ed-hero [data-mdp7-plate]{inset-inline-start:0;height:clamp(229px,65vw,400px)}
+html:root .ed.ed-hero [data-mdp7-plate]:before{bottom:12px}
+html:root .ed.ed-hero{padding-top:clamp(229px,65vw,400px)}
+html:root .ed.ed-hero .ed-copy{max-width:none}
+html:root .ed.ed-hero .ed-copy>:is(h1,.ed-offer){font-size:clamp(40px,11vw,62px)}
+html:root .ed.ed-hero .ed-in{padding-top:8px}
+}
+@media(min-width:761px){
+html:root .ed.ed-sale [data-mdp7-plate] img{width:242%}
+}
+@media(max-width:760px){
+html:root .ed.ed-sale [data-mdp7-plate]{top:73px;height:50vw}
+html:root .ed.ed-sale{padding-top:calc(50vw + 73px)}
+}
+
+.ed .ed-mark h1{font:inherit;letter-spacing:inherit;line-height:inherit}
