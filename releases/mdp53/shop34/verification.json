@@ -1,0 +1,22 @@
+{
+  "url_total": 444,
+  "url_covered": 444,
+  "missing": [],
+  "raw_files": 444,
+  "webps": 444,
+  "total_bytes": 1096098,
+  "max_bytes": 8820,
+  "transparent": 170,
+  "normalized_RMSE_max": 0.0228965,
+  "normalized_RMSE_mean": 0.0070190068243243245,
+  "duplicates": {},
+  "url_counts": {
+    "UTDOORS-panels": 16,
+    "UTDOORS-doors": 17,
+    "UTDOORS-inner": 56,
+    "VANDRAFT-out": 259,
+    "VANDRAFT-inside": 78,
+    "VANDRAFT-backupImage": 9,
+    "VANDRAFT-image": 9
+  }
+}

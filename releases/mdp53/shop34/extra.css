@@ -1,0 +1,12 @@
+@media screen{
+#allrecords details.mdp53-extra{scroll-margin-top:calc(var(--mdp-header-height,86px) + 10px);box-sizing:border-box;max-width:100%;padding:16px max(5%,(100% - 1216px)/2) 32px;background:#fffbf4;color:#403322;font:16px/1.53 Arial,sans-serif}
+#allrecords .mdp53-extra summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;padding:17px 0;border-top:1px solid #dfcfb7;cursor:pointer;font:600 16px/1.45 Arial,sans-serif}
+#allrecords .mdp53-extra summary::-webkit-details-marker{display:none}
+#allrecords .mdp53-extra summary:after{content:"+";font:24px/1 Arial;color:#8e622a}
+#allrecords .mdp53-extra[open] summary:after{content:"−"}
+#allrecords .mdp53-extra summary:focus-visible{outline:2px solid #8e622a;outline-offset:3px}
+#allrecords .mdp53-extra picture{display:block;max-width:900px;margin:auto}
+#allrecords .mdp53-extra picture img{display:block;border-radius:16px;width:100%;height:auto;margin:0 auto}
+#allrecords .mdp53-extra p{max-width:900px;margin:16px auto 0;color:#554332;font:inherit;text-wrap:pretty}
+@media(max-width:720px){#allrecords .mdp53-extra picture img{max-height:68svh;object-fit:contain;max-width:fit-content}#allrecords .mdp53-extra summary{font-size:15px}}
+}
