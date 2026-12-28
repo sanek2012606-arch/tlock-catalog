@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-28",
+  "changeSet": "shop34",
+  "website": "https://magazin-dveri-i-pola.ru",
+  "published": [
+    "/",
+    "/utdoors",
+    "/vh-utdoors",
+    "/vandraft",
+    "/vhodnye-dveri",
+    "/dveri-na-kvartiru",
+    "/laminat",
+    "/linoleum"
+  ],
+  "templateInputs": {
+    "source": "changes.txt",
+    "transform": "tilda34.mjs",
+    "unchangedBlocks": "retain",
+    "editedT123Blocks": 11
+  },
+  "pins": {
+    "doorFallback": "c3f3c39d36d093a2d82c8b2d67b15b90ba5c9442",
+    "floorArt": "23279afc330a1b83e39b237a826ec2a3fefe3a81",
+    "decorPhotos": "2c6e75b7812f67bd5428748c847124ae635a1dee",
+    "laminateModule": "5ba2f9b707fca227f3dc954d311823e4e199da22"
+  },
+  "publicChecks": {
+    "doorCovers": {
+      "vh-utdoors": [
+        1672,
+        941
+      ],
+      "vandraft": [
+        1671,
+        941
+      ],
+      "utdoors": [
+        1680,
+        840
+      ]
+    },
+    "apartmentFirstPageLoaded": {
+      "vh-utdoors": 12,
+      "vandraft": 12
+    },
+    "entranceApartmentTab": 15,
+    "laminateCatalogCount": 140,
+    "linoleumCatalogCount": 71,
+    "firstPaintAndNavigation": "confirmed before EGGER mirror follow-up"
+  },
+  "isolatedBrowser": {
+    "viewports": [
+      320,
+      390,
+      768,
+      1366
+    ],
+    "doorThumbsRecoveredByExactURL": 444,
+    "apartmentWidths": [
+      390,
+      1366
+    ],
+    "apartmentFirstGroupImagesPerWidth": {
+      "vh-utdoors": 12,
+      "vandraft": 12
+    },
+    "decorImagesPerSource": 47,
+    "decorWidths": [
+      390,
+      1366
+    ],
+    "priceChecks": {
+      "lam-fa2fa962f4f5": {
+        "reserve": 0.05,
+        "underlay": "solid-green-3",
+        "18": [
+          8,
+          23697.96,
+          25897.96
+        ],
+        "48": [
+          20,
+          59244.91,
+          64744.91
+        ]
+      },
+      "lin-cefdf2bf7398": {
+        "3x6": {
+          "width": 3.5,
+          "length": 6.2,
+          "total": 25996.6
+        }
+      }
+    }
+  },
+  "mirrors": {
+    "thumbBuckets": 23,
+    "decorFiles": 47,
+    "hosts": [
+      "cdn.jsdelivr.net",
+      "raw.githubusercontent.com"
+    ],
+    "byteMatches": 140
+  }
+}
